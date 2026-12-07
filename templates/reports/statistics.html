@@ -398,6 +398,11 @@
               ctx.textAlign = "left";
               ctx.textBaseline = "middle";
               ctx.fillText(val, bar.x + 6, bar.y);
+            } else if (bar.y - 18 < chart.chartArea.top) {   // cột chạm đỉnh trục (vd 100%): ghi số bên trong cột, không đè lên chú thích
+              ctx.fillStyle = "#FFFFFF";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "top";
+              ctx.fillText(val, bar.x, bar.y + 4);
             } else {
               ctx.textAlign = "center";
               ctx.textBaseline = "bottom";
@@ -421,10 +426,25 @@
     // 1. Biểu đồ đề tài NV1
     var cTopic = document.getElementById("chartTopic");
     if (cTopic && data.topics) {
+      var tLabels = data.topics.labels;
+      if (window.matchMedia("(max-width: 767.98px)").matches) {   // điện thoại: tên đề tài dài đè lên nhau → tối đa 2 dòng ngắn (tên đủ ở bảng bên dưới)
+        var n = Math.max(6, Math.floor(cTopic.parentNode.clientWidth / Math.max(1, tLabels.length) / 6.5));
+        tLabels = tLabels.map(function (l) {
+          var words = (Array.isArray(l) ? l.join(" ") : String(l)).split(/\s+/), lines = [""], i;
+          for (i = 0; i < words.length; i++) {
+            var cur = lines[lines.length - 1], next = cur ? cur + " " + words[i] : words[i];
+            if (next.length <= n || !cur) lines[lines.length - 1] = next;
+            else if (lines.length < 2) lines.push(words[i]);
+            else { lines[1] = lines[1].slice(0, n - 1) + "…"; break; }
+          }
+          lines = lines.map(function (x) { return x.length > n ? x.slice(0, n - 1) + "…" : x; });
+          return lines;
+        });
+      }
       cTopic.dataset.atChart = JSON.stringify({
         type: "bar",
         data: {
-          labels: data.topics.labels,
+          labels: tLabels,
           datasets: [
             {
               label: "Số sinh viên chọn NV1",

@@ -460,7 +460,6 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 30px;
   min-height: 30px;
   gap: 8px;
 }
@@ -472,12 +471,8 @@
   line-height: 18px;
   color: var(--at-ink, #172B4D);
   min-width: 0;
-  white-space: nowrap;
 }
 .pg-08 .checklist-left span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   min-width: 0;
 }
 .pg-08 .checklist-badge {
@@ -578,6 +573,7 @@
   .pg-08 .at-grid {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
   }
   .pg-08 .profile-left {
     display: contents;
@@ -617,6 +613,10 @@
     width: 100%;
     flex: 1 1 100%;
   }
+  .pg-08 .skill-list {   /* màn hẹp: mỗi kỹ năng cao ~140px, khung cuộn lồng 205px chỉ hiện hơn 1 dòng → bỏ cuộn lồng */
+    max-height: none;
+    overflow-y: visible;
+  }
   .pg-08 .skill-row {
     flex-wrap: wrap;
     height: auto;
@@ -638,6 +638,11 @@
   }
   .pg-08 .skill-level-opt {
     width: 20%;
+  }
+  @media (max-width: 575.98px) {   /* 5 mức trên điện thoại: nút chọn ở trên, số + chữ ở dưới, chữ được xuống dòng */
+    .pg-08 .skill-levels { align-items: flex-start; }
+    .pg-08 .skill-level-opt { flex-direction: column; gap: 4px; text-align: center; }
+    .pg-08 .skill-level-text { align-items: center; white-space: normal; }
   }
   .pg-08 .btn-delete-skill {
     min-width: 36px;

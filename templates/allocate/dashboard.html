@@ -499,7 +499,7 @@
         {% endif %}
       {% endfor %}
 
-      var maxVal = Math.max(nv1, nv2, nv3, other, unassigned, 10);
+      var maxVal = Math.max(nv1, nv2, nv3, other, unassigned, 1);   // trục theo dữ liệu thật (trước sàn 10 → trục lẻ "13")
       var chartMax = Math.max(4, Math.ceil(maxVal * 1.25));  // theo dữ liệu (trước cố định ≥ 60 nên cột 1–3 SV gần như không thấy)
 
       var el = document.getElementById("atAllocChart");

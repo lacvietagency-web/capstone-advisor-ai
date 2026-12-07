@@ -159,7 +159,7 @@ code { font-family: var(--at-font); font-size: 13px; font-weight: 600; color: va
 @media (min-width: 992px) and (max-width: 1199.98px) {   /* menu trái thu gọn 60px: chỉ icon, tên hiện khi rê chuột (title) */
   :root { --at-side-w: 60px; }
   .at-sidebar > .at-brand { padding: 0; justify-content: center; } .at-sidebar > .at-brand span, .at-side-foot { display: none; }
-  .at-side-link { justify-content: center; padding: 0; } .at-side-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .at-side-link { justify-content: center; padding: 0; } .at-side-link span:not(.at-icon) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media (max-width: 991.98px) {   /* 768–991: bỏ menu trái, mở menu bằng nút ở thanh trên */
   .at-sidebar { display: none; } .at-main { margin-left: 0; }
@@ -171,7 +171,7 @@ code { font-family: var(--at-font); font-size: 13px; font-weight: 600; color: va
   .at-topbar .at-brand img { width: 28px; height: 28px; } .at-topbar .at-brand { font-size: 16px; }
   .at-canvas { padding: 16px var(--at-gutter) 24px; }
   .at-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  body:has(.at-actionbar) .at-bottomnav { display: none; }
+  body:has(.at-actionbar, .pg-08 .save-bar) .at-bottomnav { display: none; }   /* trang có thanh Lưu cố định ở đáy: không chồng hai thanh */
   .at-page-actions { width: 100%; } .at-page-actions .btn { flex: 1 1 auto; }
   .at-breadcrumb > :not(:nth-last-child(2)) { display: none; } .at-breadcrumb > *::before { content: "‹" !important; margin-right: 6px; }
   .at-bottomnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; display: flex; height: calc(var(--at-bottomnav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--at-surface); border-top: 1px solid var(--at-line); }

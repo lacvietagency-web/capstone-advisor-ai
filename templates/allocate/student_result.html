@@ -78,10 +78,10 @@
                 <p class="pg-12-step-desc">Hệ thống gợi ý các đề tài phù hợp với hồ sơ của bạn.</p>
               {% elif step.number == 3 %}
                 <span class="at-badge {% if step.state == 'done' %}at-badge--info{% else %}at-badge--neutral{% endif %} pg-12-step-badge">{% if step.state == 'done' %}Đã nộp{% else %}Chưa nộp{% endif %}</span>
-                <p class="pg-12-step-desc">Đã nộp 3 nguyện vọng trong thời gian quy định.</p>
+                <p class="pg-12-step-desc">{% if preferences %}Đã nộp {{ preferences|length }} nguyện vọng.{% else %}Chưa nộp nguyện vọng trong đợt này.{% endif %}</p>
               {% elif step.number == 4 %}
                 <span class="at-badge {% if is_published %}at-badge--success{% else %}at-badge--neutral{% endif %} pg-12-step-badge">{% if is_published %}Đã công bố{% else %}Chờ công bố{% endif %}</span>
-                <p class="pg-12-step-desc">Kết quả phân công chính thức đã được công bố.</p>
+                <p class="pg-12-step-desc">{% if is_published %}Kết quả phân công chính thức đã được công bố.{% else %}Kết quả sẽ được công bố sau khi Khoa chốt phân công.{% endif %}</p>
               {% endif %}
             </div>
           {% endfor %}

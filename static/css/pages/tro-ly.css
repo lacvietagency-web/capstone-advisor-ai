@@ -75,3 +75,16 @@ a.tl-thumb:focus-visible { outline: 3px solid var(--at-focus-ring); outline-offs
   .tl-fab:hover .tl-fab-label, .tl-fab:focus-visible .tl-fab-label { display: inline; }
 }
 body.modal-open .tl, body:has(.offcanvas.show) .tl, body:has(.offcanvas.showing) .tl { display: none; }
+
+/* Chừa chỗ cho nút trợ lý nổi: cuộn tới cuối trang thì không còn chữ/nút nào nằm dưới nút */
+body:has(.tl-fab) .at-canvas { padding-bottom: 72px; }                 /* nút cao 56 + cách đáy 24 */
+body:has(.tl-fab) .at-footer { padding-right: 104px; }                 /* 24 + 56 + 24 */
+@media (max-width: 767.98px) {
+  body:has(.tl-fab) .at-canvas { padding-bottom: 24px; }
+  body:has(.tl-fab) .at-footer { padding-right: var(--at-gutter); }
+  body:has(.tl-fab) .at-main { padding-bottom: calc(var(--at-bottomnav-h) + 84px + env(safe-area-inset-bottom)); }  /* thanh đáy + 12 + nút 56 + 16 */
+}
+@media (min-width: 768px) and (max-width: 991.98px) {   /* máy tính bảng: trang Hồ sơ có thanh Lưu cố định ở đáy (56px) */
+  .at-main:has(.pg-08 .save-bar) { padding-bottom: 64px; }   /* chân trang không nằm dưới thanh Lưu */
+  body:has(.pg-08 .save-bar) .tl-fab { bottom: 72px; }        /* nút trợ lý nổi trên thanh Lưu, không đè lên */
+}

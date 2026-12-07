@@ -392,13 +392,14 @@
   height: 40px;
   vertical-align: middle;
 }
-.pg-13 .at-table th:nth-child(1), .pg-13 .at-table td:nth-child(1) { width: 26%; }
-.pg-13 .at-table th:nth-child(2), .pg-13 .at-table td:nth-child(2) { width: 18%; }
-.pg-13 .at-table th:nth-child(3), .pg-13 .at-table td:nth-child(3) { width: 12%; }
+/* 08/12: nới cột 6–7 (trước 14% → nhãn "Chờ duyệt" tràn sang nút "Phân tích" ở laptop 1280px) */
+.pg-13 .at-table th:nth-child(1), .pg-13 .at-table td:nth-child(1) { width: 21%; }
+.pg-13 .at-table th:nth-child(2), .pg-13 .at-table td:nth-child(2) { width: 16%; }
+.pg-13 .at-table th:nth-child(3), .pg-13 .at-table td:nth-child(3) { width: 11%; }
 .pg-13 .at-table th:nth-child(4), .pg-13 .at-table td:nth-child(4) { width: 9%; }
-.pg-13 .at-table th:nth-child(5), .pg-13 .at-table td:nth-child(5) { width: 7%; }
-.pg-13 .at-table th:nth-child(6), .pg-13 .at-table td:nth-child(6) { width: 14%; }
-.pg-13 .at-table th:nth-child(7), .pg-13 .at-table td:nth-child(7) { width: 14%; }
+.pg-13 .at-table th:nth-child(5), .pg-13 .at-table td:nth-child(5) { width: 8%; }
+.pg-13 .at-table th:nth-child(6), .pg-13 .at-table td:nth-child(6) { width: 19%; }
+.pg-13 .at-table th:nth-child(7), .pg-13 .at-table td:nth-child(7) { width: 16%; }
 
 .pg-13 .at-topic-title {
   font-size: 12px;
@@ -410,13 +411,10 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.pg-13 .at-student-name {
+.pg-13 .at-student-name {   /* tên SV xuống dòng thay vì cụt "Nguyễn Thu …" */
   font-size: 12px;
   font-weight: 600;
   color: var(--at-ink, #172649);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .pg-13 .at-student-code {
   font-size: 12px;
@@ -976,8 +974,7 @@
   display: grid;
   grid-template-columns: minmax(0, 55%) minmax(0, 45%);
   align-items: center;
-  min-height: 68px;
-  height: 68px;
+  min-height: 68px;   /* không cố định cao: khi mở ngăn Phân tích, dòng "Thời gian" từng tràn qua viền */
   padding: 6px 14px;
   gap: 12px;
   border-radius: 6px;
@@ -1858,3 +1855,12 @@
 
 /* 25/11/2026: mở ngăn "Phân tích" làm bảng hẹp lại — MSSV không bị bẻ đôi */
 .pg-16 .at-table td:first-child, .pg-16 .at-table th:first-child { white-space: nowrap; }
+
+/* Đề tài của tôi, màn 768–1199 (máy tính bảng / cửa sổ hẹp): thanh công cụ xuống dòng thay vì chui dưới bảng,
+   bảng giữ bề rộng tối thiểu và cuộn ngang trong khung thay vì tiêu đề cột đè nhau */
+@media (max-width: 1199.98px) {
+  .pg-14 .at-toolbar { height: auto; flex-wrap: wrap; }
+  .pg-14 .at-toolbar .at-search { flex: 1 1 240px; }
+  .pg-14 .at-table-wrap { overflow-x: auto; }
+  .pg-14 .at-table { min-width: 940px; }
+}

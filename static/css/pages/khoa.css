@@ -1228,3 +1228,16 @@
 /* Bảng đợt: 2 nút xếp dọc; nhãn trạng thái dài (Đã chạy phân công (nháp)) được xuống dòng thay vì đẩy cột Thao tác ra ngoài khung */
 .pg-18 .pg18-actions { display: inline-flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .pg-18 .pg18-table .at-badge, .pg-18 .pg18-table .at-status { white-space: normal; text-align: left; }
+
+/* Danh sách sinh viên (Phân công): màn hẹp thì thanh lọc xuống dòng và thanh tiêu đề cao theo
+   (trước cao cố định 44px nên ô lọc tràn đè lên thẻ sinh viên trên điện thoại) */
+@media (max-width: 1199.98px) {
+  .pg-19 .pg19-table-header-bar { height: auto; flex-wrap: wrap; padding: 8px 12px; }
+  .pg-19 .pg19-toolbar { flex-wrap: wrap; }
+}
+@media (max-width: 767.98px) {
+  .pg-19 .pg19-toolbar { flex: 1 1 100%; justify-content: flex-start; }
+  .pg-19 .pg19-toolbar > .pg19-filter-group { flex: 1 1 calc(50% - 4px); }
+  .pg-19 .pg19-toolbar > .pg19-filter-group .pg19-filter-select { flex: 1; width: auto; min-width: 0; }
+  .pg-19 .pg19-toolbar-end { margin-left: auto; }
+}

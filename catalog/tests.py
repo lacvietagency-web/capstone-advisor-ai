@@ -1033,3 +1033,72 @@ class FacultyPeriodTests(TestCase):
         for user in (Lecturer.objects.first().user, Student.objects.first().user):
             self.client.force_login(user)
             self.assertEqual(self.client.get("/khoa/dot-dang-ky/moi/").status_code, 403)
+
+
+@override_settings(RECOMMEND_SEMANTIC=False)
+class DieuKienDangKyTests(TestCase):
+    """Đợt đặt điều kiện (GPA, nợ môn, học phí): SV chưa đạt không nộp được nguyện vọng; Khoa nạp điều kiện bằng Excel."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_demo", students=2, lecturers=1, topics=2, verbosity=0)
+
+    def test_sv_chua_du_dieu_kien_bi_chan(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        st = Student.objects.get(user__username="sv001")
+        now = timezone.now()
+        RegistrationPeriod.objects.update(status=RegistrationPeriod.Status.CLOSED)
+        p = RegistrationPeriod.objects.create(
+            name="Đợt có điều kiện",
+            start_at=now - timedelta(days=1),
+            end_at=now + timedelta(days=1),
+            max_failed_courses=0,
+            require_tuition_paid=True,
+        )
+        Student.objects.filter(pk=st.pk).update(tuition_owed=4500000, failed_courses=2)
+        self.client.force_login(st.user)
+        r = self.client.get("/nguyen-vong/")
+        self.assertContains(r, "Còn nợ học phí 4.500.000 đồng")
+        self.assertContains(r, "Còn nợ 2 môn (tối đa 0 môn)")
+        self.client.post("/nguyen-vong/", {"nv1": Topic.objects.first().pk})
+        self.assertFalse(Preference.objects.filter(student=st, period=p).exists())
+        self.client.force_login(User.objects.get(username="khoa01"))
+        self.assertContains(self.client.get(f"/khoa/dot-dang-ky/{p.pk}/sua/"), st.student_code)
+        Student.objects.filter(pk=st.pk).update(tuition_owed=0, failed_courses=0)  # đóng đủ → hết bị chặn
+        self.assertEqual(p.unmet_conditions(Student.objects.get(pk=st.pk)), [])
+
+    def test_nap_dieu_kien_bang_excel(self):
+        from decimal import Decimal
+
+        code = Student.objects.get(user__username="sv001").student_code
+        f = create_in_memory_workbook(
+            {"DieuKien": [["MSSV", "GPA", "Số môn nợ", "Học phí còn nợ"], [code, 2.5, 1, "1.500.000"]]}
+        )
+        ok, errors, stats = import_excel_data(f)
+        self.assertTrue(ok, errors)
+        self.assertEqual(stats["conditions"], 1)
+        st = Student.objects.get(student_code=code)
+        self.assertEqual((st.gpa, st.failed_courses, st.tuition_owed), (Decimal("2.50"), 1, 1500000))
+        bad = create_in_memory_workbook({"DieuKien": [["MSSV", "Số môn nợ"], ["KHONG-CO", 1], [code, -2]]})
+        ok, errors, _ = import_excel_data(bad)
+        self.assertFalse(ok)
+        self.assertEqual(len(errors), 2)
+
+    def test_form_dot_da_phan_cong_van_khoa_trang_thai(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from catalog.forms import RegistrationPeriodForm
+
+        now = timezone.now()
+        p = RegistrationPeriod.objects.create(
+            name="x", start_at=now, end_at=now + timedelta(days=1), status="OPTIMIZED"
+        )
+        self.assertTrue(RegistrationPeriodForm(instance=p).fields["status"].disabled)
+        new = RegistrationPeriodForm().fields["status"]
+        self.assertEqual([c for c, _ in new.choices], ["OPEN", "CLOSED"])
+        self.assertIn("form-select", new.widget.attrs["class"])

@@ -103,7 +103,9 @@ def student_journey(student, has_preferences, period):
     has_profile = student.skills.exists()
     has_recs = student.recommendations.filter(rank__isnull=False).exists()
 
-    if has_preferences:
+    if is_open and period.unmet_conditions(student):
+        pref = ("missed", "Chưa đủ điều kiện đăng ký")
+    elif has_preferences:
         pref = ("done", "Đã nộp · có thể sửa" if is_open else "Đã nộp · chỉ xem")
     elif is_open:
         pref = ("todo", "Chưa nộp · đợt đang mở")

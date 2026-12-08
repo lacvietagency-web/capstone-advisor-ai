@@ -66,6 +66,9 @@ class Student(models.Model):
     )
     about = models.TextField("Tự giới thiệu, kinh nghiệm, định hướng nghề", blank=True)
     phone = models.CharField("Số điện thoại", max_length=15, blank=True)  # SV tự sửa; email nằm ở tài khoản
+    # điều kiện đăng ký đồ án — Khoa nạp từ Phòng Đào tạo / Tài chính (sheet DieuKien), SV không tự sửa
+    failed_courses = models.PositiveSmallIntegerField("Số môn còn nợ", default=0)
+    tuition_owed = models.PositiveIntegerField("Học phí còn nợ (đồng)", default=0)
     profile_version = models.PositiveIntegerField(default=1, editable=False)  # tăng mỗi lần sửa hồ sơ → làm mới điểm AI
 
     class Meta:
@@ -228,12 +231,34 @@ class RegistrationPeriod(models.Model):
     start_at = models.DateTimeField("Bắt đầu")
     end_at = models.DateTimeField("Kết thúc")
     status = models.CharField("Trạng thái", max_length=10, choices=Status.choices, default=Status.OPEN)
+    # điều kiện để SV được đăng ký đồ án trong đợt; mặc định không xét
+    min_gpa = models.DecimalField(
+        "GPA tối thiểu",
+        max_digits=3,
+        decimal_places=2,
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(4)],
+    )
+    # trống = không xét
+    max_failed_courses = models.PositiveSmallIntegerField("Số môn nợ tối đa", null=True, blank=True)
+    require_tuition_paid = models.BooleanField("Phải hoàn thành học phí", default=False)
 
     class Meta:
         verbose_name = verbose_name_plural = "Đợt đăng ký"
 
     def __str__(self):
         return self.name
+
+    def unmet_conditions(self, student):
+        """Điều kiện của đợt mà SV chưa đạt, mỗi mục một câu; rỗng = được đăng ký."""
+        why = []
+        if student.gpa < self.min_gpa:
+            why.append(f"GPA {student.gpa:.2f} thấp hơn mức tối thiểu {self.min_gpa:.2f}".replace(".", ","))
+        if self.max_failed_courses is not None and student.failed_courses > self.max_failed_courses:
+            why.append(f"Còn nợ {student.failed_courses} môn (tối đa {self.max_failed_courses} môn)")
+        if self.require_tuition_paid and student.tuition_owed:
+            why.append(f"Còn nợ học phí {student.tuition_owed:,} đồng".replace(",", "."))
+        return why
 
     @property
     def is_accepting(self):

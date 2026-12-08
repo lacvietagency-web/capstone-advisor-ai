@@ -25,6 +25,7 @@ SHEET_ALIASES = {
     "GiangVien": {"giangvien", "giang vien", "giang_vien", "giảng viên", "lecturers", "lecturer"},
     "DeTai": {"detai", "de tai", "de_tai", "đề tài", "topics", "topic"},
     "KyNang": {"kynang", "ky nang", "ky_nang", "kỹ năng", "skills", "skill"},
+    "DieuKien": {"dieukien", "dieu kien", "dieu_kien", "điều kiện", "conditions"},
 }
 
 COL_ALIASES = {
@@ -59,6 +60,21 @@ COL_ALIASES = {
     "KyNang": {
         "name": {"ten_ky_nang", "tên kỹ năng", "ky_nang", "kỹ năng", "name", "skill", "ten", "tên"},
         "field": {"linh_vuc", "lĩnh vực", "field", "thuoc_linh_vuc", "thuộc lĩnh vực"},
+    },
+    # Phòng Đào tạo / Tài chính gửi: cập nhật SV đã có, ô trống = giữ nguyên giá trị cũ
+    "DieuKien": {
+        "code": {"ma", "mã", "ma_sv", "mã sinh viên", "student_code", "code", "mssv", "masv"},
+        "gpa": {"gpa", "diem_gpa", "điểm gpa"},
+        "failed_courses": {"so_mon_no", "số môn nợ", "số môn còn nợ", "mon_no", "môn nợ", "no_mon", "nợ môn"},
+        "tuition_owed": {
+            "hoc_phi_no",
+            "học phí nợ",
+            "học phí còn nợ",
+            "no_hoc_phi",
+            "nợ học phí",
+            "hoc_phi",
+            "học phí",
+        },
     },
 }
 
@@ -338,6 +354,43 @@ def _parse_sinh_vien_sheet(ws, errors: list[str]) -> list[dict]:
     return items
 
 
+def _non_negative_int(val, row_idx: int, label: str, errors: list[str]) -> int | None:
+    """Số nguyên >= 0 từ ô Excel ("1.500.000", "1 500 000 đ" đều được); ô trống → None (giữ nguyên)."""
+    raw = normalize_str(val)
+    if not raw:
+        return None
+    if isinstance(val, (int, float)):
+        num = int(val)
+    else:
+        digits = re.sub(r"[\s.,đ]|vnd|vnđ", "", raw.lower())
+        num = int(digits) if digits.isdigit() else -1
+    if num < 0:
+        errors.append(f"Sheet DieuKien, dòng {row_idx}: {label} '{val}' phải là số nguyên không âm.")
+        return None
+    return num
+
+
+def _parse_dieu_kien_sheet(ws, new_codes: set[str], errors: list[str]) -> list[dict]:
+    """Sheet DieuKien: GPA, số môn nợ, học phí còn nợ của SV đã có (hoặc SV mới trong cùng tệp)."""
+    items = []
+    for r_idx, r in _read_sheet_rows(ws, "DieuKien", errors):
+        code = normalize_str(r.get("code"))
+        if not code:
+            errors.append(f"Sheet DieuKien, dòng {r_idx}: Thiếu mã sinh viên.")
+            continue
+        if code.lower() not in new_codes and not Student.objects.filter(student_code__iexact=code).exists():
+            errors.append(f"Sheet DieuKien, dòng {r_idx}: Không có sinh viên mã '{code}' trong hệ thống.")
+        item = {"code": code}
+        if normalize_str(r.get("gpa")):
+            item["gpa"] = validate_gpa_score(r.get("gpa"), r_idx, "DieuKien", errors)
+        for key, label in (("failed_courses", "Số môn nợ"), ("tuition_owed", "Học phí còn nợ")):
+            num = _non_negative_int(r.get(key), r_idx, label, errors)
+            if num is not None:
+                item[key] = num
+        items.append(item)
+    return items
+
+
 # ---------------------------------------------------------------- Ghi CSDL
 def _save_imported_skills(items: list[dict]) -> int:
     """Ghi danh sách kỹ năng vào CSDL."""
@@ -431,6 +484,18 @@ def _save_imported_students(items: list[dict]) -> int:
     return count
 
 
+def _save_dieu_kien(items: list[dict]) -> int:
+    """Cập nhật điều kiện đăng ký của SV; đổi GPA thì xoá gợi ý cũ (lọc GPA tối thiểu của đề tài tính lại)."""
+    from recommend.models import Recommendation
+
+    for item in items:
+        code = item.pop("code")
+        Student.objects.filter(student_code__iexact=code).update(**item)
+        if "gpa" in item:
+            Recommendation.objects.filter(student__student_code__iexact=code).delete()
+    return len(items)
+
+
 # ---------------------------------------------------------------- Điểm nhập dữ liệu chính
 # Tệp .xlsx là tệp nén: giới hạn 5 MB lúc tải lên không chặn được tệp nhỏ bung ra hàng trăm MB (zip bomb), mà
 # openpyxl đọc toàn bộ vào bộ nhớ. Dữ liệu một khoa thật chỉ vài MB khi bung.
@@ -474,7 +539,7 @@ def import_excel_data(file_or_path, dry_run: bool = False, lecturer=None) -> tup
     dry_run=True: chạy đủ các bước ghi trong giao dịch rồi hoàn tác — trả về đúng số dòng SẼ nhập, không lưu gì.
     lecturer: GV tự nhập đề tài của mình — chỉ đọc sheet DeTai (không có thì sheet đầu), bỏ cột mã GV.
     """
-    stats = {"students": 0, "lecturers": 0, "topics": 0, "skills": 0}
+    stats = {"students": 0, "lecturers": 0, "topics": 0, "skills": 0, "conditions": 0}
     errors = []
 
     wb, open_error = _open_workbook(file_or_path)
@@ -489,7 +554,7 @@ def import_excel_data(file_or_path, dry_run: bool = False, lecturer=None) -> tup
             False,
             [
                 "Không tìm thấy sheet hợp lệ nào trong tệp (cần ít nhất một trong các sheet: "
-                "SinhVien, GiangVien, DeTai, KyNang)."
+                "SinhVien, GiangVien, DeTai, KyNang, DieuKien)."
             ],
             stats,
         )
@@ -502,6 +567,9 @@ def import_excel_data(file_or_path, dry_run: bool = False, lecturer=None) -> tup
     topic_ws = sheet_map.get("DeTai")
     topic_items = _parse_de_tai_sheet(topic_ws, avail_lec_codes, errors, force) if topic_ws else []
     student_items = _parse_sinh_vien_sheet(sheet_map["SinhVien"], errors) if "SinhVien" in sheet_map else []
+    new_codes = {item["code"].lower() for item in student_items if item["code"]}
+    dk_ws = sheet_map.get("DieuKien")
+    dk_items = _parse_dieu_kien_sheet(dk_ws, new_codes, errors) if dk_ws else []
 
     # 2. Nếu có lỗi, trả về danh sách lỗi và không ghi gì vào DB
     if errors:
@@ -514,6 +582,7 @@ def import_excel_data(file_or_path, dry_run: bool = False, lecturer=None) -> tup
             stats["lecturers"], new_lecs = _save_imported_lecturers(lec_items)
             stats["topics"] = _save_imported_topics(topic_items, new_lecs)
             stats["students"] = _save_imported_students(student_items)
+            stats["conditions"] = _save_dieu_kien(dk_items)
             if dry_run:
                 transaction.set_rollback(True)
             elif stats["topics"]:  # đề tài mới → gợi ý của mọi SV tính lại khi SV mở trang (như lưu đề tài bằng form)
@@ -551,6 +620,7 @@ def create_sample_excel(output_path: str | Path | None = None) -> bytes | Path:
     ws_gv = wb.create_sheet(title="GiangVien")
     ws_dt = wb.create_sheet(title="DeTai")
     ws_kn = wb.create_sheet(title="KyNang")
+    ws_dk = wb.create_sheet(title="DieuKien")
 
     header_font = Font(name="Arial", size=11, bold=True, color="FFFFFF")
     header_fill = PatternFill(start_color="1F4E79", end_color="1F4E79", fill_type="solid")
@@ -633,6 +703,11 @@ def create_sample_excel(output_path: str | Path | None = None) -> bytes | Path:
                 ["Flutter", "Di động"],
             ],
             "widths": [24, 26],
+        },
+        ws_dk: {
+            "headers": ["Mã sinh viên", "GPA", "Số môn nợ", "Học phí còn nợ"],
+            "rows": [["20269001", 3.50, 0, 0], ["20269002", 3.20, 1, 0], ["20269003", 2.85, 0, 4500000]],
+            "widths": [16, 10, 14, 18],
         },
     }
 

@@ -203,6 +203,13 @@ def student_preferences(request):
     period = _open_period()
     if period is None:
         return render(request, "catalog/student_preferences.html", _submitted_preferences(st))
+    blocked = period.unmet_conditions(st)
+    if blocked:  # chưa đạt điều kiện của đợt (GPA, nợ môn, học phí): không cho lưu / nộp / rút
+        return render(
+            request,
+            "catalog/student_preferences.html",
+            {**_submitted_preferences(st), "blocked": blocked, "blocked_period": period},
+        )
     action = request.POST.get("action") or "submit"
     if request.method == "POST" and action == "withdraw":
         n = Preference.objects.filter(student=st, period=period).update(submitted=False, submitted_at=None)
@@ -729,7 +736,13 @@ MAX_IMPORT_BYTES = 5 * 1024 * 1024
 
 
 IMPORT_TMP = settings.BASE_DIR / "tmp" / "imports"  # tệp đã kiểm tra, chờ Khoa bấm xác nhận (gitignore)
-IMPORT_LABELS = {"students": "Sinh viên", "lecturers": "Giảng viên", "topics": "Đề tài", "skills": "Kỹ năng"}
+IMPORT_LABELS = {
+    "students": "Sinh viên",
+    "lecturers": "Giảng viên",
+    "topics": "Đề tài",
+    "skills": "Kỹ năng",
+    "conditions": "Điều kiện SV",
+}
 
 
 def _import_result(ok, errors, stats, filename, pending=False):
@@ -859,9 +872,22 @@ def faculty_period_edit(request, pk=None):
             entity_id=p.pk,
             detail={"name": p.name, "status": p.status},
         )
-        messages.success(request, f'Đã lưu đợt "{p.name}" ({p.get_status_display().lower()}).')
+        n = len(_chua_du_dieu_kien(p))
+        messages.success(
+            request,
+            f'Đã lưu đợt "{p.name}" ({p.get_status_display().lower()}).'
+            + (f" {n} sinh viên chưa đủ điều kiện đăng ký." if n else ""),
+        )
         return redirect("home")
-    return render(request, "catalog/faculty_period_form.html", {"form": form, "period": period})
+    chua_du = _chua_du_dieu_kien(period) if period else []
+    return render(request, "catalog/faculty_period_form.html", {"form": form, "period": period, "chua_du": chua_du})
+
+
+def _chua_du_dieu_kien(period):
+    """[(SV, [lý do])] các SV chưa đạt điều kiện đăng ký của đợt."""
+    # ponytail: duyệt hết SV trong Python — vài nghìn SV vẫn nhanh; lớn hơn thì lọc bằng truy vấn
+    students = Student.objects.select_related("user").order_by("student_code")
+    return [(st, why) for st in students if (why := period.unmet_conditions(st))]
 
 
 @login_required
@@ -880,7 +906,7 @@ def lecturer_import_sample(request):
 
 @login_required
 def faculty_import_sample(request):
-    """Tải tệp Excel mẫu (4 sheet: SinhVien, GiangVien, DeTai, KyNang)."""
+    """Tải tệp Excel mẫu (5 sheet: SinhVien, GiangVien, DeTai, KyNang, DieuKien)."""
     if not (getattr(request.user, "is_faculty_admin", False) or request.user.is_superuser):
         raise PermissionDenied("Chỉ tài khoản Khoa mới có quyền nhập dữ liệu.")
     from .importer import create_sample_excel

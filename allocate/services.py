@@ -137,7 +137,8 @@ def run_allocation(period: RegistrationPeriod, algorithm: str = "ILP", user=None
     students_qs = Student.objects.filter(preferences__period=period).distinct()
     if not students_qs.exists():
         students_qs = Student.objects.all()
-    students = list(students_qs.select_related("user"))
+    # SV chưa đạt điều kiện đăng ký của đợt (GPA, nợ môn, học phí) không được xếp — dữ liệu có thể đổi sau khi nộp
+    students = [s for s in students_qs.select_related("user") if not period.unmet_conditions(s)]
 
     prefs, scores, cap, owner, quota, gpa = _prepare_solver_data(period, students)
 

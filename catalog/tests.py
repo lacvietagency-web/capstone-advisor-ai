@@ -1102,3 +1102,14 @@ class DieuKienDangKyTests(TestCase):
         new = RegistrationPeriodForm().fields["status"]
         self.assertEqual([c for c, _ in new.choices], ["OPEN", "CLOSED"])
         self.assertIn("form-select", new.widget.attrs["class"])
+
+    def test_dot_moi_khong_trung_ten_dot_cu(self):
+        from django.utils import timezone
+
+        self.client.force_login(User.objects.get(username="khoa01"))
+        cu = RegistrationPeriod.objects.first()
+        r = self.client.get("/khoa/dot-dang-ky/moi/")
+        self.assertNotEqual(r.context["form"].initial["name"], cu.name)
+        now = timezone.localtime().strftime("%Y-%m-%dT%H:%M")
+        data = {"name": cu.name, "start_at": now, "end_at": "2099-01-01T00:00", "status": "OPEN"}
+        self.assertContains(self.client.post("/khoa/dot-dang-ky/moi/", data), "Đã có đợt đăng ký trùng tên này.")

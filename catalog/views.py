@@ -857,10 +857,16 @@ def faculty_period_edit(request, pk=None):
         raise PermissionDenied("Chỉ tài khoản Khoa mới mở được đợt đăng ký.")
     period = get_object_or_404(RegistrationPeriod, pk=pk) if pk else None
     now = timezone.localtime().replace(second=0, microsecond=0)
+    base = f"Đợt đăng ký ĐATN {now.year}"
+    n = RegistrationPeriod.objects.filter(name__startswith=base).count()  # tên trùng đợt cũ thì danh sách đợt rối
     initial = (
         None
         if period
-        else {"name": f"Đợt đăng ký ĐATN {now.year}", "start_at": now, "end_at": now + timezone.timedelta(days=30)}
+        else {
+            "name": f"{base} – đợt {n + 1}" if n else base,
+            "start_at": now,
+            "end_at": now + timezone.timedelta(days=30),
+        }
     )
     form = RegistrationPeriodForm(request.POST or None, instance=period, initial=initial)
     if request.method == "POST" and form.is_valid():

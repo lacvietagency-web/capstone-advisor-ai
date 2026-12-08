@@ -335,6 +335,12 @@ class RegistrationPeriodForm(forms.ModelForm):
                 (RegistrationPeriod.Status.CLOSED, "Đã đóng đăng ký"),
             ]
 
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+        if RegistrationPeriod.objects.filter(name__iexact=name).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("Đã có đợt đăng ký trùng tên này.")
+        return name
+
     def clean_min_gpa(self):
         return self.cleaned_data["min_gpa"] or 0
 

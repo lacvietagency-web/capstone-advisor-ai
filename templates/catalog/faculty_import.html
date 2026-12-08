@@ -41,7 +41,7 @@
         <dl class="at-kv">
           <dt>Bước 1</dt>
           {% if gv %}<dd>Tải tệp mẫu (.xlsx) 1 sheet <strong>DeTai</strong>: tên đề tài, mô tả, lĩnh vực, kỹ năng, độ khó, GPA tối thiểu, số lượng.</dd>
-          {% else %}<dd>Tải tệp mẫu Excel chuẩn (.xlsx) gồm 4 sheet: <strong>SinhVien</strong>, <strong>GiangVien</strong>, <strong>DeTai</strong>, <strong>KyNang</strong>.</dd>{% endif %}
+          {% else %}<dd>Tải tệp mẫu Excel chuẩn (.xlsx) gồm 5 sheet: <strong>SinhVien</strong>, <strong>GiangVien</strong>, <strong>DeTai</strong>, <strong>KyNang</strong>, <strong>DieuKien</strong> (GPA, số môn nợ, học phí còn nợ của SV).</dd>{% endif %}
           <dt>Bước 2</dt>
           <dd>Điền đầy đủ thông tin theo đúng định dạng và thứ tự cột trong tệp mẫu.</dd>
           <dt>Bước 3</dt>
@@ -62,7 +62,7 @@
           <p>{% if gv %}Tệp mẫu đề tài của giảng viên.{% else %}Tải tệp mẫu chuẩn của Khoa.{% endif %}</p>
         </div>
       </div>
-      <p class="at-secondary">{% if gv %}1 sheet DeTai, có sẵn 1 dòng ví dụ. Không cần cột mã giảng viên.{% else %}Tệp mẫu gồm 4 sheet (SinhVien, GiangVien, DeTai, KyNang) đã được định dạng sẵn cấu trúc và dữ liệu mẫu.{% endif %}</p>
+      <p class="at-secondary">{% if gv %}1 sheet DeTai, có sẵn 1 dòng ví dụ. Không cần cột mã giảng viên.{% else %}Tệp mẫu gồm 5 sheet (SinhVien, GiangVien, DeTai, KyNang, DieuKien) đã được định dạng sẵn cấu trúc và dữ liệu mẫu.{% endif %}</p>
       <div class="at-mt-4">
         <a href="{% if gv %}{% url 'lecturer_import_sample' %}{% else %}{% url 'faculty_import_sample' %}{% endif %}" class="btn btn-secondary at-w-100">
           {% include "components/icon.html" with name="file-spreadsheet" %}Tải tệp mẫu (.xlsx)

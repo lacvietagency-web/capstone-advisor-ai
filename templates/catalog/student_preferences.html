@@ -579,6 +579,26 @@
   }
   </script>
 
+{% elif blocked %}
+  {# Context C: đợt đang mở nhưng SV chưa đạt điều kiện đăng ký (GPA, nợ môn, học phí) #}
+  <header class="at-page-header">
+    <div>
+      <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Nguyện vọng</span></nav>
+      <h1>Nguyện vọng đăng ký đề tài</h1>
+      <div class="pref-meta">
+        MSSV: <span class="at-num">{{ student.student_code }}</span> &nbsp;|&nbsp;
+        GPA:&nbsp;<span class="at-num">{{ student.gpa|floatformat:2 }}</span>
+      </div>
+    </div>
+  </header>
+  <div class="at-stack">
+    {% include "components/banner.html" with kind="danger" title="Bạn chưa đủ điều kiện đăng ký đồ án trong "|add:blocked_period.name text="Liên hệ Phòng Đào tạo hoặc văn phòng Khoa để được hướng dẫn." %}
+    <section class="at-panel">
+      <div class="at-panel-header"><div><h2>Điều kiện chưa đạt</h2></div></div>
+      <ul>{% for why in blocked %}<li>{{ why }}</li>{% endfor %}</ul>
+    </section>
+  </div>
+
 {% else %}
   {# Context B: Không có đợt mở (period is None) #}
   {% if last_period %}

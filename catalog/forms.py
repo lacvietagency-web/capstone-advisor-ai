@@ -312,7 +312,7 @@ class RegistrationPeriodForm(forms.ModelForm):
 
     class Meta:
         model = RegistrationPeriod
-        fields = ["name", "start_at", "end_at", "status"]
+        fields = ["name", "start_at", "end_at", "status", "min_gpa", "max_failed_courses", "require_tuition_paid"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -321,7 +321,10 @@ class RegistrationPeriodForm(forms.ModelForm):
                 attrs={"type": "datetime-local", "class": "form-control"}, format=self.FMT
             )
             self.fields[f].input_formats = [self.FMT]
-        self.fields["name"].widget.attrs["class"] = "form-control"
+        for f in ("name", "min_gpa", "max_failed_courses"):
+            self.fields[f].widget.attrs["class"] = "form-control"
+        self.fields["max_failed_courses"].widget.attrs["placeholder"] = "Không xét"
+        self.fields["min_gpa"].required = False  # trống = 0 = không xét
         self.fields["status"].widget.attrs["class"] = "form-select"
         managed = self.instance.pk and self.instance.status not in ("OPEN", "CLOSED")
         if managed:  # đợt đã phân công / công bố: không đổi trạng thái ở đây
@@ -331,6 +334,9 @@ class RegistrationPeriodForm(forms.ModelForm):
                 (RegistrationPeriod.Status.OPEN, "Đang mở đăng ký"),
                 (RegistrationPeriod.Status.CLOSED, "Đã đóng đăng ký"),
             ]
+
+    def clean_min_gpa(self):
+        return self.cleaned_data["min_gpa"] or 0
 
     def clean(self):
         data = super().clean()

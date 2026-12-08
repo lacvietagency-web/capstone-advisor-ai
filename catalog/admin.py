@@ -158,7 +158,7 @@ class StudentCourseInline(admin.TabularInline):
 
 @admin.register(Student)
 class StudentAdmin(ExcelImportAdminMixin, admin.ModelAdmin):
-    list_display = ("student_code", "user", "major", "gpa")
+    list_display = ("student_code", "user", "major", "gpa", "failed_courses", "tuition_owed")
     list_filter = ("major",)
     search_fields = ("student_code", "user__first_name", "user__last_name")
     inlines = [StudentSkillInline, StudentInterestInline, StudentCourseInline]

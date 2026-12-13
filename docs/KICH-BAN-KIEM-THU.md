@@ -173,7 +173,7 @@ Quy ước chung (áp dụng cho MỌI trang, vi phạm ở đâu ghi lỗi ở 
 | T31 | Khoa | Xuất Excel Phân công, Thống kê, Người dùng | Tệp mở được bằng openpyxl, đủ số dòng dữ liệu |
 | T32 | Mọi vai | Quên mật khẩu: nhập email, mở liên kết trong thư, đặt mật khẩu mới | Có 1 thư; đặt xong đăng nhập bằng mật khẩu mới |
 | T33 | Khoa | Sửa đợt với hạn nộp báo cáo trước ngày đóng đăng ký | Báo lỗi ở ô Hạn nộp báo cáo |
-| T34 | Mọi vai | 16 trang mới trên Chromium và Firefox, ở 390, 768, 1440 px | HTTP 200, không lỗi JavaScript, không tràn ngang cả trang |
+| T34 | Mọi vai | Các trang mới (13/12 và 14/12) trên Chromium, Firefox, WebKit (Safari giả lập), ở 390, 768, 1440 px | HTTP 200, không lỗi JavaScript, không tràn ngang cả trang |
 | T35 | GV, Khoa | GV xoá đề tài chưa ai đăng ký / đã có đăng ký / của GV khác; Khoa xoá đợt tạo nhầm / đợt đã có nguyện vọng; xuất Excel danh sách đợt | Xoá được khi chưa dùng; đã dùng thì giữ nguyên và báo chỉ đóng; đề tài GV khác 404; Excel đủ số đợt |
 | T36 | Mọi vai | Mở /manifest.webmanifest, /sw.js, /offline/, /cai-app/ (chưa đăng nhập); trang chủ sau đăng nhập | Manifest standalone, có biểu tượng maskable; sw.js đúng kiểu và phạm vi /; trang mất mạng và trang cài app mở được; trang chủ có thẻ manifest, apple-touch-icon |
 | T37 | SV | Cài đặt → bật thông báo với địa chỉ nội bộ, địa chỉ http, địa chỉ máy chủ đẩy Apple; gửi một thông báo; máy chủ đẩy trả 410 | Hai địa chỉ đầu bị từ chối (400); địa chỉ Apple lưu được; thông báo mang đúng nội dung thư; thiết bị 410 bị xoá |

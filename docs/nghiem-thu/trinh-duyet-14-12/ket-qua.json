@@ -1,0 +1,1619 @@
+[
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/quen-mat-khau/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/cai-app/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/offline/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/de-xuat-de-tai/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tien-do/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/nop-bai/ dien-thoai HTTP 200",
+  "anh": "chromium-dien-thoai-nop-bai.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/dang-ky-gvhd/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/doi-mat-khau/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/hoi-dong-cua-toi/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/gv/sv-xin-huong-dan/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/bai-nop/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/tien-do/ dien-thoai HTTP 200",
+  "anh": "chromium-dien-thoai-khoa_tien-do.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/hoi-dong/ dien-thoai HTTP 200",
+  "anh": "chromium-dien-thoai-khoa_hoi-dong.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/dot/7/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/nguoi-dung/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/menu/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/sao-luu/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/danh-muc/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/thong-ke/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/them/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/quen-mat-khau/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/cai-app/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/offline/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/de-xuat-de-tai/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tien-do/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/nop-bai/ may-tinh-bang HTTP 200",
+  "anh": "chromium-may-tinh-bang-nop-bai.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/dang-ky-gvhd/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/doi-mat-khau/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/hoi-dong-cua-toi/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/gv/sv-xin-huong-dan/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/bai-nop/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/tien-do/ may-tinh-bang HTTP 200",
+  "anh": "chromium-may-tinh-bang-khoa_tien-do.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/hoi-dong/ may-tinh-bang HTTP 200",
+  "anh": "chromium-may-tinh-bang-khoa_hoi-dong.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/dot/7/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/nguoi-dung/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/menu/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/sao-luu/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/danh-muc/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/thong-ke/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/them/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/quen-mat-khau/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/cai-app/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/offline/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/de-xuat-de-tai/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tien-do/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/nop-bai/ may-tinh HTTP 200",
+  "anh": "chromium-may-tinh-nop-bai.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/dang-ky-gvhd/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/doi-mat-khau/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/hoi-dong-cua-toi/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/gv/sv-xin-huong-dan/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/bai-nop/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/tien-do/ may-tinh HTTP 200",
+  "anh": "chromium-may-tinh-khoa_tien-do.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/hoi-dong/ may-tinh HTTP 200",
+  "anh": "chromium-may-tinh-khoa_hoi-dong.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/dot/7/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/nguoi-dung/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/menu/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/sao-luu/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/danh-muc/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/thong-ke/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/them/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "chromium",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/quen-mat-khau/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/cai-app/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/offline/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/de-xuat-de-tai/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tien-do/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/nop-bai/ dien-thoai HTTP 200",
+  "anh": "firefox-dien-thoai-nop-bai.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/dang-ky-gvhd/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/doi-mat-khau/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/hoi-dong-cua-toi/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/gv/sv-xin-huong-dan/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/bai-nop/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/tien-do/ dien-thoai HTTP 200",
+  "anh": "firefox-dien-thoai-khoa_tien-do.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/hoi-dong/ dien-thoai HTTP 200",
+  "anh": "firefox-dien-thoai-khoa_hoi-dong.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/dot/7/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/nguoi-dung/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/menu/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/sao-luu/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/danh-muc/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/thong-ke/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/them/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/quen-mat-khau/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/cai-app/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/offline/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/de-xuat-de-tai/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tien-do/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/nop-bai/ may-tinh-bang HTTP 200",
+  "anh": "firefox-may-tinh-bang-nop-bai.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/dang-ky-gvhd/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/doi-mat-khau/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/hoi-dong-cua-toi/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/gv/sv-xin-huong-dan/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/bai-nop/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/tien-do/ may-tinh-bang HTTP 200",
+  "anh": "firefox-may-tinh-bang-khoa_tien-do.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/hoi-dong/ may-tinh-bang HTTP 200",
+  "anh": "firefox-may-tinh-bang-khoa_hoi-dong.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/dot/7/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/nguoi-dung/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/menu/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/sao-luu/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/danh-muc/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/thong-ke/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/them/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/quen-mat-khau/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/cai-app/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/offline/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/de-xuat-de-tai/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tien-do/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/nop-bai/ may-tinh HTTP 200",
+  "anh": "firefox-may-tinh-nop-bai.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/dang-ky-gvhd/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/doi-mat-khau/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/hoi-dong-cua-toi/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/gv/sv-xin-huong-dan/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/bai-nop/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/tien-do/ may-tinh HTTP 200",
+  "anh": "firefox-may-tinh-khoa_tien-do.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/hoi-dong/ may-tinh HTTP 200",
+  "anh": "firefox-may-tinh-khoa_hoi-dong.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/dot/7/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/nguoi-dung/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/menu/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/sao-luu/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/danh-muc/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/thong-ke/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/them/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "firefox",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/quen-mat-khau/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/cai-app/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/offline/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/de-xuat-de-tai/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tien-do/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/nop-bai/ dien-thoai HTTP 200",
+  "anh": "webkit-dien-thoai-nop-bai.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/dang-ky-gvhd/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/hoi-dong-cua-toi/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/gv/sv-xin-huong-dan/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/bai-nop/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/tien-do/ dien-thoai HTTP 200",
+  "anh": "webkit-dien-thoai-khoa_tien-do.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/hoi-dong/ dien-thoai HTTP 200",
+  "anh": "webkit-dien-thoai-khoa_hoi-dong.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/dot/7/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/nguoi-dung/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/menu/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/sao-luu/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/danh-muc/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/thong-ke/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/them/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ dien-thoai HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/quen-mat-khau/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/cai-app/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/offline/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/de-xuat-de-tai/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tien-do/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/nop-bai/ may-tinh-bang HTTP 200",
+  "anh": "webkit-may-tinh-bang-nop-bai.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/dang-ky-gvhd/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/hoi-dong-cua-toi/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/gv/sv-xin-huong-dan/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/bai-nop/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/tien-do/ may-tinh-bang HTTP 200",
+  "anh": "webkit-may-tinh-bang-khoa_tien-do.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/hoi-dong/ may-tinh-bang HTTP 200",
+  "anh": "webkit-may-tinh-bang-khoa_hoi-dong.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/dot/7/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/nguoi-dung/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/menu/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/sao-luu/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/danh-muc/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/thong-ke/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/them/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ may-tinh-bang HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/quen-mat-khau/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/cai-app/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/offline/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/de-xuat-de-tai/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tien-do/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/nop-bai/ may-tinh HTTP 200",
+  "anh": "webkit-may-tinh-nop-bai.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/dang-ky-gvhd/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/hoi-dong-cua-toi/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/gv/sv-xin-huong-dan/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/bai-nop/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/tien-do/ may-tinh HTTP 200",
+  "anh": "webkit-may-tinh-khoa_tien-do.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/hoi-dong/ may-tinh HTTP 200",
+  "anh": "webkit-may-tinh-khoa_hoi-dong.png"
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/dot/7/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/nguoi-dung/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/phan-quyen/menu/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/sao-luu/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/danh-muc/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/khoa/thong-ke/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/tai-lieu/them/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/bai-nop/1/ may-tinh HTTP 200",
+  "anh": null
+ },
+ {
+  "ma": "T34",
+  "trinh_duyet": "webkit",
+  "ket_qua": "ĐẠT",
+  "chi_tiet": "/huong-dan/ may-tinh HTTP 200",
+  "anh": null
+ }
+]

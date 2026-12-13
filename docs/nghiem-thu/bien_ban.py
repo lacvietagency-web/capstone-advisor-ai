@@ -260,7 +260,12 @@ def main():
             res = {r["ket_qua"] for r in hits}
             status = "Chưa kiểm chứng" if not hits or res & {"CHƯA KIỂM CHỨNG", "LỖI KỊCH BẢN"} else (
                 "Không đạt" if "KHÔNG ĐẠT" in res else "Đạt")
-            ev = "Trình duyệt: " + "; ".join(f"{r['trinh_duyet']} {r['ket_qua']}" for r in hits) if hits else "chưa chạy"
+            seen = {}  # gộp theo trình duyệt: "chromium 99/99 lượt đạt"
+            for r in hits:
+                ok, n = seen.get(r["trinh_duyet"], (0, 0))
+                seen[r["trinh_duyet"]] = (ok + (r["ket_qua"] == "ĐẠT"), n + 1)
+            ev = "; ".join(f"{b} {ok}/{n} đạt" for b, (ok, n) in seen.items())
+            ev = "Trình duyệt: " + ev if hits else "chưa chạy"
         elif code in MEASURED:
             status, ev = "Đạt", MEASURED[code]
         else:

@@ -22,7 +22,9 @@ class RateRecommendationTests(TestCase):
         call_command("seed_demo", students=5, lecturers=3, topics=20, verbosity=0)
         for st in Student.objects.all():
             refresh_student(st)
-        cls.st = next(s for s in Student.objects.order_by("pk") if s.recommendations.filter(rank=1).exists())
+        students = [s for s in Student.objects.order_by("pk") if s.recommendations.filter(rank=1).exists()]
+        # ưu tiên SV có cả đề tài ngoài Top 5 để kiểm được ca "ngoài Top 5 không chấm được"
+        cls.st = next((s for s in students if s.recommendations.filter(rank__isnull=True).exists()), students[0])
         cls.top1 = cls.st.recommendations.get(rank=1)
         cls.outside = cls.st.recommendations.filter(rank__isnull=True).first()
 

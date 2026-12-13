@@ -1,5 +1,6 @@
-{# 5 sao để SV chấm mức phù hợp của một đề tài trong Top 5 (nhãn thật cho RQ1). Tham số: topic_id, stars (số sao đã chấm, có thể trống), next (đường dẫn quay lại).
-   Nút gửi sao="saoN" (không để value="N" trơn, tránh trùng với value của ô chọn đề tài trên cùng trang). #}
+{% comment %}5 sao để SV chấm mức phù hợp của một đề tài trong Top 5 (nhãn thật cho RQ1). Tham số: topic_id, stars (số sao đã chấm, có thể trống), next (đường dẫn quay lại).
+   Nút gửi sao="saoN" (không để value="N" trơn, tránh trùng với value của ô chọn đề tài trên cùng trang).
+{% endcomment %}
 <form method="post" action="{% url 'rate_recommendation' topic_id %}" class="at-rating">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ next }}">

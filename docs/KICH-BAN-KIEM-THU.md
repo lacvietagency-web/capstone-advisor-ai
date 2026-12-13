@@ -136,6 +136,45 @@ Quy ước chung (áp dụng cho MỌI trang, vi phạm ở đâu ghi lỗi ở 
 | U06 | Không có Internet (`ASSETS_FROM_CDN=0` hoặc chặn CDN) | Giao diện vẫn đủ kiểu, biểu đồ vẫn vẽ (dùng bản lưu sẵn) |
 | U07 | Trang lỗi 403/404/500 | Đúng bố cục, tiếng Việt, có đường quay về |
 
+## 8. Đề xuất đề tài, tiến độ, nộp bài, kiểm tra trùng, hội đồng, quản trị (bổ sung 13/12/2026)
+
+| Mã | Vai | Thao tác | Kết quả mong đợi |
+|---|---|---|---|
+| T01 | SV | Đề xuất đề tài hợp lệ cho gv001 | Thành đề tài Nháp sức chứa 1, vào ô NV trống đầu tiên; GV được đề xuất xem được; SV khác không thấy ở danh sách, mở trực tiếp bị 403/404, không có trong ô chọn NV |
+| T02 | SV | Đề xuất với mô tả dưới 50 ký tự | Báo lỗi ở ô Mô tả, không tạo đề tài |
+| T03 | SV | Gửi đề xuất thứ hai khi đề xuất trước chưa bị từ chối; đề xuất khi đã đủ 3 NV | Không có form đề xuất thứ hai; đủ 3 NV thì đề tài vẫn tạo nhưng không chen vào NV, có hướng dẫn thay ô |
+| T04 | GV, SV | GV đồng ý đề xuất, sau đó SV bấm Rút đề xuất | Không rút được, đề tài còn nguyên |
+| T05 | SV | Rút đề xuất chưa duyệt; đề xuất bị từ chối rồi gửi lại | Rút xoá đề tài; bị từ chối thì form đề xuất mới hiện lại |
+| T06 | SV khác | POST rút đề xuất của người khác | 404, CSDL không đổi |
+| T07 | Hệ thống | Bài chép 300 từ từ một đồ án khoá trước, có câu cam đoan chung | % trùng đúng (≈ 300/tổng số từ), nguồn đầu là đúng đồ án đó, có đoạn bài cạnh đoạn nguồn; câu cam đoan có ở mọi đồ án không tính |
+| T08 | Hệ thống | Bài tự viết, phần Tài liệu tham khảo chép từ đồ án khác | Trùng 0% |
+| T09 | Hệ thống | Bài chép bài nộp của sinh viên khác trong hệ thống | Nguồn ghi là bài nộp cùng hệ thống, % trùng cao |
+| T10 | Hệ thống | Báo cáo gần như không có chữ (PDF scan ảnh) | Báo lỗi rõ "nộp PDF xuất từ Word", không báo 0% |
+| T11 | SV, GV | SV nộp bài hợp lệ; SV khác mở bài và tải tệp; GVHD mở bài | Lần 1, kiểm trùng xong; SV khác 403 cả trang lẫn tệp; GVHD xem được |
+| T12 | SV | Nộp tệp đổi đuôi .pdf; thiếu cả tệp lẫn liên kết mã nguồn; nộp sau hạn; SV chưa có đề tài chính thức | Báo lỗi định dạng; báo thiếu mã nguồn; báo quá hạn; báo chưa có đề tài; không tạo bài nộp |
+| T13 | GV | Yêu cầu sửa không ghi nhận xét; yêu cầu sửa có nhận xét; SV nộp lần 2; GV duyệt; GV không hướng dẫn POST duyệt | Lần đầu bị chặn; lần 2 đúng phiên bản; duyệt xong SV không nộp thêm; GV khác 403 |
+| T14 | GV | Duyệt bài trùng từ 30% mà không ghi nhận xét | Bị chặn, yêu cầu ghi lý do |
+| T15 | GV | Đợt có trọng số điểm GVHD 30%: duyệt không nhập điểm; duyệt có điểm 8 | Lần đầu bị chặn; lần sau lưu điểm hướng dẫn 8,0 |
+| T16 | Khoa, GV, SV | Lập 2 hội đồng, Tự xếp, Gửi lịch, chốt khi thiếu điểm, 3 GV chấm, chốt, SV xem điểm, xuất bảng điểm | Không SV nào vào hội đồng có GVHD của mình; chốt thiếu điểm bị chặn; điểm hội đồng = trung bình làm tròn 0,1; SV thấy điểm; Khoa tải Excel, SV bị 403 |
+| T17 | Khoa | Thêm SV vào hội đồng có GVHD của SV; một GV ở hai hội đồng trùng giờ cùng ngày | Bị chặn kèm lý do; gửi lịch bị chặn, ghi tên GV trùng giờ |
+| T18 | Khoa | Chốt điểm đợt có trọng số GVHD 30%, điểm hướng dẫn 8,0, hội đồng 9,0 | Điểm tổng kết 8,7 |
+| T19 | Khoa, SV, GV | Thêm 3 mốc mẫu; mốc quá hạn chưa báo cáo; SV báo cáo theo mốc; GV khác mở hồ sơ; GVHD Cần bổ sung không nhận xét; GVHD Đạt; Khoa xuất Excel | 3 mốc; trạng thái Quá hạn → Chờ nhận xét → Đạt; GV khác 403; thiếu nhận xét bị chặn; Excel tải được |
+| T20 | Hệ thống | Chạy lệnh nhắc mốc hai lần liền | Lần đầu gửi thư, lần sau 0 thư (mỗi lời nhắc một lần) |
+| T21 | Khoa, GV | Khoa bảo lưu SV; SV nộp bài; xếp hội đồng; GV POST huỷ bảo lưu; Khoa huỷ bảo lưu | Bị chặn nộp, không có trong danh sách đủ điều kiện bảo vệ; GV 403; huỷ xong SV trở lại danh sách |
+| T22 | Hệ thống, Khoa | Bài chép từ tệp tài liệu tham khảo; Khoa đưa bài đã duyệt vào tài liệu, bấm lại lần nữa | Nguồn trùng ghi Tài liệu tham khảo, có giờ kiểm tra; tạo đúng 1 tài liệu loại Đồ án mẫu |
+| T23 | Khoa, GV | Chi tiết đợt (3 tab) và Excel; Thống kê sau phân công; Khoa cấp quyền riêng Bài nộp cho một GV | Có dữ liệu, Excel tải được; số SV khớp; GV vào được Bài nộp, không vào được Hội đồng |
+| T24 | Khoa | Thêm SV mới (để trống mật khẩu); thêm SV trùng MSSV | Mật khẩu tự tạo hiện một lần và đăng nhập được; trùng MSSV báo lỗi |
+| T25 | Khoa | Khoá tài khoản SV; đặt lại mật khẩu; xoá GV đã có đề tài; tự khoá chính mình | SV không đăng nhập được; mật khẩu cũ hết dùng; không xoá GV có dữ liệu; không tự khoá |
+| T26 | SV, GV | Mở /khoa/nguoi-dung/, /khoa/phan-quyen/, /khoa/danh-muc/, /khoa/hoi-dong/, /khoa/bai-nop/ | 403 |
+| T27 | Khoa, GV | Tạo nhóm quyền Thư ký hội đồng (quyền Hội đồng) gồm gv001; gv001 mở Hội đồng, Người dùng, Phân quyền | Vào được Hội đồng, menu hiện mục Hội đồng bảo vệ; Người dùng và Phân quyền 403 |
+| T28 | GV có quyền Người dùng | Mở tài khoản Khoa; tạo tài khoản vai Khoa | 403; không có lựa chọn vai Khoa, không tạo được |
+| T29 | Khoa | Thêm rồi xoá một lĩnh vực mới; xoá lĩnh vực đang gắn đề tài; đổi tên kỹ năng | Xoá được mục chưa dùng; mục đang dùng không xoá; đổi tên lưu đúng |
+| T30 | GV, SV, Khoa | GV thêm tài liệu có tệp; SV xem, tải, mở trang sửa; GV khác mở trang sửa; trang chi tiết đề tài cùng lĩnh vực; Khoa xoá | SV tải được, sửa 403; GV khác 403; đề tài hiện tài liệu; Khoa xoá được |
+| T31 | Khoa | Xuất Excel Phân công, Thống kê, Người dùng | Tệp mở được bằng openpyxl, đủ số dòng dữ liệu |
+| T32 | Mọi vai | Quên mật khẩu: nhập email, mở liên kết trong thư, đặt mật khẩu mới | Có 1 thư; đặt xong đăng nhập bằng mật khẩu mới |
+| T33 | Khoa | Sửa đợt với hạn nộp báo cáo trước ngày đóng đăng ký | Báo lỗi ở ô Hạn nộp báo cáo |
+| T34 | Mọi vai | 16 trang mới trên Chromium và Firefox, ở 390, 768, 1440 px | HTTP 200, không lỗi JavaScript, không tràn ngang cả trang |
+
 ## 7. Ghi nhận lỗi
 
 Mỗi lỗi một mục: **Mã ca · Mức (Nghiêm trọng / Cao / Trung bình / Thấp) · Vai + tài khoản · URL · Bước tái hiện · Kết quả thực tế · Kết quả mong đợi ·

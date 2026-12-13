@@ -19,7 +19,7 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 
 ---
 
-## PHẦN 2: BẢNG DANH MỤC 23 USE CASE (UC01 – UC23)
+## PHẦN 2: BẢNG DANH MỤC 36 USE CASE (UC01 – UC36)
 
 | Mã UC | Tên Use Case | Tác nhân chính | Tác nhân hỗ trợ | Mức ưu tiên |
 |:---:|---|---|---|:---:|
@@ -46,10 +46,23 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 | **UC21** | Xem báo cáo so sánh thuật toán & Tải GV | Giáo vụ Khoa | Hệ thống AI | P1 |
 | **UC22** | Tra cứu nhật ký kiểm toán (Audit Log) | Giáo vụ Khoa | — | P2 |
 | **UC23** | Cấu hình trọng số đánh giá đa tiêu chí AHP | Giáo vụ Khoa | Hệ thống AI (AHP Engine) | P1 |
+| **UC24** | Sinh viên tự đề xuất đề tài | Sinh viên | Giảng viên, Hệ thống AI (đo độ trùng) | P1 |
+| **UC25** | Báo cáo tiến độ theo mốc và nhận xét | Sinh viên, Giảng viên hướng dẫn | — | P1 |
+| **UC26** | Quản lý mốc tiến độ và nhắc mốc | Giáo vụ Khoa | Hệ thống (lệnh nhắc hằng ngày) | P1 |
+| **UC27** | Nộp báo cáo đồ án | Sinh viên | Giảng viên hướng dẫn | P0 |
+| **UC28** | Kiểm tra trùng nội dung bài nộp | Hệ thống | Sentence-BERT | P0 |
+| **UC29** | Duyệt bài nộp và nhập điểm hướng dẫn | Giảng viên hướng dẫn | — | P0 |
+| **UC30** | Lập hội đồng, xếp lịch, gửi lịch bảo vệ | Giáo vụ Khoa | Hệ thống | P0 |
+| **UC31** | Chấm điểm bảo vệ và chốt điểm | Thành viên hội đồng, Giáo vụ Khoa | — | P0 |
+| **UC32** | Bảo lưu đồ án | Giáo vụ Khoa | — | P2 |
+| **UC33** | Quản lý và tra cứu tài liệu tham khảo | Mọi người dùng | Giảng viên, Giáo vụ Khoa | P1 |
+| **UC34** | Quản lý người dùng, phân quyền, danh mục | Giáo vụ Khoa | — | P1 |
+| **UC35** | Chi tiết đợt, thống kê sau phân công, xuất Excel | Giáo vụ Khoa | — | P1 |
+| **UC36** | Lấy lại mật khẩu qua email | Mọi người dùng | — | P2 |
 
 ---
 
-## PHẦN 3: ĐẶC TẢ CHI TIẾT TỪNG USE CASE (UC01 – UC23)
+## PHẦN 3: ĐẶC TẢ CHI TIẾT TỪNG USE CASE (UC01 – UC36)
 
 ### UC01: Đăng nhập hệ thống & Phân quyền
 - **Tác nhân:** Sinh viên, Giảng viên, Giáo vụ Khoa.
@@ -173,7 +186,60 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 
 ### UC23: Cấu hình trọng số đánh giá đa tiêu chí AHP
 - **Tác nhân:** Giáo vụ Khoa (chính), Hệ thống AI / AHP Engine (hỗ trợ).
-- **Mô tả:** Nhập ma trận so sánh cặp $5 \times 5$ từ khảo sát chuyên gia. Hệ thống tính toán vector trọng số, kiểm định $CR < 0.1$. Nếu hợp lệ, lưu vào `WeightSet` và kích hoạt áp dụng cho toàn bộ mô hình gợi ý của trường.
+- **Mô tả:** Nhập ma trận so sánh cặp $4 \times 4$ (M1 kỹ năng, M3 lĩnh vực, M4 gần nghĩa, M5 LLM) từ khảo sát chuyên gia. Hệ thống tính toán vector trọng số, kiểm định $CR < 0.1$. Nếu hợp lệ, lưu vào `WeightSet` và kích hoạt áp dụng cho toàn bộ mô hình gợi ý của trường.
+
+
+### UC24: Sinh viên tự đề xuất đề tài
+- **Tác nhân:** Sinh viên (chính), Giảng viên, Hệ thống AI (đo độ trùng) (hỗ trợ).
+- **Mô tả:** Trong đợt đang mở, sinh viên chọn giảng viên, ghi tên, mô tả (≥ 50 ký tự), mục tiêu, công nghệ, lĩnh vực. Trước khi gửi, hệ thống so độ gần nghĩa Sentence-BERT với đề tài đang mở (≥ 0,70) và đề tài khoá trước (≥ 0,625) để sinh viên sửa hướng hoặc xác nhận gửi. Đề xuất thành đề tài Nháp riêng (sức chứa 1) và vào ô nguyện vọng trống đầu tiên; giảng viên duyệt như UC12. Mỗi lúc 1 đề xuất chưa bị từ chối.
+
+### UC25: Báo cáo tiến độ theo mốc và nhận xét
+- **Tác nhân:** Sinh viên, Giảng viên hướng dẫn.
+- **Mô tả:** Sinh viên có đề tài chính thức gửi báo cáo tiến độ (theo mốc hoặc cập nhật thường): % hoàn thành, đã làm được, kế hoạch, khó khăn, tệp kèm. Giảng viên hướng dẫn nhận email, nhận xét Đạt hoặc Cần bổ sung (bắt buộc ghi nhận xét). Trạng thái mốc: Đạt, Chờ nhận xét, Cần bổ sung, Quá hạn, Chưa đến hạn.
+
+### UC26: Quản lý mốc tiến độ và nhắc mốc
+- **Tác nhân:** Giáo vụ Khoa (chính), Hệ thống (lệnh nhắc hằng ngày) (hỗ trợ).
+- **Mô tả:** Khoa thêm, sửa, xoá mốc của đợt (có 3 mốc mẫu: đề cương, giữa kỳ, bản nháp), xem bảng tiến độ toàn khoa, xuất Excel. Lệnh nhac_tien_do gửi email trước hạn 3 ngày cho sinh viên chưa báo cáo và báo quá hạn cho cả sinh viên lẫn giảng viên; mỗi lời nhắc gửi một lần.
+
+### UC27: Nộp báo cáo đồ án
+- **Tác nhân:** Sinh viên (chính), Giảng viên hướng dẫn (hỗ trợ).
+- **Mô tả:** Sau khi kết quả phân công được công bố, sinh viên nộp báo cáo PDF (bắt buộc, kiểm tra đúng định dạng), slide, mã nguồn .zip hoặc liên kết kho mã nguồn, trước hạn nộp của đợt. Mỗi lần nộp lại là một phiên bản mới, giữ đủ lịch sử. Tệp chỉ tải được qua trang có kiểm tra quyền.
+
+### UC28: Kiểm tra trùng nội dung bài nộp
+- **Tác nhân:** Hệ thống (chính), Sentence-BERT (hỗ trợ).
+- **Mô tả:** Chạy nền sau mỗi lần nộp. Lớp 1 trùng nguyên văn: cụm 8 từ, dấu vân tay winnowing (thuật toán MOSS), % = số từ nằm trong đoạn trùng / tổng số từ, bỏ Tài liệu tham khảo và câu mẫu có ở ≥ 5% đồ án. Lớp 2 diễn đạt lại: đoạn 60 từ, cos ≥ 0,88. Kho so sánh: toàn văn đồ án khoá trước, tài liệu tham khảo có tệp, bài nộp của sinh viên khác. Từ 30% gửi email cảnh báo giảng viên và sinh viên.
+
+### UC29: Duyệt bài nộp và nhập điểm hướng dẫn
+- **Tác nhân:** Giảng viên hướng dẫn.
+- **Mô tả:** Giảng viên xem bài, báo cáo trùng, rồi Duyệt bài hoặc Yêu cầu sửa (bắt buộc nhận xét). Bài trùng từ ngưỡng phải ghi lý do khi duyệt. Đợt có trọng số điểm GVHD thì phải nhập điểm hướng dẫn (0–10). Bài đã duyệt thì sinh viên đủ điều kiện ra hội đồng.
+
+### UC30: Lập hội đồng, xếp lịch, gửi lịch bảo vệ
+- **Tác nhân:** Giáo vụ Khoa (chính), Hệ thống (hỗ trợ).
+- **Mô tả:** Khoa lập hội đồng (phòng, ngày, giờ, số phút mỗi sinh viên; Chủ tịch, Thư ký, Phản biện, Uỷ viên), tự xếp sinh viên đã được duyệt bài (chia đều, không xếp vào hội đồng có giảng viên hướng dẫn của sinh viên). Hệ thống chặn gửi lịch khi thiếu thành phần hoặc giảng viên trùng giờ ở hội đồng khác cùng buổi; gửi lịch qua email; xuất lịch bảo vệ cả đợt.
+
+### UC31: Chấm điểm bảo vệ và chốt điểm
+- **Tác nhân:** Thành viên hội đồng, Giáo vụ Khoa.
+- **Mô tả:** Thành viên chấm điểm (0–10) và nhận xét từng sinh viên; giảng viên hướng dẫn không chấm sinh viên mình. Khoa chốt điểm khi đủ điểm: điểm hội đồng = trung bình, điểm tổng kết = trọng số × điểm hướng dẫn + phần còn lại × điểm hội đồng, làm tròn 0,1; sinh viên nhận email, điểm không sửa được nữa; xuất bảng điểm Excel.
+
+### UC32: Bảo lưu đồ án
+- **Tác nhân:** Giáo vụ Khoa.
+- **Mô tả:** Khoa bảo lưu đồ án của sinh viên (ghi lý do): sinh viên không nộp bài, không báo cáo tiến độ, không được xếp hội đồng cho tới khi Khoa huỷ bảo lưu.
+
+### UC33: Quản lý và tra cứu tài liệu tham khảo
+- **Tác nhân:** Mọi người dùng (chính), Giảng viên, Giáo vụ Khoa (hỗ trợ).
+- **Mô tả:** Mọi người tìm, lọc theo lĩnh vực, loại và tải tài liệu. Giảng viên thêm, sửa tài liệu của mình; Khoa quản lý tất cả và đưa bài nộp đã duyệt vào tài liệu tham khảo. Trang chi tiết đề tài hiện tài liệu cùng lĩnh vực.
+
+### UC34: Quản lý người dùng, phân quyền, danh mục
+- **Tác nhân:** Giáo vụ Khoa.
+- **Mô tả:** Thêm, sửa, khoá, đặt lại mật khẩu, xoá tài khoản chưa có dữ liệu; nhóm quyền và quyền riêng từng người (8 quyền chức năng, quyền Phân quyền chỉ Khoa giữ); danh mục lĩnh vực, kỹ năng, chuyên ngành, môn học (mục đang dùng không xoá được).
+
+### UC35: Chi tiết đợt, thống kê sau phân công, xuất Excel
+- **Tác nhân:** Giáo vụ Khoa.
+- **Mô tả:** Xem danh sách sinh viên, giảng viên, đề tài của từng đợt; thống kê nộp bài, duyệt, trùng, điểm, xếp loại; xuất Excel ở Thống kê, Phân công, Chi tiết đợt, Tiến độ, Bài nộp, Lịch bảo vệ, Bảng điểm, Người dùng.
+
+### UC36: Lấy lại mật khẩu qua email
+- **Tác nhân:** Mọi người dùng.
+- **Mô tả:** Ở trang đăng nhập bấm Quên mật khẩu, nhập email đã lưu; hệ thống gửi liên kết đặt mật khẩu mới dùng được một lần.
 
 ---
 
@@ -237,6 +303,26 @@ rectangle "Hệ thống Capstone Advisor AI" {
         usecase "UC22: Tra cứu nhật ký kiểm toán" as UC22
         usecase "UC23: Cấu hình trọng số AHP" as UC23
     }
+
+    ' Phân hệ thực hiện & bảo vệ đồ án (bổ sung 13/12/2026)
+    package "Thực hiện & Bảo vệ đồ án" {
+        usecase "UC24: SV tự đề xuất đề tài" as UC24
+        usecase "UC25: Báo cáo tiến độ & nhận xét" as UC25
+        usecase "UC26: Quản lý mốc tiến độ, nhắc mốc" as UC26
+        usecase "UC27: Nộp báo cáo đồ án" as UC27
+        usecase "UC28: Kiểm tra trùng nội dung" as UC28
+        usecase "UC29: Duyệt bài, nhập điểm hướng dẫn" as UC29
+        usecase "UC30: Lập hội đồng, gửi lịch bảo vệ" as UC30
+        usecase "UC31: Chấm điểm & chốt điểm" as UC31
+        usecase "UC32: Bảo lưu đồ án" as UC32
+    }
+
+    package "Quản trị & Tài liệu (bổ sung 13/12/2026)" {
+        usecase "UC33: Tài liệu tham khảo" as UC33
+        usecase "UC34: Người dùng, phân quyền, danh mục" as UC34
+        usecase "UC35: Chi tiết đợt, thống kê, xuất Excel" as UC35
+        usecase "UC36: Lấy lại mật khẩu qua email" as UC36
+    }
 }
 
 ' Liên kết Người dùng chung
@@ -289,6 +375,28 @@ UC23 <.. AI : << calculates eigenvector & CR >>
 ' Liên kết External LLM
 UC05 <.. LLM : << scores M5 rubric (JSON API) >>
 
+
+' Liên kết bổ sung 13/12/2026
+SV --> UC24
+SV --> UC25
+SV --> UC27
+SV --> UC33
+SV --> UC36
+GV --> UC25
+GV --> UC29
+GV --> UC31
+GV --> UC33
+GV --> UC36
+Khoa --> UC26
+Khoa --> UC30
+Khoa --> UC31
+Khoa --> UC32
+Khoa --> UC33
+Khoa --> UC34
+Khoa --> UC35
+UC27 ..> UC28 : <<include>>
+UC28 --> AI
+UC24 --> AI
 @enduml
 ```
 
@@ -346,6 +454,22 @@ flowchart LR
             UC22(["UC22: Tra cứu nhật ký kiểm toán"])
             UC23(["UC23: Cấu hình trọng số AHP"])
         end
+
+        subgraph GroupThesis["Thực hiện, bảo vệ và quản trị (bổ sung 13/12/2026)"]
+            UC24(["UC24: SV tự đề xuất đề tài"])
+            UC25(["UC25: Báo cáo tiến độ & nhận xét"])
+            UC26(["UC26: Mốc tiến độ, nhắc mốc"])
+            UC27(["UC27: Nộp báo cáo đồ án"])
+            UC28(["UC28: Kiểm tra trùng nội dung"])
+            UC29(["UC29: Duyệt bài, điểm hướng dẫn"])
+            UC30(["UC30: Lập hội đồng, gửi lịch"])
+            UC31(["UC31: Chấm & chốt điểm"])
+            UC32(["UC32: Bảo lưu đồ án"])
+            UC33(["UC33: Tài liệu tham khảo"])
+            UC34(["UC34: Người dùng, phân quyền, danh mục"])
+            UC35(["UC35: Chi tiết đợt, thống kê, Excel"])
+            UC36(["UC36: Lấy lại mật khẩu"])
+        end
     end
 
     %% Tác nhân chung
@@ -353,6 +477,11 @@ flowchart LR
 
     %% Sinh viên liên kết
     SV ---> UC04 & UC05 & UC06 & UC07 & UC08
+    SV ---> UC24 & UC25 & UC27 & UC33 & UC36
+    GV ---> UC25 & UC29 & UC31 & UC33
+    Khoa ---> UC26 & UC30 & UC31 & UC32 & UC34 & UC35
+    UC27 -.->|include| UC28
+    UC28 & UC24 ---> AI
 
     %% Giảng viên liên kết
     GV ---> UC09 & UC10 & UC11 & UC12 & UC13

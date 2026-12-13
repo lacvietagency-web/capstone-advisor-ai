@@ -3,7 +3,7 @@
   - ca trình duyệt → đọc <thư mục>/ket-qua.json do browser_checks.py ghi.
 Ca không có bằng chứng nào → "Chưa kiểm chứng" (không bao giờ tự ghi Đạt).
 
-  python docs/nghiem-thu/bien_ban.py <ket-qua-trinh-duyet.json> docs/nghiem-thu/BIEN-BAN-84-CA.md
+  python docs/nghiem-thu/bien_ban.py <ket-qua-trinh-duyet.json[,tệp 2…]> docs/nghiem-thu/BIEN-BAN-<số>-CA.md
 """
 
 import io
@@ -123,6 +123,47 @@ SERVER = {
     "B10": [AC + "test_b10_audit_log_for_main_actions"],
     "B12": [AL + "CommandTests.test_allocate_period_saves_drafts", AC + "test_b12_allocate_period_refuses_published"],
 }
+# Bổ sung 13/12/2026: đề xuất đề tài, tiến độ, nộp bài, kiểm trùng, hội đồng, quản trị
+PP = "catalog.tests_proposal.ProposalTests."
+PL = "thesis.tests.PlagiarismEngineTests."
+TF = "thesis.tests.ThesisFlowTests."
+TP = "thesis.tests.ProgressScoreDeferralTests."
+QL = "accounts.tests_quan_ly.QuanLyTests."
+SERVER.update({
+    "T01": [PP + "test_proposal_creates_private_topic_in_first_free_rank"],
+    "T02": [PP + "test_short_description_rejected"],
+    "T03": [PP + "test_only_one_active_proposal_and_full_slots"],
+    "T04": [PP + "test_lecturer_accepts_then_withdraw_blocked"],
+    "T05": [PP + "test_rejected_proposal_frees_slot_and_withdraw_works"],
+    "T06": [PP + "test_other_student_cannot_withdraw"],
+    "T07": [PL + "test_copied_passage_found_with_source_and_percent"],
+    "T08": [PL + "test_original_text_scores_zero_and_references_ignored"],
+    "T09": [PL + "test_other_submissions_are_compared", TF + "test_copy_between_students_flagged_and_needs_reason"],
+    "T10": [PL + "test_scanned_pdf_rejected"],
+    "T11": [TF + "test_submit_check_review_and_permissions"],
+    "T12": [TF + "test_validation_deadline_and_no_allocation"],
+    "T13": [TF + "test_submit_check_review_and_permissions"],
+    "T14": [TF + "test_copy_between_students_flagged_and_needs_reason"],
+    "T15": [TP + "test_advisor_score_required_and_total_score"],
+    "T16": [TF + "test_council_auto_assign_publish_grade_lock"],
+    "T17": [TF + "test_advisor_cannot_sit_with_own_student_and_time_clash"],
+    "T18": [TP + "test_advisor_score_required_and_total_score"],
+    "T19": [TP + "test_progress_report_review_and_milestone_states"],
+    "T20": [TP + "test_reminders_sent_once"],
+    "T21": [TP + "test_deferral_blocks_submit_and_defense"],
+    "T22": [TP + "test_reference_files_used_in_check_and_promote"],
+    "T23": [TP + "test_period_detail_statistics_and_own_permission"],
+    "T24": [QL + "test_create_student_shows_password_once_and_can_login"],
+    "T25": [QL + "test_lock_reset_delete_rules"],
+    "T26": [QL + "test_students_and_lecturers_cannot_open_management"],
+    "T27": [QL + "test_group_grants_permission_and_menu"],
+    "T28": [QL + "test_user_manager_cannot_touch_khoa_or_create_khoa"],
+    "T29": [QL + "test_catalog_add_rename_and_block_delete_in_use"],
+    "T30": [QL + "test_reference_add_permissions_and_topic_panel"],
+    "T31": [QL + "test_excel_exports_open_and_have_rows"],
+    "T32": [QL + "test_password_reset_by_email"],
+    "T33": [QL + "test_period_submit_deadline_must_follow_registration"],
+})
 # Use case chỉ làm qua trang quản trị: test riêng, mã "UCxx" dùng trong ma trận truy vết bên dưới
 SERVER.update({f"UC{n}": [AC + t] for n, t in (
     ("14", "test_uc14_faculty_moves_period_through_states_in_admin"),
@@ -137,10 +178,14 @@ TRACE = {
     "UC12": "L09 L10 L11 B07 B09", "UC13": "L01 L02 L03 L08", "UC14": "UC14 S19 S21 K11", "UC15": "K02 K03 K04 K05",
     "UC16": "UC16 K14", "UC17": "K01 K13", "UC18": "K06 K07", "UC19": "K08 K09", "UC20": "K10 K11 K12",
     "UC21": "K13", "UC22": "UC22 B10", "UC23": "UC23 B05",
+    "UC24": "T01 T02 T03 T04 T05 T06", "UC25": "T19", "UC26": "T19 T20", "UC27": "T11 T12 T34",
+    "UC28": "T07 T08 T09 T10 T22", "UC29": "T13 T14 T15", "UC30": "T16 T17", "UC31": "T16 T18", "UC32": "T21",
+    "UC33": "T22 T30", "UC34": "T24 T25 T26 T27 T28 T29", "UC35": "T23 T31", "UC36": "T32",
 }
 # Ca chỉ kiểm được trên trình duyệt → mã trong ket-qua.json của browser_checks.py
 BROWSER = {"A03": ["A03"], "A04": ["A04"], "A14": ["A14"], "K10": ["K10"], "K13": ["K13"], "U01": ["U01", "G1"],
-           "U02": ["U02"], "U03": ["U03"], "U04": ["AXE"], "U05": ["U05"], "U06": ["U06"], "U07": ["U07"]}
+           "U02": ["U02"], "U03": ["U03"], "U04": ["AXE"], "U05": ["U05"], "U06": ["U06"], "U07": ["U07"],
+           "T34": ["T34"]}  # T34: docs/nghiem-thu/trinh_duyet_moi.py (13/12)
 # Ca đo bằng công cụ riêng (ghi tay kết quả đo, có tệp bằng chứng)
 # Đo ngày 20/10/2026, CSDL 1.000 SV / 60 GV / 300 đề tài, Locust 3 phút mỗi lượt, 0 lỗi (docs/nghiem-thu/locust/).
 MEASURED = {"B11": "1 người: mọi trang 6–110 ms (Thống kê lần đầu 1,03 s, có bộ đệm 21 ms); Locust 50 người p95 390 ms "
@@ -175,10 +220,13 @@ def _iter(suite):
 
 
 def main():
-    browser = json.loads(Path(sys.argv[1]).read_text()) if len(sys.argv) > 1 and Path(sys.argv[1]).exists() else []
+    browser = []  # nhiều tệp kết quả trình duyệt, cách nhau bằng dấu phẩy
+    for f in (sys.argv[1].split(",") if len(sys.argv) > 1 else []):
+        if Path(f).exists():
+            browser += json.loads(Path(f).read_text())
     ran, bad = run_tests([t for ts in SERVER.values() for t in ts])
     spec = (REPO / "docs/KICH-BAN-KIEM-THU.md").read_text()
-    cases = re.findall(r"^\| ([ASLKBU]\d{2}) \|(.+)$", spec, re.M)
+    cases = re.findall(r"^\| ([ASLKBUT]\d{2}) \|(.+)$", spec, re.M)
     rows, tally, statuses = [], {}, {}
     for code in [c for c in SERVER if c.startswith("UC")]:
         statuses[code] = "Không đạt" if set(SERVER[code]) & bad else ("Đạt" if set(SERVER[code]) <= ran else "Chưa kiểm chứng")
@@ -204,7 +252,7 @@ def main():
         statuses[code] = status
         tally[status] = tally.get(status, 0) + 1
         rows.append(f"| {code} | {what[:90]} | {status} | {ev} |")
-    out = [f"# Biên bản thực hiện 84 ca kiểm thử — Capstone Advisor AI\n\nNgày chạy: {datetime.now():%d/%m/%Y %H:%M}. "
+    out = [f"# Biên bản thực hiện {len(rows)} ca kiểm thử — Đồ Án LV\n\nNgày chạy: {datetime.now():%d/%m/%Y %H:%M}. "
           f"Nguồn: chạy lại {len(ran)} test tự động được ánh xạ (lỗi: {len(bad)}) + kết quả trình duyệt "
           f"({len(browser)} mục). Tổng hợp: " + ", ".join(f"{k} {v}" for k, v in sorted(tally.items())) + ".\n",
            "| Mã | Ca | Kết quả | Bằng chứng |", "|---|---|---|---|", *rows]

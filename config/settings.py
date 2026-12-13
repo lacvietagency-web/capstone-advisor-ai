@@ -135,7 +135,15 @@ if os.getenv("DB_ENGINE") == "mysql":
 else:
     # SQLITE_PATH: chạy thử trên một bản CSDL khác (VD bản "đợt đang mở" để kiểm giao diện) mà không đụng dữ liệu demo
     DATABASES = {
-        "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": os.getenv("SQLITE_PATH", BASE_DIR / "db.sqlite3")}
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.getenv("SQLITE_PATH", BASE_DIR / "db.sqlite3"),
+            # Nhiều người cùng ghi (đăng nhập, phiên, gợi ý tính lần đầu): mặc định chờ khoá 5 s rồi báo
+            # "database is locked" (đo 13/12: 100 người ảo → 4% yêu cầu lỗi 500). Chờ lâu hơn + mở giao dịch ghi
+            # ngay từ đầu (IMMEDIATE) để không kẹt khi nâng khoá đọc lên khoá ghi — cách tài liệu Django khuyên.
+            # Không bật WAL: các script sao lưu chép db.sqlite3 bằng cp, WAL có thể làm bản chép thiếu dữ liệu.
+            "OPTIONS": {"timeout": int(os.getenv("SQLITE_TIMEOUT", "20")), "transaction_mode": "IMMEDIATE"},
+        }
     }
 
 

@@ -532,15 +532,19 @@ def _lecturer_notice(lec):
 
 
 # ---------------------------------------------------------------- tiến độ
-def milestone_rows(allocation, now=None):
+def milestone_rows(allocation, now=None, milestones=None, reports=None):
     """[{m, report, state}] các mốc của đợt cho một SV. state: ok | cho (đã nộp, chờ nhận xét) | sua (cần bổ sung)
-    | tre (quá hạn chưa nộp) | sap (còn hạn)."""
+    | tre (quá hạn chưa nộp) | sap (còn hạn).
+    Trang nhiều SV truyền sẵn milestones (list) và reports ({mốc: báo cáo mới nhất} của SV) để khỏi truy vấn từng SV."""
     now = now or timezone.now()
-    reports = {}
-    for r in allocation.progress.filter(milestone__isnull=False).order_by("created_at"):
-        reports[r.milestone_id] = r  # lần báo cáo mới nhất của mốc
+    if reports is None:
+        reports = {}
+        for r in allocation.progress.filter(milestone__isnull=False).order_by("created_at"):
+            reports[r.milestone_id] = r  # lần báo cáo mới nhất của mốc
+    if milestones is None:
+        milestones = Milestone.objects.filter(period=allocation.period_id)
     rows = []
-    for m in Milestone.objects.filter(period=allocation.period):
+    for m in milestones:
         r = reports.get(m.pk)
         if r is None:
             state = "tre" if now > m.due_at else "sap"
@@ -548,6 +552,18 @@ def milestone_rows(allocation, now=None):
             state = {"OK": "ok", "REVISE": "sua"}.get(r.review, "cho")
         rows.append({"m": m, "report": r, "state": state})
     return rows
+
+
+def period_progress(period, allocs):
+    """{allocation_id: (milestone_rows, báo cáo gần nhất)} cho cả đợt — 2 truy vấn thay vì 2 truy vấn mỗi SV."""
+    milestones = list(Milestone.objects.filter(period=period))
+    by_alloc, last = {}, {}
+    for r in ProgressReport.objects.filter(allocation__in=allocs).order_by("created_at"):
+        if r.milestone_id:
+            by_alloc.setdefault(r.allocation_id, {})[r.milestone_id] = r
+        last[r.allocation_id] = r
+    now = timezone.now()
+    return {a.pk: (milestone_rows(a, now, milestones, by_alloc.get(a.pk, {})), last.get(a.pk)) for a in allocs}
 
 
 def progress_block_reason(allocation):

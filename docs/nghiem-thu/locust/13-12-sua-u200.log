@@ -1,0 +1,155 @@
+[2026-12-13 13:54:04,516] server/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-13 13:54:04,516] server/INFO/locust.main: Run time limit set to 120 seconds
+[2026-12-13 13:54:04,517] server/INFO/locust.runners: Ramping to 200 users at a rate of 10.00 per second
+[2026-12-13 13:54:23,553] server/INFO/locust.runners: All users spawned: {"Faculty": 6, "Lecturer": 24, "Student": 170} (200 total users)
+[2026-12-13 13:56:04,381] server/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-13 13:56:04,411] server/INFO/locust.main: Shutting down (exit code 1)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      /dang-nhap/ [GET]                                                                200     0(0.00%) |    169      30     570    140 |    1.67        0.00
+POST     /dang-nhap/ [POST]                                                               200   79(39.50%) |  13236     344   49716  14000 |    1.67        0.66
+GET      GV /de-tai/                                                                       62     0(0.00%) |   1905      49    6084   1600 |    0.52        0.00
+GET      GV /de-tai/<id>/dang-ky/                                                          23    3(13.04%) |   6509      90   34101   3100 |    0.19        0.03
+GET      GV /do-an/<id>/                                                                   33     0(0.00%) |    933      59    3698    230 |    0.28        0.00
+GET      GV /ho-so-giang-vien/                                                             53     0(0.00%) |   1135      26    3868    930 |    0.44        0.00
+GET      GV /hoi-dong-cua-toi/                                                             58     0(0.00%) |   1378      23    3669   1200 |    0.48        0.00
+GET      GV /huong-dan/                                                                    58     0(0.00%) |   1247      28    3786   1100 |    0.48        0.00
+GET      GV /trang-chu/                                                                    72     7(9.72%) |   4914      50   26104   2000 |    0.60        0.06
+GET      Khoa /khoa/bai-nop/                                                               18     0(0.00%) |   2724      96   30453   1100 |    0.15        0.00
+GET      Khoa /khoa/bai-nop/ [Excel]                                                        5     0(0.00%) |   2280     796    3965   2600 |    0.04        0.00
+GET      Khoa /khoa/hoi-dong/                                                               7     0(0.00%) |   2077     220    7889   1300 |    0.06        0.00
+GET      Khoa /khoa/phan-cong/                                                             17     0(0.00%) |   4967     139   35109   1700 |    0.14        0.00
+GET      Khoa /khoa/thong-ke/                                                               4     0(0.00%) |   1433     729    1903   1600 |    0.03        0.00
+GET      Khoa /khoa/tien-do/                                                               13     0(0.00%) |   3367     445   17186   2000 |    0.11        0.00
+GET      Khoa /trang-chu/                                                                  21     0(0.00%) |   1358      59    3073   1600 |    0.18        0.00
+GET      SV /danh-sach-de-tai/                                                            363    12(3.31%) |   7164      79   32838   6000 |    3.03        0.10
+GET      SV /danh-sach-de-tai/<id>/                                                       163     0(0.00%) |   1866      16    6048   1500 |    1.36        0.00
+GET      SV /de-xuat-de-tai/                                                              147     0(0.00%) |   1254      16    4219   1100 |    1.23        0.00
+GET      SV /ho-so/                                                                       126     0(0.00%) |   2044      50    6402   1900 |    1.05        0.00
+GET      SV /ket-qua/                                                                     147     0(0.00%) |   1487      36    6270   1400 |    1.23        0.00
+GET      SV /nguyen-vong/                                                                 258     4(1.55%) |   2226      30   20099   1800 |    2.15        0.03
+GET      SV /nop-bai/                                                                     259     0(0.00%) |   1277      18    4190   1300 |    2.16        0.00
+GET      SV /tai-lieu/                                                                    129     0(0.00%) |   1414      26    4470   1500 |    1.08        0.00
+GET      SV /tien-do/                                                                     273     0(0.00%) |   1266      15    4855   1100 |    2.28        0.00
+GET      SV /trang-chu/                                                                   426   48(11.27%) |   6048      39   44870   2500 |    3.56        0.40
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                      3135   153(4.88%) |   3623      15   49716   1700 |   26.17        1.28
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      /dang-nhap/ [GET]                                                                     140    160    180    210    300    480    540    570    570    570    570    200
+POST     /dang-nhap/ [POST]                                                                  14000  20000  20000  21000  24000  33000  38000  40000  49716  49716  49716    200
+GET      GV /de-tai/                                                                          1600   2400   2700   3100   4300   5600   5900   6084   6084   6084   6084     62
+GET      GV /de-tai/<id>/dang-ky/                                                             3100   7500   8400   9200  20000  20000  34000  34000  34000  34000  34000     23
+GET      GV /do-an/<id>/                                                                       230   1300   1500   1600   2800   3698   3698   3698   3698   3698   3698     33
+GET      GV /ho-so-giang-vien/                                                                 930   1500   1800   2100   2700   3000   3800   3868   3868   3868   3868     53
+GET      GV /hoi-dong-cua-toi/                                                                1200   2300   2400   2500   2800   3100   3500   3669   3669   3669   3669     58
+GET      GV /huong-dan/                                                                       1100   1700   2100   2200   2600   3300   3400   3786   3786   3786   3786     58
+GET      GV /trang-chu/                                                                       2000   3800   5700   7900  16000  20000  21000  26000  26000  26000  26000     72
+GET      Khoa /khoa/bai-nop/                                                                  1100   1300   2000   2500   3100  30000  30000  30000  30000  30000  30000     18
+GET      Khoa /khoa/bai-nop/ [Excel]                                                          2600   2600   2600   3965   3965   3965   3965   3965   3965   3965   3965      5
+GET      Khoa /khoa/hoi-dong/                                                                 1300   1400   1600   1600   7889   7889   7889   7889   7889   7889   7889      7
+GET      Khoa /khoa/phan-cong/                                                                1700   2200   2500   2600  22000  35000  35000  35000  35000  35000  35000     17
+GET      Khoa /khoa/thong-ke/                                                                 1600   1600   1900   1900   1900   1900   1900   1900   1900   1900   1900      4
+GET      Khoa /khoa/tien-do/                                                                  2000   2200   3000   5400   5500  17000  17000  17000  17000  17000  17000     13
+GET      Khoa /trang-chu/                                                                     1600   2000   2200   2500   2800   2900   3073   3073   3073   3073   3073     21
+GET      SV /danh-sach-de-tai/                                                                6000   8200   9600  11000  16000  19000  20000  28000  32838  32838  32838    363
+GET      SV /danh-sach-de-tai/<id>/                                                           1500   2100   2700   3200   4600   5200   5500   6000   6000   6000   6000    163
+GET      SV /de-xuat-de-tai/                                                                  1100   2000   2300   2400   2800   3100   3600   3700   4200   4200   4200    147
+GET      SV /ho-so/                                                                           1900   2400   2900   3500   4900   5400   6000   6100   6400   6400   6400    126
+GET      SV /ket-qua/                                                                         1400   1900   2200   2500   3300   4200   4700   5300   6270   6270   6270    147
+GET      SV /nguyen-vong/                                                                     1800   2300   2700   2900   3800   4700  15000  20000  20000  20000  20000    258
+GET      SV /nop-bai/                                                                         1300   1800   2200   2400   2600   3100   3600   3900   4190   4190   4190    259
+GET      SV /tai-lieu/                                                                        1500   2000   2300   2500   2900   3200   3500   3600   4470   4470   4470    129
+GET      SV /tien-do/                                                                         1100   1800   2100   2300   2800   3100   3600   4000   4855   4855   4855    273
+GET      SV /trang-chu/                                                                       2500   4600   6300  10000  20000  22000  25000  28000  44870  44870  44870    426
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                           1700   2500   3300   4300   9600  20000  21000  26000  39000  49716  49716   3135
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+1                  POST /dang-nhap/ [POST]: đăng nhập sv702 thất bại: 500                                              
+3                  POST /dang-nhap/ [POST]: đăng nhập khoa01 thất bại: 500                                             
+1                  POST /dang-nhap/ [POST]: đăng nhập sv388 thất bại: 500                                              
+2                  POST /dang-nhap/ [POST]: đăng nhập gv017 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv681 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv830 thất bại: 500                                              
+40                 GET SV /trang-chu/: HTTPError('400 Client Error: Bad Request for url: SV /trang-chu/')              
+8                  GET SV /trang-chu/: HTTPError('500 Server Error: Internal Server Error for url: SV /trang-chu/')    
+1                  POST /dang-nhap/ [POST]: đăng nhập sv687 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv231 thất bại: 400                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv261 thất bại: 500                                              
+2                  POST /dang-nhap/ [POST]: đăng nhập sv337 thất bại: 500                                              
+12                 GET SV /danh-sach-de-tai/: HTTPError('500 Server Error: Internal Server Error for url: SV /danh-sach-de-tai/')
+1                  POST /dang-nhap/ [POST]: đăng nhập sv788 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv984 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv683 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv431 thất bại: 400                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv813 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv219 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv076 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv287 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv980 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv162 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv753 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv580 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv169 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv606 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv950 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv642 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv717 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập gv057 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv331 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv515 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập gv019 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập gv014 thất bại: 400                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv394 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv810 thất bại: 500                                              
+7                  GET GV /trang-chu/: HTTPError('400 Client Error: Bad Request for url: GV /trang-chu/')              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv699 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv201 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv578 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập gv010 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv901 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv602 thất bại: 500                                              
+4                  GET SV /nguyen-vong/: HTTPError('500 Server Error: Internal Server Error for url: SV /nguyen-vong/')
+1                  POST /dang-nhap/ [POST]: đăng nhập sv532 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv961 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv786 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv905 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập gv029 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv008 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv649 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv323 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv650 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv538 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv183 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv078 thất bại: 400                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv222 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv811 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv987 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv622 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv099 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv531 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv435 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv019 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv877 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv914 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập gv004 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv239 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập gv014 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv920 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv381 thất bại: 400                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập gv048 thất bại: 400                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv781 thất bại: 400                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv282 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv829 thất bại: 400                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv417 thất bại: 400                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv992 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv678 thất bại: 400                                              
+3                  GET GV /de-tai/<id>/dang-ky/: HTTPError('500 Server Error: Internal Server Error for url: GV /de-tai/<id>/dang-ky/')
+1                  POST /dang-nhap/ [POST]: đăng nhập khoa01 thất bại: 400                                             
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+

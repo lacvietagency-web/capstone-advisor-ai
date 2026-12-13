@@ -1,0 +1,4 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,Khoa /trang-chu/,HTTPError('400 Client Error: Bad Request for url: Khoa /trang-chu/'),1,2026-12-13T06:53:33Z,2026-12-13T06:53:33Z
+GET,GV /de-tai/<id>/dang-ky/,HTTPError('500 Server Error: Internal Server Error for url: GV /de-tai/<id>/dang-ky/'),3,2026-12-13T06:53:33Z,2026-12-13T06:54:01Z
+GET,SV /trang-chu/,HTTPError('400 Client Error: Bad Request for url: SV /trang-chu/'),4,2026-12-13T06:53:34Z,2026-12-13T06:53:48Z

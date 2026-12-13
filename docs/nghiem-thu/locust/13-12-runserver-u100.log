@@ -1,0 +1,88 @@
+[2026-12-13 13:26:05,605] server/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-13 13:26:05,605] server/INFO/locust.main: Run time limit set to 120 seconds
+[2026-12-13 13:26:05,605] server/INFO/locust.runners: Ramping to 100 users at a rate of 10.00 per second
+[2026-12-13 13:26:14,619] server/INFO/locust.runners: All users spawned: {"Faculty": 3, "Lecturer": 12, "Student": 85} (100 total users)
+[2026-12-13 13:28:05,489] server/INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-13 13:28:05,505] server/INFO/locust.main: Shutting down (exit code 1)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      /dang-nhap/ [GET]                                                                100     0(0.00%) |    100      36     199     93 |    0.83        0.00
+POST     /dang-nhap/ [POST]                                                               100     7(7.00%) |   1141     267    6480    440 |    0.83        0.06
+GET      GV /de-tai/                                                                       71     0(0.00%) |    132      16     639     90 |    0.59        0.00
+GET      GV /de-tai/<id>/dang-ky/                                                          42   11(26.19%) |   3454      25   18189    720 |    0.35        0.09
+GET      GV /do-an/<id>/                                                                   41     0(0.00%) |    132      51     492    100 |    0.34        0.00
+GET      GV /ho-so-giang-vien/                                                             27     0(0.00%) |    136      21     474     95 |    0.23        0.00
+GET      GV /hoi-dong-cua-toi/                                                             25     0(0.00%) |    119      15     467     72 |    0.21        0.00
+GET      GV /huong-dan/                                                                    63     0(0.00%) |    134      11     808     87 |    0.53        0.00
+GET      GV /trang-chu/                                                                    55    9(16.36%) |   1214      28    5789    180 |    0.46        0.08
+GET      Khoa /khoa/bai-nop/                                                                6     0(0.00%) |    452      85    1045    540 |    0.05        0.00
+GET      Khoa /khoa/bai-nop/ [Excel]                                                        3     0(0.00%) |   1478     133    2321   2000 |    0.03        0.00
+GET      Khoa /khoa/hoi-dong/                                                               3     0(0.00%) |    610     250     957    620 |    0.03        0.00
+GET      Khoa /khoa/phan-cong/                                                              4     0(0.00%) |  35308    6812   46574  45000 |    0.03        0.00
+GET      Khoa /khoa/thong-ke/                                                               2     0(0.00%) |  39266   39148   39384  39148 |    0.02        0.00
+GET      Khoa /khoa/tien-do/                                                                3     0(0.00%) |   1691     319    4126    630 |    0.03        0.00
+GET      Khoa /trang-chu/                                                                   5    1(20.00%) |   1791      84    5088   1100 |    0.04        0.01
+GET      SV /danh-sach-de-tai/                                                            374     6(1.60%) |   3316      45   15434   3500 |    3.12        0.05
+GET      SV /danh-sach-de-tai/<id>/                                                       171     0(0.00%) |    237      23    1402    180 |    1.43        0.00
+GET      SV /de-xuat-de-tai/                                                              137     0(0.00%) |    103       9    1510     53 |    1.14        0.00
+GET      SV /ho-so/                                                                       118     0(0.00%) |    380      24    1440    300 |    0.99        0.00
+GET      SV /ket-qua/                                                                     119     0(0.00%) |    151      16     719    100 |    0.99        0.00
+GET      SV /nguyen-vong/                                                                 247     3(1.21%) |    479      11    5136    330 |    2.06        0.03
+GET      SV /nop-bai/                                                                     246     0(0.00%) |     98       9    1347     57 |    2.05        0.00
+GET      SV /tai-lieu/                                                                    131     0(0.00%) |     99      11     988     61 |    1.09        0.00
+GET      SV /tien-do/                                                                     266     0(0.00%) |     85       8     593     56 |    2.22        0.00
+GET      SV /trang-chu/                                                                   366   64(17.49%) |   1468      18    9764    280 |    3.06        0.53
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                      2725   101(3.71%) |    984       8   46574    170 |   22.75        0.84
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      /dang-nhap/ [GET]                                                                      93    110    130    150    170    199    199    199    199    199    199    100
+POST     /dang-nhap/ [POST]                                                                    440    560    760   1100   5100   5400   5600   6480   6480   6480   6480    100
+GET      GV /de-tai/                                                                            90    130    150    190    270    480    560    639    639    639    639     71
+GET      GV /de-tai/<id>/dang-ky/                                                              720   5100   5100   5300   8200  12000  18000  18000  18000  18000  18000     42
+GET      GV /do-an/<id>/                                                                       100    130    160    180    240    280    490    490    490    490    490     41
+GET      GV /ho-so-giang-vien/                                                                  95    140    180    230    290    350    470    470    470    470    470     27
+GET      GV /hoi-dong-cua-toi/                                                                  72     97    160    200    300    370    467    467    467    467    467     25
+GET      GV /huong-dan/                                                                         87    140    170    210    220    290    620    808    808    808    808     63
+GET      GV /trang-chu/                                                                        180    500    920   1500   5300   5600   5789   5789   5789   5789   5789     55
+GET      Khoa /khoa/bai-nop/                                                                   540    540    640    640   1000   1000   1000   1000   1000   1000   1000      6
+GET      Khoa /khoa/bai-nop/ [Excel]                                                          2000   2000   2300   2300   2300   2300   2300   2300   2300   2300   2300      3
+GET      Khoa /khoa/hoi-dong/                                                                  620    620    957    957    957    957    957    957    957    957    957      3
+GET      Khoa /khoa/phan-cong/                                                               45000  45000  46574  46574  46574  46574  46574  46574  46574  46574  46574      4
+GET      Khoa /khoa/thong-ke/                                                                39148  39148  39148  39148  39148  39148  39148  39148  39148  39148  39148      2
+GET      Khoa /khoa/tien-do/                                                                   630    630   4100   4100   4100   4100   4100   4100   4100   4100   4100      3
+GET      Khoa /trang-chu/                                                                     1100   2200   2200   5088   5088   5088   5088   5088   5088   5088   5088      5
+GET      SV /danh-sach-de-tai/                                                                3500   4100   4700   4900   5400   5900   6700   7400  15000  15000  15000    374
+GET      SV /danh-sach-de-tai/<id>/                                                            180    230    280    310    510    680    910   1400   1400   1400   1400    171
+GET      SV /de-xuat-de-tai/                                                                    53     83    110    140    240    320    450    610   1500   1500   1500    137
+GET      SV /ho-so/                                                                            300    460    520    570    750   1000   1200   1400   1400   1400   1400    118
+GET      SV /ket-qua/                                                                          100    140    170    200    420    470    620    660    719    719    719    119
+GET      SV /nguyen-vong/                                                                      330    470    530    590    860   1300   2500   5100   5100   5100   5100    247
+GET      SV /nop-bai/                                                                           57     78     96    120    190    280    550   1000   1300   1300   1300    246
+GET      SV /tai-lieu/                                                                          61     92    110    130    200    360    400    680    988    988    988    131
+GET      SV /tien-do/                                                                           56     82    110    120    180    270    400    450    590    590    590    266
+GET      SV /trang-chu/                                                                        280    690   2000   4800   5200   5300   5500   6300   9764   9764   9764    366
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                            170    330    530    810   3900   5100   5500   6300  43000  46574  46574   2725
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+1                  POST /dang-nhap/ [POST]: đăng nhập sv293 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập gv003 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập gv057 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv055 thất bại: 500                                              
+3                  GET SV /nguyen-vong/: HTTPError('500 Server Error: Internal Server Error for url: SV /nguyen-vong/')
+1                  POST /dang-nhap/ [POST]: đăng nhập gv010 thất bại: 500                                              
+6                  GET SV /danh-sach-de-tai/: HTTPError('500 Server Error: Internal Server Error for url: SV /danh-sach-de-tai/')
+1                  POST /dang-nhap/ [POST]: đăng nhập sv297 thất bại: 500                                              
+1                  POST /dang-nhap/ [POST]: đăng nhập sv450 thất bại: 500                                              
+55                 GET SV /trang-chu/: HTTPError('400 Client Error: Bad Request for url: SV /trang-chu/')              
+9                  GET SV /trang-chu/: HTTPError('500 Server Error: Internal Server Error for url: SV /trang-chu/')    
+1                  GET Khoa /trang-chu/: HTTPError('400 Client Error: Bad Request for url: Khoa /trang-chu/')          
+11                 GET GV /de-tai/<id>/dang-ky/: HTTPError('500 Server Error: Internal Server Error for url: GV /de-tai/<id>/dang-ky/')
+9                  GET GV /trang-chu/: HTTPError('400 Client Error: Bad Request for url: GV /trang-chu/')              
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+

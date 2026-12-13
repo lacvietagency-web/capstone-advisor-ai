@@ -63,6 +63,23 @@ class Student(HttpUser):
     def result(self):
         self.client.get("/ket-qua/", name="SV /ket-qua/")
 
+    # bổ sung 13/12: giai đoạn sau phân công
+    @task(2)
+    def progress(self):
+        self.client.get("/tien-do/", name="SV /tien-do/")
+
+    @task(2)
+    def thesis(self):
+        self.client.get("/nop-bai/", name="SV /nop-bai/")
+
+    @task(1)
+    def references(self):
+        self.client.get("/tai-lieu/", name="SV /tai-lieu/")
+
+    @task(1)
+    def propose(self):
+        self.client.get("/de-xuat-de-tai/", name="SV /de-xuat-de-tai/")
+
 
 class Lecturer(HttpUser):
     weight = 12
@@ -90,6 +107,18 @@ class Lecturer(HttpUser):
     def profile(self):
         self.client.get("/ho-so-giang-vien/", name="GV /ho-so-giang-vien/")
 
+    # bổ sung 13/12
+    @task(2)
+    def advisees(self):
+        r = self.client.get("/huong-dan/", name="GV /huong-dan/")
+        ids = re.findall(r"/do-an/(\d+)/", r.text)
+        if ids:
+            self.client.get(f"/do-an/{random.choice(ids)}/", name="GV /do-an/<id>/")
+
+    @task(1)
+    def councils(self):
+        self.client.get("/hoi-dong-cua-toi/", name="GV /hoi-dong-cua-toi/")
+
 
 class Faculty(HttpUser):
     weight = 3
@@ -109,3 +138,20 @@ class Faculty(HttpUser):
     @task(1)
     def statistics(self):
         self.client.get("/khoa/thong-ke/", name="Khoa /khoa/thong-ke/")
+
+    # bổ sung 13/12 (gồm xuất Excel, như phép thử "xuất báo cáo kiểm trùng" của hệ thống khoá trước)
+    @task(2)
+    def submissions(self):
+        self.client.get("/khoa/bai-nop/", name="Khoa /khoa/bai-nop/")
+
+    @task(1)
+    def submissions_xlsx(self):
+        self.client.get("/khoa/bai-nop/?xuat=xlsx", name="Khoa /khoa/bai-nop/ [Excel]")
+
+    @task(1)
+    def progress(self):
+        self.client.get("/khoa/tien-do/", name="Khoa /khoa/tien-do/")
+
+    @task(1)
+    def councils(self):
+        self.client.get("/khoa/hoi-dong/", name="Khoa /khoa/hoi-dong/")

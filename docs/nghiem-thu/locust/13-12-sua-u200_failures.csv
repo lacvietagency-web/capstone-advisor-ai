@@ -1,0 +1,82 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv830 thất bại: 500'),1,2026-12-13T06:54:30Z,2026-12-13T06:54:30Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv201 thất bại: 500'),1,2026-12-13T06:54:39Z,2026-12-13T06:54:39Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv984 thất bại: 500'),1,2026-12-13T06:54:34Z,2026-12-13T06:54:34Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv699 thất bại: 500'),1,2026-12-13T06:54:39Z,2026-12-13T06:54:39Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv017 thất bại: 500'),2,2026-12-13T06:54:28Z,2026-12-13T06:54:29Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv029 thất bại: 500'),1,2026-12-13T06:54:41Z,2026-12-13T06:54:41Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv014 thất bại: 500'),1,2026-12-13T06:54:47Z,2026-12-13T06:54:47Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv417 thất bại: 400'),1,2026-12-13T06:54:57Z,2026-12-13T06:54:57Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv282 thất bại: 500'),1,2026-12-13T06:54:57Z,2026-12-13T06:54:57Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv004 thất bại: 500'),1,2026-12-13T06:54:44Z,2026-12-13T06:54:44Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv950 thất bại: 500'),1,2026-12-13T06:54:37Z,2026-12-13T06:54:37Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv622 thất bại: 500'),1,2026-12-13T06:54:43Z,2026-12-13T06:54:43Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv162 thất bại: 500'),1,2026-12-13T06:54:36Z,2026-12-13T06:54:36Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv169 thất bại: 500'),1,2026-12-13T06:54:36Z,2026-12-13T06:54:36Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv905 thất bại: 500'),1,2026-12-13T06:54:41Z,2026-12-13T06:54:41Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv337 thất bại: 500'),2,2026-12-13T06:54:33Z,2026-12-13T06:54:37Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv222 thất bại: 500'),1,2026-12-13T06:54:42Z,2026-12-13T06:54:42Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv019 thất bại: 500'),1,2026-12-13T06:54:44Z,2026-12-13T06:54:44Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv261 thất bại: 500'),1,2026-12-13T06:54:33Z,2026-12-13T06:54:33Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv099 thất bại: 500'),1,2026-12-13T06:54:43Z,2026-12-13T06:54:43Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv961 thất bại: 500'),1,2026-12-13T06:54:41Z,2026-12-13T06:54:41Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv649 thất bại: 500'),1,2026-12-13T06:54:42Z,2026-12-13T06:54:42Z
+GET,GV /trang-chu/,HTTPError('400 Client Error: Bad Request for url: GV /trang-chu/'),7,2026-12-13T06:54:38Z,2026-12-13T06:55:25Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv811 thất bại: 500'),1,2026-12-13T06:54:43Z,2026-12-13T06:54:43Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv515 thất bại: 500'),1,2026-12-13T06:54:38Z,2026-12-13T06:54:38Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv532 thất bại: 500'),1,2026-12-13T06:54:40Z,2026-12-13T06:54:40Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv014 thất bại: 400'),1,2026-12-13T06:54:38Z,2026-12-13T06:54:38Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv810 thất bại: 500'),1,2026-12-13T06:54:38Z,2026-12-13T06:54:38Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv813 thất bại: 500'),1,2026-12-13T06:54:34Z,2026-12-13T06:54:34Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv702 thất bại: 500'),1,2026-12-13T06:54:26Z,2026-12-13T06:54:26Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập khoa01 thất bại: 500'),3,2026-12-13T06:54:26Z,2026-12-13T06:54:39Z
+GET,GV /de-tai/<id>/dang-ky/,HTTPError('500 Server Error: Internal Server Error for url: GV /de-tai/<id>/dang-ky/'),3,2026-12-13T06:55:03Z,2026-12-13T06:55:46Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv717 thất bại: 500'),1,2026-12-13T06:54:37Z,2026-12-13T06:54:37Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv019 thất bại: 500'),1,2026-12-13T06:54:38Z,2026-12-13T06:54:38Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv048 thất bại: 400'),1,2026-12-13T06:54:55Z,2026-12-13T06:54:55Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv580 thất bại: 500'),1,2026-12-13T06:54:36Z,2026-12-13T06:54:36Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập khoa01 thất bại: 400'),1,2026-12-13T06:55:12Z,2026-12-13T06:55:12Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv788 thất bại: 500'),1,2026-12-13T06:54:34Z,2026-12-13T06:54:34Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv781 thất bại: 400'),1,2026-12-13T06:54:56Z,2026-12-13T06:54:56Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv606 thất bại: 500'),1,2026-12-13T06:54:37Z,2026-12-13T06:54:37Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv642 thất bại: 500'),1,2026-12-13T06:54:37Z,2026-12-13T06:54:37Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv683 thất bại: 500'),1,2026-12-13T06:54:34Z,2026-12-13T06:54:34Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv602 thất bại: 500'),1,2026-12-13T06:54:40Z,2026-12-13T06:54:40Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv078 thất bại: 400'),1,2026-12-13T06:54:42Z,2026-12-13T06:54:42Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv987 thất bại: 500'),1,2026-12-13T06:54:43Z,2026-12-13T06:54:43Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv331 thất bại: 500'),1,2026-12-13T06:54:38Z,2026-12-13T06:54:38Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv578 thất bại: 500'),1,2026-12-13T06:54:39Z,2026-12-13T06:54:39Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv323 thất bại: 500'),1,2026-12-13T06:54:42Z,2026-12-13T06:54:42Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv431 thất bại: 400'),1,2026-12-13T06:54:34Z,2026-12-13T06:54:34Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv435 thất bại: 500'),1,2026-12-13T06:54:44Z,2026-12-13T06:54:44Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv829 thất bại: 400'),1,2026-12-13T06:54:57Z,2026-12-13T06:54:57Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv394 thất bại: 500'),1,2026-12-13T06:54:38Z,2026-12-13T06:54:38Z
+GET,SV /trang-chu/,HTTPError('500 Server Error: Internal Server Error for url: SV /trang-chu/'),8,2026-12-13T06:54:32Z,2026-12-13T06:55:19Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv008 thất bại: 500'),1,2026-12-13T06:54:42Z,2026-12-13T06:54:42Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv980 thất bại: 500'),1,2026-12-13T06:54:36Z,2026-12-13T06:54:36Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv877 thất bại: 500'),1,2026-12-13T06:54:44Z,2026-12-13T06:54:44Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv786 thất bại: 500'),1,2026-12-13T06:54:41Z,2026-12-13T06:54:41Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv687 thất bại: 500'),1,2026-12-13T06:54:32Z,2026-12-13T06:54:32Z
+GET,SV /nguyen-vong/,HTTPError('500 Server Error: Internal Server Error for url: SV /nguyen-vong/'),4,2026-12-13T06:54:40Z,2026-12-13T06:55:57Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv388 thất bại: 500'),1,2026-12-13T06:54:28Z,2026-12-13T06:54:28Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv231 thất bại: 400'),1,2026-12-13T06:54:32Z,2026-12-13T06:54:32Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv057 thất bại: 500'),1,2026-12-13T06:54:37Z,2026-12-13T06:54:37Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv076 thất bại: 500'),1,2026-12-13T06:54:35Z,2026-12-13T06:54:35Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv287 thất bại: 500'),1,2026-12-13T06:54:36Z,2026-12-13T06:54:36Z
+GET,SV /trang-chu/,HTTPError('400 Client Error: Bad Request for url: SV /trang-chu/'),40,2026-12-13T06:54:31Z,2026-12-13T06:56:04Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv914 thất bại: 500'),1,2026-12-13T06:54:44Z,2026-12-13T06:54:44Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv538 thất bại: 500'),1,2026-12-13T06:54:42Z,2026-12-13T06:54:42Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv531 thất bại: 500'),1,2026-12-13T06:54:44Z,2026-12-13T06:54:44Z
+GET,SV /danh-sach-de-tai/,HTTPError('500 Server Error: Internal Server Error for url: SV /danh-sach-de-tai/'),12,2026-12-13T06:54:34Z,2026-12-13T06:55:20Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv920 thất bại: 500'),1,2026-12-13T06:54:48Z,2026-12-13T06:54:48Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv681 thất bại: 500'),1,2026-12-13T06:54:28Z,2026-12-13T06:54:28Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv901 thất bại: 500'),1,2026-12-13T06:54:40Z,2026-12-13T06:54:40Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv992 thất bại: 500'),1,2026-12-13T06:54:57Z,2026-12-13T06:54:57Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv753 thất bại: 500'),1,2026-12-13T06:54:36Z,2026-12-13T06:54:36Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv183 thất bại: 500'),1,2026-12-13T06:54:42Z,2026-12-13T06:54:42Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv239 thất bại: 500'),1,2026-12-13T06:54:44Z,2026-12-13T06:54:44Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv219 thất bại: 500'),1,2026-12-13T06:54:35Z,2026-12-13T06:54:35Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv010 thất bại: 500'),1,2026-12-13T06:54:40Z,2026-12-13T06:54:40Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv678 thất bại: 400'),1,2026-12-13T06:54:57Z,2026-12-13T06:54:57Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv650 thất bại: 500'),1,2026-12-13T06:54:42Z,2026-12-13T06:54:42Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv381 thất bại: 400'),1,2026-12-13T06:54:55Z,2026-12-13T06:54:55Z

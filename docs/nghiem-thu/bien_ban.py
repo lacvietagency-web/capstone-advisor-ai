@@ -190,7 +190,9 @@ BROWSER = {"A03": ["A03"], "A04": ["A04"], "A14": ["A14"], "K10": ["K10"], "K13"
 # Ca đo bằng công cụ riêng (ghi tay kết quả đo, có tệp bằng chứng)
 # Đo ngày 20/10/2026, CSDL 1.000 SV / 60 GV / 300 đề tài, Locust 3 phút mỗi lượt, 0 lỗi (docs/nghiem-thu/locust/).
 MEASURED = {"B11": "1 người: mọi trang 6–110 ms (Thống kê lần đầu 1,03 s, có bộ đệm 21 ms); Locust 50 người p95 390 ms "
-                   "(runserver), 100 người p95 110 ms, 28,4 yêu cầu/s (gunicorn 8 tiến trình); 0 lỗi — docs/nghiem-thu/locust/"}
+                   "(runserver), 100 người p95 110 ms, 28,4 yêu cầu/s (gunicorn 8 tiến trình); 0 lỗi. 13/12 có thêm trang mới, "
+                   "runserver + SQLite, 100 người: 0,3% lỗi (trước khi chỉnh SQLite 3,7%), p50 170 ms; trang mới 0 lỗi "
+                   "— docs/nghiem-thu/locust/13-12-*"}
 
 
 def run_tests(labels):

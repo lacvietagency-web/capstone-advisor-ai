@@ -184,10 +184,9 @@ def faculty_progress(request):
         else []
     )
     deferred = set(Deferral.objects.filter(allocation__period=period).values_list("allocation_id", flat=True))
-    rows = []
-    for a in allocs:
-        last = a.progress.order_by("-created_at").first()
-        rows.append({"a": a, "cells": sv.milestone_rows(a), "last": last, "deferred": a.pk in deferred})
+    allocs = list(allocs)
+    prog = sv.period_progress(period, allocs) if period else {}
+    rows = [{"a": a, "cells": prog[a.pk][0], "last": prog[a.pk][1], "deferred": a.pk in deferred} for a in allocs]
     if request.GET.get("xuat") == "xlsx" and period:
         return xlsx_response(
             "tien-do.xlsx",

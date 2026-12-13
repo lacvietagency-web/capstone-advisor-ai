@@ -10,6 +10,7 @@ from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
+from django.urls import reverse
 from openpyxl import load_workbook
 
 from accounts.models import User
@@ -243,6 +244,39 @@ class QuanLyTests(TestCase):
         )
 
     # ---------------------------------------------------------- app trên điện thoại (PWA)
+    def test_push_bat_gui_va_xoa_thiet_bi_het_han(self):
+        """Thông báo đẩy: chỉ nhận máy chủ đẩy thật; notify() đẩy kèm thư; thiết bị hết hạn (410) bị xoá."""
+        import base64
+        import json as _json
+        from unittest import mock
+
+        from accounts import notify as nt
+        from accounts import push
+        from accounts.models import PushSubscription
+
+        with override_settings(VAPID_KEY_FILE=f"{TMP}/vapid.pem"):
+            self.client.force_login(self.sv)
+            page = self.client.get(reverse("password_change"))
+            self.assertContains(page, "Thông báo trên điện thoại")
+            key = page.context["push_key"]
+            self.assertEqual(len(base64.urlsafe_b64decode(key + "=" * (-len(key) % 4))), 65)  # điểm P-256 không nén
+
+            def bat(endpoint):
+                body = {"endpoint": endpoint, "keys": {"p256dh": "BPk", "auth": "xyz"}}
+                return self.client.post(reverse("push_subscribe"), _json.dumps(body), content_type="application/json")
+
+            self.assertEqual(bat("https://127.0.0.1:8788/api").status_code, 400)  # không cho gọi vào mạng nội bộ
+            self.assertEqual(bat("http://web.push.apple.com/x").status_code, 400)
+            self.assertEqual(bat("https://web.push.apple.com/QGuQyavXut").status_code, 200)
+            self.assertEqual(PushSubscription.objects.get().user, self.sv)
+            with mock.patch.object(push, "webpush") as wp:
+                nt.notify(self.sv, "GV đã duyệt bài nộp", "chi tiết")
+            self.assertEqual(_json.loads(wp.call_args.args[1])["body"], "GV đã duyệt bài nộp")
+            gone = push.WebPushException("gone", response=mock.Mock(status_code=410))
+            with mock.patch.object(push, "webpush", side_effect=gone):
+                self.assertEqual(self.client.post(reverse("push_test")).json(), {"sent": 0})
+            self.assertFalse(PushSubscription.objects.exists())
+
     def test_pwa_manifest_service_worker_offline_install(self):
         import json as _json
 

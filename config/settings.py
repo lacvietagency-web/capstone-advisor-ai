@@ -241,3 +241,8 @@ EMAIL_TIMEOUT = 20
 DEFAULT_FROM_EMAIL = f"Đồ Án LV <{EMAIL_HOST_USER or 'no-reply@localhost'}>"
 NOTIFY_EMAIL_TO = os.getenv("NOTIFY_EMAIL_TO", "")  # demo: người chưa nhập email thì thư về hộp này
 SITE_URL = os.getenv("SITE_URL", "http://127.0.0.1:8000")
+# Thông báo đẩy (Web Push): khoá riêng VAPID tạo lần đầu dùng, để NGOÀI mã nguồn và ngoài media (không bị tải về)
+VAPID_KEY_FILE = os.getenv("VAPID_KEY_FILE", str(Path.home() / ".config" / "capstone" / "vapid-private.pem"))
+VAPID_SUBJECT = os.getenv(  # liên hệ gửi kèm cho máy chủ đẩy (Apple/Google): dùng địa chỉ trang, không lộ email ai
+    "VAPID_SUBJECT", SITE_URL if SITE_URL.startswith("https://") else "mailto:no-reply@example.com"
+)

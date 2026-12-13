@@ -15,6 +15,7 @@ from recommend.models import Recommendation
 from recommend.services import ensure_recommendations
 from thesis.services import home_notice
 
+from . import push
 from .models import User
 
 PENDING_ROWS = 10
@@ -256,6 +257,7 @@ class CaiDatView(auth_views.PasswordChangeView):
 
     def get_context_data(self, **kwargs):
         kwargs.setdefault("email_form", EmailForm(instance=self.request.user))
+        kwargs["push_key"] = push.public_key()
         return super().get_context_data(**kwargs)
 
     def post(self, request, *args, **kwargs):

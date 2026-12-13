@@ -41,3 +41,20 @@ class User(AbstractUser):
     @property
     def is_faculty_admin(self):
         return self.role == self.Role.ADMIN or self.is_superuser
+
+
+class PushSubscription(models.Model):
+    """Một điện thoại / trình duyệt đã bật thông báo đẩy (Web Push). Máy chủ đẩy báo hết hạn (404/410) thì xoá."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="push_subscriptions")
+    endpoint = models.URLField(max_length=800, unique=True)
+    p256dh = models.CharField(max_length=200)
+    auth = models.CharField(max_length=60)
+    user_agent = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = verbose_name_plural = "Thiết bị nhận thông báo"
+
+    def __str__(self):
+        return f"{self.user} · {self.user_agent[:40]}"

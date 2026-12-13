@@ -28,6 +28,10 @@
       <li><span class="at-next-step-number">3</span><div>Chọn <strong>Cài đặt ứng dụng</strong> (hoặc <strong>Thêm vào màn hình chính</strong>).</div></li>
     </ol>
   </section>
+  <section class="at-panel">
+    <div class="at-panel-header"><div><h2>Nhận thông báo</h2></div></div>
+    <p class="at-mb-0">Mở app, vào <a href="{% url 'password_change' %}">Cài đặt</a> → <strong>Bật thông báo</strong>. Điện thoại sẽ báo ngay khi GV duyệt, sắp tới hạn mốc, có lịch bảo vệ hay kết quả. iPhone cần iOS 16.4 trở lên và phải mở từ biểu tượng app.</p>
+  </section>
 </div>
 <p class="at-mt-6"><a href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">{% if user.is_authenticated %}Về trang chủ{% else %}Đăng nhập{% endif %}</a></p>
 {% endblock %}

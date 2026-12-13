@@ -2,13 +2,19 @@
 ứng dụng). Không qua App Store / CH Play: dùng chính giao diện web, mở toàn màn hình như app."""
 
 import json
+from urllib.parse import urlsplit
 
-from django.http import HttpResponse
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.templatetags.static import static
 from django.views.decorators.cache import cache_control
+from django.views.decorators.http import require_POST
 
-VERSION = "20261213"  # đổi khi sửa sw.js hoặc trang ngoại tuyến → máy người dùng tự cập nhật
+from accounts import push
+from accounts.models import PushSubscription
+
+VERSION = "20261214"  # đổi khi sửa sw.js hoặc trang ngoại tuyến → máy người dùng tự cập nhật
 
 
 @cache_control(max_age=3600)
@@ -72,6 +78,22 @@ self.addEventListener("fetch", (e) => {{
     }})));
   }}
 }});
+self.addEventListener("push", (e) => {{
+  let d = {{}};
+  try {{ d = e.data ? e.data.json() : {{}}; }} catch (_) {{ d = {{ body: e.data.text() }}; }}
+  e.waitUntil(self.registration.showNotification(d.title || "Đồ Án LV", {{
+    body: d.body || "", icon: "{icon}", badge: "{icon}", data: {{ url: d.url || "/trang-chu/" }},
+  }}));
+}});
+self.addEventListener("notificationclick", (e) => {{
+  e.notification.close();
+  const url = new URL(e.notification.data.url, location.origin).href;
+  e.waitUntil(clients.matchAll({{ type: "window", includeUncontrolled: true }}).then((ws) => {{
+    const w = ws.find((c) => "focus" in c);
+    if (!w) return clients.openWindow(url);
+    return w.focus().then(() => w.navigate(url)).catch(() => clients.openWindow(url));
+  }}));
+}});
 """
 
 
@@ -88,3 +110,56 @@ def offline(request):
 
 def install(request):
     return render(request, "pwa/install.html")
+
+
+# Máy chủ đẩy thật của trình duyệt. Địa chỉ khác bị từ chối: máy chủ sẽ gửi POST tới đó (chặn gọi vào mạng nội bộ).
+PUSH_HOSTS = ("fcm.googleapis.com", "push.services.mozilla.com", "web.push.apple.com", "notify.windows.com")
+
+
+def _push_endpoint(url):
+    parts = urlsplit(url or "")
+    host = parts.hostname or ""
+    ok = parts.scheme == "https" and any(host == h or host.endswith("." + h) for h in PUSH_HOSTS)
+    return url if ok and len(url) <= 800 else None
+
+
+@login_required
+@require_POST
+def push_subscribe(request):
+    """Trình duyệt gửi PushSubscription.toJSON() sau khi người dùng bấm Bật thông báo."""
+    try:
+        data = json.loads(request.body)
+        endpoint, keys = _push_endpoint(data["endpoint"]), data["keys"]
+        p256dh, auth = str(keys["p256dh"])[:200], str(keys["auth"])[:60]
+    except (ValueError, KeyError, TypeError):
+        endpoint = None
+    if not endpoint or not push.ENABLED:
+        return JsonResponse({"ok": False}, status=400)
+    PushSubscription.objects.update_or_create(
+        endpoint=endpoint,
+        defaults={
+            "user": request.user,
+            "p256dh": p256dh,
+            "auth": auth,
+            "user_agent": request.headers.get("User-Agent", "")[:200],
+        },
+    )
+    return JsonResponse({"ok": True})
+
+
+@login_required
+@require_POST
+def push_unsubscribe(request):
+    try:
+        endpoint = json.loads(request.body)["endpoint"]
+    except (ValueError, KeyError, TypeError):
+        return JsonResponse({"ok": False}, status=400)
+    PushSubscription.objects.filter(user=request.user, endpoint=endpoint).delete()
+    return JsonResponse({"ok": True})
+
+
+@login_required
+@require_POST
+def push_test(request):
+    sent = push.send(push.subscriptions(request.user), "Đồ Án LV", "Thông báo thử: thiết bị này đã nhận được.")
+    return JsonResponse({"sent": sent})

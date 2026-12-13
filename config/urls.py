@@ -64,6 +64,7 @@ urlpatterns = [
     path("khoa/dot-dang-ky/<int:pk>/sua/", cv.faculty_period_edit, name="faculty_period_edit"),
     path("khoa/nhap-excel/mau.xlsx", cv.faculty_import_sample, name="faculty_import_sample"),
     path("khoa/thong-ke/", rv.faculty_statistics, name="faculty_statistics"),
+    path("khoa/sao-luu/", rv.backups, name="backups"),
     path("khoa/ra-soat-trung-lap/", cv.faculty_duplicates, name="faculty_duplicates"),
     path("ho-so-giang-vien/", cv.lecturer_profile, name="lecturer_profile"),
     path("ho-so-giang-vien/<int:pk>/", cv.lecturer_profile, name="lecturer_profile_detail"),

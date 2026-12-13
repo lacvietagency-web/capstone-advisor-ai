@@ -20,3 +20,5 @@
 /* Khung gợi ý cài app (iPhone mở bằng Safari) — nằm ngay dưới thanh tiêu đề, không chồng nút trợ lý / thanh đáy */
 .th-install { position: fixed; left: 12px; right: 12px; top: calc(var(--at-topbar-h) + 8px); z-index: 1040; align-items: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
 .th-install[hidden] { display: none; }
+.th-risk-why { white-space: normal; min-width: 180px; max-width: 280px; margin-top: 4px; font-size: .8125rem; line-height: 1.35; }
+.th-ai-total { font-size: 1.5rem; } .th-checklist { list-style: none; padding-left: 0; } .th-checklist li { margin-bottom: 6px; }

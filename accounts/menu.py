@@ -122,6 +122,7 @@ ITEMS = [
         "reference_list reference_new reference_edit",
         *ALL,
     ),
+    Item("backups", "backups", "Sao lưu", "database", "backups", *KHOA),
     Item("admin", "/quan-tri/", "Quản trị", "settings-2", "", *KHOA),
 ]
 LOCKED = {"home", "groups"}  # không cho ẩn: Tổng quan, và Phân quyền (đường vào chính trang tuỳ biến này)

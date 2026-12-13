@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% load thesis_tags %}
 {% block title %}Bài nộp lần {{ sub.version }} — {{ sub.student }} — Đồ Án LV{% endblock %}
-{% block extra_head %}{% if sub.check_status == "RUNNING" and not stale %}<meta http-equiv="refresh" content="8">{% endif %}{% endblock %}
+{% block extra_head %}{% if sub.check_status == "RUNNING" and not stale or ai_running %}<meta http-equiv="refresh" content="8">{% endif %}{% endblock %}
 {% block content %}
 {% with a=sub.allocation r=sub.check_report %}
 <header class="at-page-header">
@@ -65,6 +65,7 @@
         <p class="at-secondary at-mb-0">{{ sub.get_check_status_display }}.</p>
       {% endif %}
     </section>
+    {% if ai is not None %}{% include "thesis/_ai_review.html" %}{% endif %}
   </div>
 
   <div class="at-col-4 at-stack">
@@ -98,6 +99,7 @@
         <div class="at-field">
           <label class="form-label" for="nx">Nhận xét</label>
           <textarea class="form-control" id="nx" name="comment" rows="4" maxlength="2000"></textarea>
+          {% if ai_comment %}{{ ai_comment|json_script:"aiNx" }}<button type="button" class="btn btn-secondary btn-sm at-mt-2" onclick="document.getElementById('nx').value=JSON.parse(document.getElementById('aiNx').textContent)">{% include "components/icon.html" with name="sparkles" size=14 %}Dùng nhận xét AI gợi ý</button>{% endif %}
         </div>
         <div class="at-form-actions">
           <button type="submit" name="action" value="yeu-cau-sua" class="btn btn-secondary">Yêu cầu sửa</button>

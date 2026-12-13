@@ -19,7 +19,7 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 
 ---
 
-## PHẦN 2: BẢNG DANH MỤC 39 USE CASE (UC01 – UC39)
+## PHẦN 2: BẢNG DANH MỤC 42 USE CASE (UC01 – UC42)
 
 | Mã UC | Tên Use Case | Tác nhân chính | Tác nhân hỗ trợ | Mức ưu tiên |
 |:---:|---|---|---|:---:|
@@ -62,10 +62,13 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 | **UC37** | Cài app trên điện thoại, nhận thông báo đẩy | Mọi người dùng | Máy chủ đẩy của trình duyệt | P2 |
 | **UC38** | Đăng ký giảng viên hướng dẫn trước | Sinh viên, Giảng viên | Giáo vụ Khoa | P1 |
 | **UC39** | Tuỳ biến menu | Giáo vụ Khoa | — | P2 |
+| **UC40** | Cảnh báo sớm sinh viên có nguy cơ trễ đồ án | Giảng viên, Giáo vụ Khoa, Sinh viên | Hệ thống (lịch hằng ngày) | P1 |
+| **UC41** | AI chấm sơ bộ bài nộp, gợi ý nhận xét | Giảng viên | LLM Provider | P1 |
+| **UC42** | Sao lưu và khôi phục dữ liệu | Giáo vụ Khoa | Hệ thống (lịch hằng đêm) | P1 |
 
 ---
 
-## PHẦN 3: ĐẶC TẢ CHI TIẾT TỪNG USE CASE (UC01 – UC39)
+## PHẦN 3: ĐẶC TẢ CHI TIẾT TỪNG USE CASE (UC01 – UC42)
 
 ### UC01: Đăng nhập hệ thống & Phân quyền
 - **Tác nhân:** Sinh viên, Giảng viên, Giáo vụ Khoa.
@@ -262,6 +265,19 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 - **Tác nhân:** Giáo vụ Khoa.
 - **Mô tả:** Đổi tên, đổi thứ tự, ẩn mục menu cho mọi người dùng; Về mặc định. Ẩn chỉ bỏ khỏi menu, không thu quyền; Tổng quan và Phân quyền luôn hiện.
 
+### UC40: Cảnh báo sớm sinh viên có nguy cơ trễ đồ án
+- **Tác nhân:** Giảng viên hướng dẫn, Giáo vụ Khoa, Sinh viên; hỗ trợ: lịch chạy hằng ngày.
+- **Mô tả:** Với mỗi sinh viên đang làm đồ án, hệ thống tính mức nguy cơ (Nguy cơ cao, Cần theo dõi, Đúng kế hoạch) kèm lý do từ: dự báo ngày hoàn thành bằng hồi quy tuyến tính % hoàn thành theo thời gian trên các báo cáo tiến độ, so với hạn nộp; độ lệch giữa % tự báo và % kế hoạch; mốc quá hạn; báo cáo bị yêu cầu bổ sung; lâu không báo cáo; bài nộp trùng cao.
+- **Luồng chính:** GV xem cột Cảnh báo sớm ở Hướng dẫn đồ án; Khoa lọc "Nguy cơ cao" ở Tiến độ đồ án, xuất Excel; sinh viên thấy cảnh báo ở trang Tiến độ; mỗi ngày sinh viên nguy cơ cao được báo cho GVHD và chính sinh viên, mỗi tuần tối đa một lần.
+
+### UC41: AI chấm sơ bộ bài nộp, gợi ý nhận xét
+- **Tác nhân:** Giảng viên hướng dẫn (Khoa, thành viên hội đồng xem được); hỗ trợ: LLM Provider.
+- **Mô tả:** Sau khi kiểm tra trùng xong, hệ thống kiểm tra hình thức (số trang, độ dài, số chương, Kết luận, số tài liệu tham khảo, tỉ lệ trùng) và gửi bài (đã che tên, MSSV, tên GVHD) cho AI chấm 5 tiêu chí có trọng số; điểm tổng do hệ thống tính. GV xem điểm gợi ý, nhận xét từng tiêu chí, điểm mạnh, việc cần sửa, bấm "Dùng nhận xét AI gợi ý" để điền vào ô nhận xét rồi tự sửa. Sinh viên không thấy phần này. Điểm chính thức vẫn do GV nhập.
+
+### UC42: Sao lưu và khôi phục dữ liệu
+- **Tác nhân:** Giáo vụ Khoa; hỗ trợ: lịch chạy hằng đêm.
+- **Mô tả:** Mỗi đêm sao lưu CSDL (chép an toàn khi hệ thống đang chạy, kiểm tra toàn vẹn trước khi nén), Chủ nhật sao lưu thêm tệp tải lên; giữ 14 bản mỗi loại. Khoa xem danh sách, tải về, bấm Sao lưu ngay. Khôi phục bằng lệnh khoi_phuc khi đã tắt máy chủ web; bản đang dùng được giữ lại trước khi ghi đè.
+
 ---
 
 ## PHẦN 4: SƠ ĐỒ USE CASE BẰNG PLANTUML
@@ -346,6 +362,9 @@ rectangle "Hệ thống Capstone Advisor AI" {
         usecase "UC37: Cài app, thông báo đẩy" as UC37
         usecase "UC38: Đăng ký GVHD trước" as UC38
         usecase "UC39: Tuỳ biến menu" as UC39
+        usecase "UC40: Cảnh báo sớm" as UC40
+        usecase "UC41: AI chấm sơ bộ" as UC41
+        usecase "UC42: Sao lưu, khôi phục" as UC42
     }
 }
 
@@ -423,6 +442,11 @@ GV --> UC37
 SV --> UC38
 GV --> UC38
 Khoa --> UC39
+GV --> UC40
+Khoa --> UC40
+GV --> UC41
+Khoa --> UC42
+UC41 --> AI
 UC27 ..> UC28 : <<include>>
 UC28 --> AI
 UC24 --> AI
@@ -501,6 +525,9 @@ flowchart LR
             UC37(["UC37: Cài app, thông báo đẩy"])
             UC38(["UC38: Đăng ký GVHD trước"])
             UC39(["UC39: Tuỳ biến menu"])
+            UC40(["UC40: Cảnh báo sớm"])
+            UC41(["UC41: AI chấm sơ bộ"])
+            UC42(["UC42: Sao lưu, khôi phục"])
         end
     end
 
@@ -510,8 +537,9 @@ flowchart LR
     %% Sinh viên liên kết
     SV ---> UC04 & UC05 & UC06 & UC07 & UC08
     SV ---> UC24 & UC25 & UC27 & UC33 & UC36 & UC37 & UC38
-    GV ---> UC25 & UC29 & UC31 & UC33 & UC37 & UC38
-    Khoa ---> UC26 & UC30 & UC31 & UC32 & UC34 & UC35 & UC39
+    GV ---> UC25 & UC29 & UC31 & UC33 & UC37 & UC38 & UC40 & UC41
+    Khoa ---> UC26 & UC30 & UC31 & UC32 & UC34 & UC35 & UC39 & UC40 & UC42
+    UC41 ---> AI
     UC27 -.->|include| UC28
     UC28 & UC24 ---> AI
 

@@ -1,0 +1,31 @@
+{# AI chấm sơ bộ (chỉ GV, Khoa, hội đồng thấy). Tham số: ai = sub.ai_review, ai_running #}
+<section class="at-panel">
+  <div class="at-panel-header"><div><h2>AI chấm sơ bộ</h2></div>
+    {% if not ai_running %}<form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="ai-cham"><button class="btn btn-secondary btn-sm" type="submit">{% include "components/icon.html" with name="sparkles" size=14 %}{% if ai.criteria or ai.error %}Chấm lại{% else %}Chấm ngay{% endif %}</button></form>{% endif %}
+  </div>
+  {% if ai_running %}
+    <p class="at-secondary at-mb-0">AI đang đọc bài, trang tự tải lại khi xong.</p>
+  {% else %}
+    {% if ai.criteria %}
+      <div class="at-row at-row--between at-mb-3"><span>Điểm gợi ý <span class="at-secondary">(chỉ để tham khảo)</span></span><strong class="at-num th-ai-total">{{ ai.total|floatformat:1 }}</strong></div>
+      <div class="at-table-wrap">
+        <table class="at-table">
+          <thead><tr><th>Tiêu chí</th><th class="text-center">Trọng số</th><th class="text-center">Điểm</th><th>Nhận xét</th></tr></thead>
+          <tbody>{% for c in ai.criteria %}<tr><td>{{ c.name }}</td><td class="at-num text-center">{{ c.weight }}%</td><td class="at-num text-center"><strong>{{ c.score|floatformat:1 }}</strong></td><td>{{ c.comment }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      {% if ai.strengths %}<div class="at-label at-mt-3">Điểm mạnh</div><ul class="at-mt-1">{% for x in ai.strengths %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+      {% if ai.fixes %}<div class="at-label at-mt-3">Cần sửa</div><ul class="at-mt-1">{% for x in ai.fixes %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+      {% if ai.summary %}<div class="at-label at-mt-3">Nhận xét gợi ý</div><p class="at-mt-1">{{ ai.summary }}</p>{% endif %}
+    {% elif ai.error %}
+      {% include "components/note.html" with kind="warning" icon="triangle-alert" title="AI chưa chấm được" text=ai.error %}
+    {% else %}
+      <p class="at-secondary">Chưa chấm. Hệ thống tự chấm sau khi kiểm tra trùng xong; bấm Chấm ngay để chấm bây giờ.</p>
+    {% endif %}
+    {% if ai.form %}
+      <div class="at-label at-mt-3">Kiểm tra hình thức</div>
+      <ul class="th-checklist at-mt-1">{% for f in ai.form %}<li>{% if f.ok %}{% include "components/status.html" with kind="success" label="Đạt" %}{% else %}{% include "components/status.html" with kind="warning" label="Xem lại" %}{% endif %} {{ f.name }}: {{ f.detail }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if ai.at %}<p class="at-secondary at-mb-0 at-mt-2">Chấm lúc {{ ai.at|slice:":16"|cut:"T"|default:"" }}{% if ai.model %} · {{ ai.model }}{% endif %}. Tên và MSSV đã được che trước khi gửi AI.</p>{% endif %}
+  {% endif %}
+</section>

@@ -8,6 +8,7 @@ ngang cả trang (bảng rộng được phép cuộn trong khung riêng). Ghi <
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1].rstrip("/")
 OUT = Path(sys.argv[2]).resolve()
-BROWSERS = (sys.argv[3] if len(sys.argv) > 3 else "chromium,firefox").split(",")
+BROWSERS = (sys.argv[3] if len(sys.argv) > 3 else "chromium,firefox,webkit").split(",")
 OUT.mkdir(parents=True, exist_ok=True)
 SIZES = {"dien-thoai": (390, 844), "may-tinh-bang": (768, 1024), "may-tinh": (1440, 900)}
 PAGES = {
@@ -23,8 +24,12 @@ PAGES = {
     "sv002": ["/de-xuat-de-tai/", "/tien-do/", "/nop-bai/", "/tai-lieu/", "/dang-ky-gvhd/", "/doi-mat-khau/"],
     "gv001": ["/huong-dan/", "/hoi-dong-cua-toi/", "/gv/sv-xin-huong-dan/"],
     "khoa01": ["/khoa/bai-nop/", "/khoa/tien-do/", "/khoa/hoi-dong/", "/khoa/dot/7/", "/khoa/nguoi-dung/",
-               "/khoa/phan-quyen/", "/khoa/phan-quyen/menu/", "/khoa/danh-muc/", "/khoa/thong-ke/", "/tai-lieu/them/"],
+               "/khoa/phan-quyen/", "/khoa/phan-quyen/menu/", "/khoa/sao-luu/", "/khoa/danh-muc/", "/khoa/thong-ke/", "/tai-lieu/them/"],
 }
+# Trang phụ thuộc dữ liệu của bản sao (VD bài nộp có AI chấm): TRANG_THEM="gv014:/bai-nop/1/,khoa01:/bai-nop/1/"
+for item in filter(None, os.environ.get("TRANG_THEM", "").split(",")):
+    who, path = item.split(":", 1)
+    PAGES.setdefault(who, []).append(path)
 results = []
 
 

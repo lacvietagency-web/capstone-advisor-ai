@@ -203,6 +203,8 @@ MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", BASE_DIR / "media"))
 PLAGIARISM_WARN = float(os.getenv("PLAGIARISM_WARN", "30"))
 # Kiểm tra trùng chạy nền sau khi SV nộp (vài chục giây); test đặt False để chạy ngay
 THESIS_CHECK_BACKGROUND = os.getenv("THESIS_CHECK_BACKGROUND", "1") == "1"
+BACKUP_DIR = os.getenv("BACKUP_DIR", str(BASE_DIR / "sao-luu"))  # lệnh sao_luu; KHÔNG để trong media (bị tải công khai)
+THESIS_AI_REVIEW = os.getenv("THESIS_AI_REVIEW", "1") == "1"  # AI chấm sơ bộ sau khi kiểm tra trùng xong
 
 # LLM chấm điểm (M5) — đổi nhà cung cấp chỉ bằng biến môi trường: groq | gemini | ollama | fake
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")

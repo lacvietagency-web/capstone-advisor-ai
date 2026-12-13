@@ -1,0 +1,5 @@
+{# Cảnh báo sớm. Tham số: r = kết quả thesis.canh_bao.assess; full=True hiện cả lý do và dự báo. #}
+{% if r %}<span class="at-badge at-badge--{% if r.level == 'cao' %}danger{% elif r.level == 'tb' %}warning{% else %}success{% endif %}"{% if r.reasons and not full %} title="{{ r.reasons|join:'; ' }}"{% endif %}>{{ r.label }}</span>{% if full %}
+<ul class="at-mt-2 at-mb-0">{% for x in r.reasons %}<li>{{ x }}</li>{% empty %}<li>Tiến độ đang theo kịp kế hoạch.</li>{% endfor %}</ul>
+<div class="at-secondary at-mt-2">Đã báo <span class="at-num">{{ r.actual }}%</span>{% if r.expected is not None %}, kế hoạch khoảng <span class="at-num">{{ r.expected }}%</span>{% endif %}{% if r.forecast %} · dự kiến xong <span class="at-num">{{ r.forecast|date:"d/m/Y" }}</span>{% endif %}.</div>
+{% elif r.reasons %}<div class="at-secondary th-risk-why">{{ r.reasons.0 }}</div>{% endif %}{% endif %}

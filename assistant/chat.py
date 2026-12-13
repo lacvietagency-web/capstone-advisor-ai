@@ -204,6 +204,7 @@ ROLE_PAGES = {
         "user_list",
         "group_list",
         "menu_manage",
+        "backups",
         "reference_list",
         "topic_list",
         "password_change",

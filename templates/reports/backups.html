@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Sao lưu — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Sao lưu</span></nav>
+    <h1>Sao lưu dữ liệu</h1>
+    <p class="at-page-desc">Tự động mỗi đêm lúc 2:00 (CSDL) và Chủ nhật (thêm tệp bài nộp, tài liệu). Giữ {{ keep }} bản mới nhất mỗi loại. {% if last_auto %}Lần tự động gần nhất: <span class="at-num">{{ last_auto.at|date:"H:i d/m/Y" }}</span>.{% endif %}</p>
+  </div>
+  <div class="at-page-actions">
+    <form method="post" data-at-busy>{% csrf_token %}<button class="btn btn-secondary" name="tep" value="1" type="submit">Sao lưu cả tệp</button></form>
+    <form method="post" data-at-busy>{% csrf_token %}<button class="btn btn-primary" type="submit">{% include "components/icon.html" with name="database" %}Sao lưu ngay</button></form>
+  </div>
+</header>
+{% if files %}
+<div class="at-table-wrap at-panel at-panel--flush at-mb-4">
+  <table class="at-table">
+    <thead><tr><th>Tệp</th><th>Loại</th><th class="text-end">Dung lượng</th><th>Thời điểm</th><th></th></tr></thead>
+    <tbody>
+      {% for f in files %}
+        <tr>
+          <td class="at-num">{{ f.name }}</td>
+          <td>{% if f.name|slice:":5" == "csdl-" %}CSDL{% else %}Tệp tải lên{% endif %}</td>
+          <td class="at-num text-end">{{ f.size|filesizeformat }}</td>
+          <td class="at-num">{{ f.at|date:"H:i d/m/Y" }}</td>
+          <td class="text-end"><a class="btn btn-secondary btn-sm" href="?tai={{ f.name|urlencode }}">{% include "components/icon.html" with name="download" size=14 %}Tải về</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  {% include "components/empty.html" with title="Chưa có bản sao lưu" desc="Bấm Sao lưu ngay hoặc đợi lần tự động đêm nay." %}
+{% endif %}
+{% include "components/note.html" with kind="neutral" title="Khôi phục" text="Tắt máy chủ web, chạy: python manage.py khoi_phuc sao-luu/<tên tệp csdl>.sqlite3.gz --dong-y. CSDL đang dùng được giữ lại cạnh đó trước khi ghi đè; bản sao lưu được kiểm tra toàn vẹn trước khi dùng." %}
+{% endblock %}

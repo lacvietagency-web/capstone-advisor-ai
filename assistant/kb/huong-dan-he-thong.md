@@ -131,3 +131,12 @@ Tài khoản Khoa vào "Phân quyền" → "Tuỳ biến menu" để đổi tên
 
 ## Thông báo đẩy về điện thoại {password_change pwa_install}
 Ngoài email, hệ thống báo thẳng về điện thoại (GV duyệt, nhắc hạn mốc, lịch bảo vệ, kết quả…). Cách bật: vào "Cài đặt" → "Bật thông báo" → cho phép. iPhone: cần iOS 16.4 trở lên, phải cài app vào màn hình chính (Safari → Chia sẻ → Thêm vào MH chính) rồi mở từ biểu tượng app mới bật được. Android và máy tính: bật ngay trên Chrome, Edge, Firefox. Nút "Gửi thử" để kiểm tra, "Tắt trên máy này" để thôi nhận.
+
+## Cảnh báo sớm sinh viên có nguy cơ trễ {lecturer_advisees faculty_progress student_progress}
+Hệ thống tự đánh giá mỗi sinh viên đang làm đồ án: Nguy cơ cao, Cần theo dõi hoặc Đúng kế hoạch, kèm lý do. Căn cứ: dự báo ngày hoàn thành theo tốc độ tăng % ở các lần báo cáo tiến độ (so với hạn nộp báo cáo), % tự báo so với % kế hoạch theo thời gian đã trôi, mốc quá hạn, báo cáo bị yêu cầu bổ sung, lâu không báo cáo (hơn 21 ngày), bài nộp trùng cao. GV xem cột "Cảnh báo sớm" ở mục Hướng dẫn đồ án; Khoa lọc "Nguy cơ cao" ở mục Tiến độ đồ án và xuất Excel; sinh viên thấy cảnh báo ở trang Tiến độ đồ án. Mỗi sáng, sinh viên nguy cơ cao được báo cho GVHD và chính sinh viên (email và thông báo điện thoại), mỗi tuần tối đa một lần.
+
+## AI chấm sơ bộ bài nộp {lecturer_advisees faculty_submissions}
+Sau khi kiểm tra trùng xong, AI đọc báo cáo (đã che tên, mã sinh viên, tên GVHD) và chấm sơ bộ 5 tiêu chí: Đặt vấn đề, mục tiêu, phạm vi (15%); Cơ sở lý thuyết, công nghệ (15%); Phân tích, thiết kế hệ thống (25%); Cài đặt, thử nghiệm, kết quả (30%); Trình bày, tài liệu tham khảo (15%). Kèm kiểm tra hình thức: số trang (từ 40), độ dài (từ 8.000 chữ), số chương (từ 3), có Kết luận, số tài liệu tham khảo (từ 10), tỉ lệ trùng. Giảng viên xem ở trang bài nộp: điểm gợi ý, nhận xét từng tiêu chí, điểm mạnh, việc cần sửa; bấm "Dùng nhận xét AI gợi ý" để điền vào ô nhận xét rồi tự sửa; bấm "Chấm lại" để chấm lại. Đây chỉ là gợi ý, điểm chính thức do giảng viên và hội đồng quyết định. Sinh viên không xem được phần AI chấm.
+
+## Sao lưu dữ liệu {backups}
+Hệ thống tự sao lưu CSDL mỗi đêm lúc 2:00, Chủ nhật sao lưu thêm tệp tải lên (bài nộp, tiến độ, tài liệu); giữ 14 bản mới nhất mỗi loại; bản sao được kiểm tra toàn vẹn trước khi lưu. Tài khoản Khoa vào mục "Sao lưu" để xem, tải về, bấm "Sao lưu ngay". Khôi phục: tắt máy chủ web, chạy lệnh khoi_phuc với tệp sao lưu kèm --dong-y; CSDL đang dùng được giữ lại trước khi ghi đè.

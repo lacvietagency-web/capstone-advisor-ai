@@ -1,9 +1,10 @@
-"""Nhắc mốc tiến độ qua email — chạy mỗi ngày (cron): python manage.py nhac_tien_do"""
+"""Nhắc mốc tiến độ + cảnh báo sớm SV nguy cơ trễ — chạy mỗi ngày (cron): python manage.py nhac_tien_do"""
 
 import threading
 
 from django.core.management.base import BaseCommand
 
+from thesis.canh_bao import warn_high_risk
 from thesis.services import remind_progress
 
 
@@ -15,8 +16,9 @@ class Command(BaseCommand):
 
     def handle(self, ngay, **opts):
         n = remind_progress(days=ngay)
+        w = warn_high_risk()  # cảnh báo sớm: SV nguy cơ cao → GVHD + SV, mỗi tuần tối đa 1 lần
         # notify() gửi thư bằng luồng nền: chờ gửi xong rồi mới thoát, không thì tiến trình tắt làm mất thư
         for t in threading.enumerate():
             if t is not threading.current_thread() and t.daemon:
                 t.join(timeout=60)
-        self.stdout.write(f"Đã gửi {n} thư nhắc.")
+        self.stdout.write(f"Đã gửi {n} thư nhắc, {w} thư cảnh báo sớm.")

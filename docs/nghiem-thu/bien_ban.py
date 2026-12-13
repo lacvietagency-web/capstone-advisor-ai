@@ -130,6 +130,7 @@ TF = "thesis.tests.ThesisFlowTests."
 TP = "thesis.tests.ProgressScoreDeferralTests."
 QL = "accounts.tests_quan_ly.QuanLyTests."
 GH = "catalog.tests_gvhd.AdvisorFirstTests."
+HP = "thesis.tests_moi.HuongPhatTrienTests."
 SERVER.update({
     "T01": [PP + "test_proposal_creates_private_topic_in_first_free_rank"],
     "T02": [PP + "test_short_description_rejected"],
@@ -169,6 +170,12 @@ SERVER.update({
     "T37": [QL + "test_push_bat_gui_va_xoa_thiet_bi_het_han"],
     "T38": [GH + "test_xin_gvhd_dong_y_moi_chon_duoc_de_tai_cua_gv_do", GH + "test_dot_thuong_khong_hien_muc_gvhd"],
     "T39": [GH + "test_khoa_tuy_bien_menu_doi_ten_an_sap_xep"],
+    "T40": [HP + "test_du_bao_hoi_quy_va_muc_nguy_co", HP + "test_trang_gv_khoa_sv_va_thu_canh_bao_mot_lan_moi_tuan"],
+    "T41": [
+        HP + "test_ai_cham_theo_trong_so_che_ten_va_goi_y_nhan_xet",
+        HP + "test_ai_tra_sai_dang_hoac_chua_cau_hinh_van_co_kiem_tra_hinh_thuc",
+    ],
+    "T42": ["thesis.tests_moi.SaoLuuTests.test_sao_luu_toan_ven_giu_14_ban_tai_ve_va_khoi_phuc"],
 })
 # Use case chỉ làm qua trang quản trị: test riêng, mã "UCxx" dùng trong ma trận truy vết bên dưới
 SERVER.update({f"UC{n}": [AC + t] for n, t in (
@@ -187,7 +194,7 @@ TRACE = {
     "UC24": "T01 T02 T03 T04 T05 T06", "UC25": "T19", "UC26": "T19 T20", "UC27": "T11 T12 T34",
     "UC28": "T07 T08 T09 T10 T22", "UC29": "T13 T14 T15", "UC30": "T16 T17", "UC31": "T16 T18", "UC32": "T21",
     "UC33": "T22 T30", "UC34": "T24 T25 T26 T27 T28 T29", "UC35": "T23 T31", "UC36": "T32",
-    "UC37": "T36 T37", "UC38": "T38", "UC39": "T39",
+    "UC37": "T36 T37", "UC38": "T38", "UC39": "T39", "UC40": "T40", "UC41": "T41", "UC42": "T42",
 }
 # Ca chỉ kiểm được trên trình duyệt → mã trong ket-qua.json của browser_checks.py
 BROWSER = {"A03": ["A03"], "A04": ["A04"], "A14": ["A14"], "K10": ["K10"], "K13": ["K13"], "U01": ["U01", "G1"],

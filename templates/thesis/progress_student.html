@@ -11,6 +11,7 @@
 {% if not alloc %}
   {% include "components/empty.html" with title="Chưa có đề tài chính thức" desc=blocked primary_url="/ket-qua/" primary_label="Xem kết quả phân công" %}
 {% else %}
+{% if risk and risk.level != "thap" %}<section class="at-panel at-mb-4"><div class="at-panel-header"><div><h2>Cảnh báo sớm</h2></div></div>{% include "thesis/_risk.html" with r=risk full=True %}</section>{% endif %}
 <div class="at-grid">
   <div class="at-col-7 at-stack">
     {% if form %}

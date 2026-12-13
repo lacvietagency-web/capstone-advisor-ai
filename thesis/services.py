@@ -173,7 +173,39 @@ def run_check(pk):
             f"Bài nộp lần {sub.version} có tỉ lệ trùng cao",
             f"{figures} Xem các đoạn trùng ở mục Nộp bài, sửa và ghi nguồn trích dẫn rồi nộp lại.",
         )
+    if getattr(settings, "THESIS_AI_REVIEW", True):  # cùng luồng nền: đã có sẵn chữ của bài
+        run_ai_review(pk, text)
     return res
+
+
+def run_ai_review(pk, text=None):
+    """AI chấm sơ bộ (thesis/cham_so_bo.py) → Submission.ai_review. Lỗi không làm hỏng kiểm tra trùng."""
+    from .cham_so_bo import grade
+
+    sub = Submission.objects.select_related("allocation__topic__lecturer__user", "allocation__student__user").get(pk=pk)
+    try:
+        text = text if text is not None else read_text(sub) or plagiarism.extract_text(sub.report.path)
+        result = grade(sub, text)
+    except Exception as e:  # noqa: BLE001
+        result = {"at": timezone.now().isoformat(), "error": str(e)[:300] or type(e).__name__}
+    Submission.objects.filter(pk=pk).update(ai_review=result)
+    return result
+
+
+def start_ai_review(sub):
+    """GV bấm "AI chấm lại": chạy nền (AI trả lời 10–60 giây), trang tự làm mới đến khi xong."""
+    Submission.objects.filter(pk=sub.pk).update(ai_review={"running": timezone.now().isoformat()})
+    if getattr(settings, "THESIS_CHECK_BACKGROUND", True):
+        threading.Thread(target=_ai_thread, args=(sub.pk,), daemon=True).start()
+    else:
+        run_ai_review(sub.pk)
+
+
+def _ai_thread(pk):
+    try:
+        run_ai_review(pk)
+    finally:
+        close_old_connections()
 
 
 def reference_texts():

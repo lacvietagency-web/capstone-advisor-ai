@@ -10,6 +10,7 @@ from django.db.models import Prefetch
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.perms import can, require
 from allocate.models import Allocation
@@ -18,6 +19,8 @@ from catalog.services import int_param
 from reports.excel import xlsx_response
 
 from . import services as sv
+from .canh_bao import assess_many
+from .cham_so_bo import suggested_comment
 from .forms import CouncilForm, SubmissionForm
 from .models import Council, CouncilMember, Defense, Deferral, Submission
 
@@ -86,39 +89,60 @@ def _is_advisor(user, sub):
     return bool(lec and sub.allocation.topic and sub.allocation.topic.lecturer_id == lec.pk)
 
 
+def _ai_stale(sub):
+    """Đang chấm quá 5 phút (máy chủ khởi động lại giữa chừng) → cho bấm chấm lại."""
+    from datetime import datetime
+
+    started = sub.ai_review.get("running")
+    return bool(started) and (timezone.now() - datetime.fromisoformat(started)).total_seconds() > 300
+
+
+def _review_action(request, sub, advisor, approve):
+    if not advisor:
+        raise PermissionDenied("Chỉ giảng viên hướng dẫn duyệt bài.")
+    comment = (request.POST.get("comment") or "").strip()[:2000]
+    score = _score(request.POST.get("diem"))
+    if score == "sai":
+        messages.error(request, "Điểm hướng dẫn phải là số từ 0 đến 10.")
+        return
+    why = sv.review_block_reason(sub, approve, comment, score)
+    if why:
+        messages.error(request, why)
+    else:
+        sv.review(sub, request.user, approve, comment, score)
+        messages.success(request, "Đã duyệt bài." if approve else "Đã gửi yêu cầu sửa cho sinh viên.")
+
+
+def _submission_action(request, sub, advisor):
+    """POST ở trang bài nộp: kiểm tra lại, duyệt / yêu cầu sửa, AI chấm lại, đưa vào tài liệu tham khảo."""
+    action = request.POST.get("action")
+    if action == "kiem-tra-lai":
+        if sub.check_status == Submission.Check.RUNNING and not sv.check_is_stale(sub):
+            messages.info(request, "Đang kiểm tra, đợi kết quả.")
+        else:
+            sv.start_check(sub)
+            messages.success(request, "Đã chạy lại kiểm tra trùng.")
+    elif action in ("duyet", "yeu-cau-sua"):
+        _review_action(request, sub, advisor, action == "duyet")
+    elif action == "ai-cham":
+        if request.user.is_student:
+            raise PermissionDenied
+        sv.start_ai_review(sub)
+        messages.success(request, "AI đang chấm sơ bộ, kết quả hiện sau khoảng một phút.")
+    elif action == "dua-vao-tai-lieu":
+        if not can(request.user, "tai_lieu") or sub.status != Submission.Status.APPROVED:
+            raise PermissionDenied("Chỉ Khoa đưa bài đã duyệt vào tài liệu tham khảo.")
+        ref = sv.submission_to_reference(sub, request.user)
+        messages.success(request, f'Đã thêm "{ref.title}" vào tài liệu tham khảo.')
+    return redirect("submission_detail", pk=sub.pk)
+
+
 @login_required
 def submission_detail(request, pk):
     sub = _submission_or_403(request, pk)
     advisor = _is_advisor(request.user, sub)
     if request.method == "POST":
-        action = request.POST.get("action")
-        if action == "kiem-tra-lai":
-            if sub.check_status == Submission.Check.RUNNING and not sv.check_is_stale(sub):
-                messages.info(request, "Đang kiểm tra, đợi kết quả.")
-            else:
-                sv.start_check(sub)
-                messages.success(request, "Đã chạy lại kiểm tra trùng.")
-        elif action in ("duyet", "yeu-cau-sua"):
-            if not advisor:
-                raise PermissionDenied("Chỉ giảng viên hướng dẫn duyệt bài.")
-            approve = action == "duyet"
-            comment = (request.POST.get("comment") or "").strip()[:2000]
-            score = _score(request.POST.get("diem"))
-            if score == "sai":
-                messages.error(request, "Điểm hướng dẫn phải là số từ 0 đến 10.")
-                return redirect("submission_detail", pk=sub.pk)
-            why = sv.review_block_reason(sub, approve, comment, score)
-            if why:
-                messages.error(request, why)
-            else:
-                sv.review(sub, request.user, approve, comment, score)
-                messages.success(request, "Đã duyệt bài." if approve else "Đã gửi yêu cầu sửa cho sinh viên.")
-        elif action == "dua-vao-tai-lieu":
-            if not can(request.user, "tai_lieu") or sub.status != Submission.Status.APPROVED:
-                raise PermissionDenied("Chỉ Khoa đưa bài đã duyệt vào tài liệu tham khảo.")
-            ref = sv.submission_to_reference(sub, request.user)
-            messages.success(request, f'Đã thêm "{ref.title}" vào tài liệu tham khảo.')
-        return redirect("submission_detail", pk=sub.pk)
+        return _submission_action(request, sub, advisor)
     sub.refresh_from_db()
     versions = sub.allocation.submissions.order_by("-version")
     return render(
@@ -132,6 +156,9 @@ def submission_detail(request, pk):
             "is_latest": not versions.filter(version__gt=sub.version).exists(),
             "weight": sub.allocation.period.advisor_weight,
             "in_refs": sv.reference_of(sub),
+            "ai": sub.ai_review if not request.user.is_student else None,
+            "ai_comment": suggested_comment(sub.ai_review),
+            "ai_running": bool(sub.ai_review.get("running")) and not _ai_stale(sub),
         },
     )
 
@@ -173,10 +200,12 @@ def lecturer_advisees(request):
         .order_by("-period__start_at", "student__student_code")
     )
     rows = _rows(allocs)
+    risks = assess_many([r["alloc"] for r in rows])
     for r in rows:
         r["progress"] = r["alloc"].progress.order_by("-created_at").first()
         r["late"] = sum(1 for m in sv.milestone_rows(r["alloc"]) if m["state"] == "tre")
         r["deferred"] = sv.is_deferred(r["alloc"])
+        r["risk"] = None if r["deferred"] else risks[r["alloc"].pk]
     waiting = sum(1 for r in rows if r["last"] and r["last"].status == Submission.Status.PENDING)
     if request.GET.get("xuat") == "xlsx":
         return xlsx_response(
@@ -191,6 +220,7 @@ def lecturer_advisees(request):
                         "Đợt",
                         "% tiến độ",
                         "Mốc quá hạn",
+                        "Cảnh báo sớm",
                         "Số lần nộp",
                         "Trạng thái bài",
                         "Trùng nguyên văn (%)",
@@ -205,6 +235,7 @@ def lecturer_advisees(request):
                             r["alloc"].period.name,
                             r["progress"].percent if r["progress"] else None,
                             r["late"],
+                            "; ".join([r["risk"]["label"], *r["risk"]["reasons"]]) if r["risk"] else "",
                             r["n"],
                             r["last"].get_status_display() if r["last"] else "Chưa nộp",
                             r["last"].similarity if r["last"] else None,

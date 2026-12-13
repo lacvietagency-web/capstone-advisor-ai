@@ -68,6 +68,7 @@ class Submission(models.Model):
     similarity = models.FloatField("Trùng nguyên văn (%)", null=True, blank=True)
     paraphrase = models.FloatField("Diễn đạt lại (%)", null=True, blank=True)
     check_report = models.JSONField(default=dict, blank=True)
+    ai_review = models.JSONField("AI chấm sơ bộ", default=dict, blank=True)  # thesis/cham_so_bo.py
 
     class Meta:
         unique_together = ("allocation", "version")

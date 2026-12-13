@@ -18,6 +18,7 @@
     </section>
   </div>
   <div class="at-col-5 at-stack">
+    {% if risk %}<section class="at-panel"><div class="at-panel-header"><div><h2>Cảnh báo sớm</h2></div></div>{% include "thesis/_risk.html" with r=risk full=True %}</section>{% endif %}
     <section class="at-panel">
       <div class="at-panel-header"><div><h2>Mốc tiến độ</h2></div></div>
       {% include "thesis/_milestones.html" %}

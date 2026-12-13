@@ -300,3 +300,33 @@ def gop_y(request):
     cache.set(key, cache.get(key, 0) + 1, 3600)
     g = GopY.objects.create(ten=str(data.get("ten") or "")[:120], noi_dung={k: data.get(k) for k in GOP_Y_KEYS})
     return JsonResponse({"ok": True, "so": g.pk, "luc": timezone.localtime(g.created_at).strftime("%H:%M %d/%m/%Y")})
+
+
+@login_required
+def backups(request):
+    """Khoa: xem / tải bản sao lưu, sao lưu ngay. Chỉ tài khoản Khoa (bản sao có mật khẩu đã băm của mọi người)."""
+    from django.contrib import messages
+    from django.http import FileResponse, Http404
+    from django.shortcuts import redirect
+
+    from . import sao_luu
+
+    if not request.user.is_faculty_admin:
+        raise PermissionDenied("Chỉ tài khoản Khoa xem được bản sao lưu.")
+    files = sao_luu.list_backups()
+    name = request.GET.get("tai")
+    if name:
+        if name not in {f["name"] for f in files}:  # chỉ tên có trong thư mục sao lưu, không nhận đường dẫn
+            raise Http404
+        AuditLog.objects.create(user=request.user, action="tai_sao_luu", entity="CSDL", entity_id=name)
+        return FileResponse(open(sao_luu.backup_dir() / name, "rb"), as_attachment=True, filename=name)
+    if request.method == "POST":
+        made = [sao_luu.backup_db()] + ([sao_luu.backup_media()] if request.POST.get("tep") else [])
+        sao_luu.prune()
+        AuditLog.objects.create(
+            user=request.user, action="sao_luu", entity="CSDL", entity_id="*", detail=[p.name for p in made]
+        )
+        messages.success(request, "Đã sao lưu: " + ", ".join(p.name for p in made))
+        return redirect("backups")
+    last_auto = AuditLog.objects.filter(action="sao_luu", user__isnull=True).order_by("-at").first()
+    return render(request, "reports/backups.html", {"files": files, "keep": sao_luu.GIU, "last_auto": last_auto})

@@ -15,6 +15,7 @@ from catalog.services import int_param
 from reports.excel import xlsx_response
 
 from . import services as sv
+from .canh_bao import assess_allocation, assess_many
 from .forms import MilestoneForm, ProgressForm
 from .models import Defense, Deferral, Milestone, ProgressReport
 from .views import _pick_period
@@ -62,6 +63,7 @@ def student_progress(request):
             "milestones": sv.milestone_rows(alloc) if alloc else [],
             "reports": alloc.progress.select_related("milestone") if alloc else [],
             "labels": STATE_LABEL,
+            "risk": assess_allocation(alloc) if alloc and not sv.is_deferred(alloc) else None,
         },
     )
 
@@ -137,6 +139,7 @@ def thesis_overview(request, pk):
             "defense": Defense.objects.filter(allocation=a).select_related("council").first(),
             "deferral": Deferral.objects.filter(allocation=a).first(),
             "labels": STATE_LABEL,
+            "risk": None if sv.is_deferred(a) else assess_allocation(a),
         },
     )
 
@@ -186,7 +189,18 @@ def faculty_progress(request):
     deferred = set(Deferral.objects.filter(allocation__period=period).values_list("allocation_id", flat=True))
     allocs = list(allocs)
     prog = sv.period_progress(period, allocs) if period else {}
-    rows = [{"a": a, "cells": prog[a.pk][0], "last": prog[a.pk][1], "deferred": a.pk in deferred} for a in allocs]
+    risks = assess_many([a for a in allocs if a.pk not in deferred])
+    rows = [
+        {"a": a, "cells": prog[a.pk][0], "last": prog[a.pk][1], "deferred": a.pk in deferred, "risk": risks.get(a.pk)}
+        for a in allocs
+    ]
+    only = request.GET.get("nguy_co")
+    if only in ("cao", "tb"):  # lọc: chỉ SV nguy cơ cao / từ mức cần theo dõi
+        rows = [
+            r
+            for r in rows
+            if r["risk"] and (r["risk"]["level"] == "cao" or only == "tb" and r["risk"]["level"] == "tb")
+        ]
     if request.GET.get("xuat") == "xlsx" and period:
         return xlsx_response(
             "tien-do.xlsx",
@@ -201,6 +215,7 @@ def faculty_progress(request):
                         *[m.title for m in milestones],
                         "% gần nhất",
                         "Cập nhật gần nhất",
+                        "Cảnh báo sớm",
                         "Bảo lưu",
                     ],
                     [
@@ -212,6 +227,7 @@ def faculty_progress(request):
                             *[STATE_LABEL[c["state"]] for c in r["cells"]],
                             r["last"].percent if r["last"] else None,
                             r["last"].created_at if r["last"] else None,
+                            "; ".join([r["risk"]["label"], *r["risk"]["reasons"]]) if r["risk"] else "",
                             "Có" if r["deferred"] else "",
                         ]
                         for r in rows
@@ -230,5 +246,7 @@ def faculty_progress(request):
             "milestones": milestones,
             "rows": rows,
             "labels": STATE_LABEL,
+            "only": only,
+            "n_high": sum(1 for r in rows if r["risk"] and r["risk"]["level"] == "cao"),
         },
     )

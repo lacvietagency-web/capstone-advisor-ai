@@ -18,9 +18,11 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
+from accounts.perms import can
 from allocate.models import Allocation
 from catalog.models import AuditLog, Preference, RegistrationPeriod, Topic
 from catalog.services import int_param
+from reports.excel import xlsx_response
 
 from .models import GopY
 from .services import (
@@ -43,7 +45,7 @@ def _wrap_label(title, width=18, max_lines=3):
 
 def _check_faculty_admin(user):
     """Kiểm tra quyền truy cập: chỉ tài khoản Khoa hoặc Superuser mới được xem báo cáo."""
-    if not (getattr(user, "is_faculty_admin", False) or getattr(user, "is_superuser", False)):
+    if not can(user, "thong_ke"):  # Khoa, hoặc người được cấp quyền Thống kê
         raise PermissionDenied("Chỉ tài khoản Khoa mới có quyền truy cập trang thống kê này.")
 
 
@@ -153,6 +155,8 @@ def faculty_statistics(request):
         lecturer_load = get_lecturer_load(period, assign=comparison["assign_ilp"])
         load_source = "Mô phỏng (thuật toán ILP)"
 
+    if request.GET.get("xuat") == "xlsx":
+        return _statistics_xlsx(period, reg_stats, topic_nv1_list, field_list, lecturer_load, comparison)
     chart_data = _prepare_chart_data(reg_stats, topic_nv1_list, field_list, comparison, lecturer_load)
 
     context = {
@@ -168,6 +172,66 @@ def faculty_statistics(request):
         "chart_data": chart_data,
     }
     return render(request, "reports/statistics.html", context)
+
+
+def _statistics_xlsx(period, reg, nv1, fields, load, cmp):
+    """Báo cáo thống kê dạng Excel: tổng quan, đề tài hot, lĩnh vực, tải GV, so sánh ILP – Greedy."""
+    name = period.name if period else "Chưa có đợt"
+    metric_rows = [
+        ("Tỉ lệ SV được xếp (%)", "assigned_pct"),
+        ("Đạt NV1 (%)", "nv1_pct"),
+        ("Đạt NV1–NV3 (%)", "top3_pct"),
+        ("Số SV chưa xếp", "unassigned_count"),
+        ("Điểm phù hợp trung bình", "avg_match"),
+        ("Vi phạm chỉ tiêu GV", "quota_violations"),
+        ("Thời gian chạy (giây)", "elapsed_time"),
+    ]
+    return xlsx_response(
+        "thong-ke.xlsx",
+        [
+            (
+                "Tổng quan",
+                ["Chỉ số", "Giá trị"],
+                [
+                    ["Đợt", name],
+                    ["Tổng số sinh viên", reg["total_students"]],
+                    ["Đã đăng ký nguyện vọng", reg["registered_students"]],
+                    ["Chưa đăng ký", reg["unregistered_students"]],
+                    ["Tỉ lệ đã đăng ký (%)", reg["registered_rate"]],
+                    ["Tổng số đề tài", Topic.objects.count()],
+                ],
+            ),
+            (
+                "Đề tài nhiều NV1",
+                ["Đề tài", "Giảng viên", "Số NV1", "Sức chứa", "Tỉ lệ cạnh tranh", "% NV1"],
+                [
+                    [
+                        t["title"],
+                        t["lecturer_name"],
+                        t["nv1_count"],
+                        t["capacity"],
+                        t["competition_rate"],
+                        t["percentage"],
+                    ]
+                    for t in nv1
+                ],
+            ),
+            ("Lĩnh vực", ["Lĩnh vực", "Số NV1", "%"], [[f["field_name"], f["count"], f["percentage"]] for f in fields]),
+            (
+                "Tải giảng viên",
+                ["Giảng viên", "Bộ môn", "Số SV", "Chỉ tiêu", "Tỉ lệ tải (%)", "Tình trạng"],
+                [
+                    [x["name"], x["department"], x["assigned_count"], x["capacity"], x["load_rate"], x["status"]]
+                    for x in load
+                ],
+            ),
+            (
+                "ILP và Greedy",
+                ["Chỉ số", "ILP", "Greedy"],
+                [[label, cmp["ilp"].get(k), cmp["greedy"].get(k)] for label, k in metric_rows],
+            ),
+        ],
+    )
 
 
 def trinh_bay(request):

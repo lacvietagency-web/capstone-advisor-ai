@@ -11,3 +11,12 @@ def muc_trung(v):
         return ""
     warn = settings.PLAGIARISM_WARN
     return "danger" if v >= warn else "warning" if v * 2 >= warn else "success"
+
+
+@register.filter
+def nghin(n):
+    """23487 → "23.487"."""
+    try:
+        return f"{int(n):,}".replace(",", ".")
+    except (TypeError, ValueError):
+        return n

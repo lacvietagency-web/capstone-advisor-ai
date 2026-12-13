@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Người dùng — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Người dùng</span></nav>
+    <h1>Người dùng</h1>
+    <p class="at-page-desc">{% for l, n in counts %}{{ l }}: <span class="at-num">{{ n }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+  </div>
+  <div class="at-page-actions">
+    <a class="btn btn-secondary" href="?{{ querystring }}{% if querystring %}&{% endif %}xuat=xlsx">{% include "components/icon.html" with name="file-spreadsheet" %}Xuất Excel</a>
+    <a class="btn btn-secondary" href="{% url 'faculty_import' %}">{% include "components/icon.html" with name="upload" %}Nhập Excel</a>
+    <a class="btn btn-primary" href="{% url 'user_new' %}">{% include "components/icon.html" with name="plus" %}Thêm người dùng</a>
+  </div>
+</header>
+<form method="get" class="at-toolbar">
+  <div class="at-search"><label class="form-label" for="q">Tìm tên, tên đăng nhập, MSSV, email</label><input class="form-control" id="q" name="q" value="{{ q }}" type="search"></div>
+  <div class="at-filter"><label class="form-label" for="vt">Vai trò</label>
+    <select class="form-select" id="vt" name="vai-tro"><option value="">Tất cả</option>{% for v, l in roles %}<option value="{{ v }}"{% if role == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="at-filter"><label class="form-label" for="tt">Trạng thái</label>
+    <select class="form-select" id="tt" name="tt"><option value="">Tất cả</option><option value="hoat-dong"{% if tt == "hoat-dong" %} selected{% endif %}>Đang hoạt động</option><option value="khoa"{% if tt == "khoa" %} selected{% endif %}>Đã khoá</option></select></div>
+  <button type="submit" class="btn btn-secondary">{% include "components/icon.html" with name="filter" %}Lọc</button>
+</form>
+<div class="at-table-wrap at-panel at-panel--flush">
+  <table class="at-table">
+    <thead><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Email</th><th>Nhóm quyền</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody>
+      {% for u in page_obj %}
+        <tr>
+          <td><strong>{{ u.get_full_name|default:"—" }}</strong>{% if u.student %}<br><span class="at-secondary at-num">{{ u.student.student_code }}</span>{% endif %}</td>
+          <td>{{ u.username }}</td>
+          <td>{{ u.get_role_display }}</td>
+          <td class="at-anywhere">{{ u.email }}</td>
+          <td>{% for g in u.groups.all %}<span class="at-tag">{{ g.name }}</span> {% endfor %}</td>
+          <td>{% if u.is_active %}{% include "components/status.html" with status="OPEN" label="Hoạt động" %}{% else %}{% include "components/status.html" with status="REJECTED" label="Đã khoá" %}{% endif %}</td>
+          <td class="text-end"><a class="btn btn-secondary btn-sm" href="{% url 'user_edit' u.pk %}">Sửa</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="at-secondary">Không có người dùng nào khớp.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "components/pagination.html" with unit="người dùng" %}
+</div>
+{% endblock %}

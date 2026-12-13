@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Đã gửi liên kết — Đồ Án LV{% endblock %}
+{% block canvas_class %}at-canvas--narrow{% endblock %}
+{% block content %}
+{% include "components/note.html" with kind="success" icon="mail" title="Kiểm tra hộp thư" text="Nếu email có trong hệ thống, liên kết đặt lại mật khẩu đã được gửi. Liên kết dùng được một lần. Không thấy thư thì xem mục Thư rác, hoặc liên hệ Khoa để được đặt lại." %}
+<p class="at-mt-4"><a href="{% url 'login' %}">Quay lại đăng nhập</a></p>
+{% endblock %}

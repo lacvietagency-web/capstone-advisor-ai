@@ -1,0 +1,344 @@
+"""Quản lý người dùng (thêm, sửa, khoá, đặt lại mật khẩu, xoá) và phân quyền theo Nhóm quyền."""
+
+import secrets
+
+from django import forms
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import Group, Permission
+from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
+
+from catalog.models import AuditLog, Lecturer, Major, Student
+from config.atlas_forms import AtlasForm
+from reports.excel import xlsx_response
+
+from .models import User
+from .perms import CODES, require
+
+# quyền chỉ Khoa giữ, không cấp qua nhóm (cấp được thì người nhận tự nâng quyền cho mình)
+KHOA_ONLY = {"phan_quyen"}
+ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+def random_password(n=10):
+    return "".join(secrets.choice(ALPHABET) for _ in range(n))
+
+
+def _guard_target(editor, target):
+    """Người có quyền Người dùng nhưng không phải Khoa không được đụng tới tài khoản Khoa / quản trị."""
+    if target is not None and (target.is_faculty_admin or target.is_superuser) and not editor.is_faculty_admin:
+        raise PermissionDenied("Chỉ tài khoản Khoa mới sửa được tài khoản Khoa.")
+
+
+class UserForm(AtlasForm, forms.ModelForm):
+    student_code = forms.CharField(label="Mã sinh viên", max_length=20, required=False)
+    major = forms.ModelChoiceField(Major.objects.none(), label="Chuyên ngành", required=False)
+    gpa = forms.DecimalField(label="GPA (thang 4)", min_value=0, max_value=4, decimal_places=2, required=False)
+    department = forms.CharField(label="Bộ môn", max_length=120, required=False)
+    academic_title = forms.CharField(label="Học hàm, học vị", max_length=60, required=False)
+    max_students = forms.IntegerField(label="Chỉ tiêu hướng dẫn tối đa", min_value=0, max_value=50, required=False)
+    password = forms.CharField(label="Mật khẩu (trống = tự tạo)", required=False, widget=forms.PasswordInput)
+    groups = forms.ModelMultipleChoiceField(
+        Group.objects.none(), label="Nhóm quyền", required=False, widget=forms.CheckboxSelectMultiple
+    )
+
+    class Meta:
+        model = User
+        fields = ["role", "username", "last_name", "first_name", "email"]
+        labels = {"last_name": "Họ và tên đệm", "first_name": "Tên", "username": "Tên đăng nhập"}
+
+    def __init__(self, *args, editor, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.editor = editor
+        u = self.instance
+        self.fields["major"].queryset = Major.objects.order_by("name")
+        self.fields["groups"].queryset = Group.objects.order_by("name")
+        self.fields["last_name"].required = self.fields["first_name"].required = True
+        if not editor.is_faculty_admin:  # không tự tạo tài khoản Khoa, không tự cấp nhóm quyền
+            self.fields["role"].choices = [c for c in User.Role.choices if c[0] != User.Role.ADMIN]
+            del self.fields["groups"]
+        if u.pk:
+            self.fields["role"].disabled = True  # đổi vai trò làm mồ côi hồ sơ SV/GV → không cho
+            del self.fields["password"]
+            if hasattr(u, "student"):
+                st = u.student
+                self.initial.update(student_code=st.student_code, major=st.major_id, gpa=st.gpa)
+            if hasattr(u, "lecturer"):
+                lec = u.lecturer
+                self.initial.update(
+                    department=lec.department, academic_title=lec.academic_title, max_students=lec.max_students
+                )
+            if "groups" in self.fields:
+                self.initial["groups"] = list(u.groups.values_list("pk", flat=True))
+
+    def clean(self):
+        d = super().clean()
+        role = d.get("role") or self.instance.role
+        if role == User.Role.STUDENT:
+            for f in ("student_code", "major", "gpa"):
+                if d.get(f) in (None, ""):
+                    self.add_error(f, "Bắt buộc với sinh viên.")
+            code = d.get("student_code")
+            other = Student.objects.filter(student_code=code).exclude(user=self.instance if self.instance.pk else None)
+            if code and other.exists():
+                self.add_error("student_code", "Mã sinh viên đã có.")
+        return d
+
+    @transaction.atomic
+    def save(self, commit=True):
+        u = super().save(commit=False)
+        d = self.cleaned_data
+        new_password = None
+        if not u.pk:
+            new_password = d.get("password") or random_password()
+            u.set_password(new_password)
+        u.save()
+        if u.role == User.Role.STUDENT:
+            Student.objects.update_or_create(
+                user=u, defaults={"student_code": d["student_code"], "major": d["major"], "gpa": d["gpa"]}
+            )
+        elif u.role == User.Role.LECTURER:
+            Lecturer.objects.update_or_create(
+                user=u,
+                defaults={
+                    "department": d.get("department") or "",
+                    "academic_title": d.get("academic_title") or "",
+                    "max_students": d.get("max_students") if d.get("max_students") is not None else 5,
+                },
+            )
+        if "groups" in self.fields:
+            u.groups.set(d.get("groups") or [])
+        return u, new_password
+
+
+@require("nguoi_dung")
+def user_list(request):
+    qs = User.objects.select_related("student", "lecturer").prefetch_related("groups").order_by("role", "username")
+    q = (request.GET.get("q") or "").strip()
+    if q:
+        qs = qs.filter(
+            Q(username__icontains=q)
+            | Q(first_name__icontains=q)
+            | Q(last_name__icontains=q)
+            | Q(email__icontains=q)
+            | Q(student__student_code__icontains=q)
+        )
+    role = request.GET.get("vai-tro") or ""
+    if role in User.Role.values:
+        qs = qs.filter(role=role)
+    tt = request.GET.get("tt") or ""
+    if tt == "khoa":
+        qs = qs.filter(is_active=False)
+    elif tt == "hoat-dong":
+        qs = qs.filter(is_active=True)
+    if request.GET.get("xuat") == "xlsx":
+        return xlsx_response(
+            "nguoi-dung.xlsx",
+            [
+                (
+                    "Người dùng",
+                    [
+                        "Tên đăng nhập",
+                        "Họ tên",
+                        "Vai trò",
+                        "Email",
+                        "MSSV",
+                        "Bộ môn",
+                        "Nhóm quyền",
+                        "Trạng thái",
+                        "Đăng nhập gần nhất",
+                    ],
+                    [
+                        [
+                            u.username,
+                            u.get_full_name(),
+                            u.get_role_display(),
+                            u.email,
+                            getattr(getattr(u, "student", None), "student_code", ""),
+                            getattr(getattr(u, "lecturer", None), "department", ""),
+                            ", ".join(g.name for g in u.groups.all()),
+                            "Đang hoạt động" if u.is_active else "Đã khoá",
+                            u.last_login,
+                        ]
+                        for u in qs
+                    ],
+                )
+            ],
+        )
+    page = Paginator(qs, 25).get_page(request.GET.get("page"))
+    params = request.GET.copy()
+    params.pop("page", None)
+    n_by_role = dict(User.objects.values_list("role").annotate(n=Count("id")))
+    counts = [(label, n_by_role.get(v, 0)) for v, label in User.Role.choices]
+    return render(
+        request,
+        "accounts/users.html",
+        {
+            "page_obj": page,
+            "q": q,
+            "role": role,
+            "tt": tt,
+            "roles": User.Role.choices,
+            "counts": counts,
+            "querystring": params.urlencode(),
+        },
+    )
+
+
+@require("nguoi_dung")
+def user_edit(request, pk=None):
+    target = get_object_or_404(User, pk=pk) if pk else None
+    _guard_target(request.user, target)
+    if request.method == "POST" and target and request.POST.get("action"):
+        return _user_action(request, target)
+    form = UserForm(request.POST or None, instance=target, editor=request.user)
+    if request.method == "POST" and form.is_valid():
+        u, pw = form.save()
+        AuditLog.objects.create(
+            user=request.user,
+            action="update_user" if target else "create_user",
+            entity="User",
+            entity_id=u.pk,
+            detail={"username": u.username, "role": u.role},
+        )
+        if pw:
+            messages.success(request, f"Đã tạo tài khoản {u.username}. Mật khẩu ban đầu: {pw} (chỉ hiện một lần).")
+        else:
+            messages.success(request, f"Đã lưu tài khoản {u.username}.")
+        return redirect("user_edit", pk=u.pk)
+    return render(request, "accounts/user_form.html", {"form": form, "target": target})
+
+
+def _has_data(u):
+    if hasattr(u, "student"):
+        st = u.student
+        return st.preferences.exists() or st.allocation_set.exists()
+    if hasattr(u, "lecturer"):
+        return u.lecturer.topics.exists() or u.lecturer.council_roles.exists()
+    return False
+
+
+def _user_action(request, u):
+    action = request.POST["action"]
+    back = redirect("user_edit", pk=u.pk)
+    if u == request.user and action in ("khoa", "xoa"):
+        messages.error(request, "Không khoá hoặc xoá chính tài khoản đang đăng nhập.")
+        return back
+    if action in ("khoa", "mo-khoa"):
+        u.is_active = action == "mo-khoa"
+        u.save(update_fields=["is_active"])
+        messages.success(request, f"Đã {'mở khoá' if u.is_active else 'khoá'} tài khoản {u.username}.")
+    elif action == "dat-lai-mk":
+        pw = random_password()
+        u.set_password(pw)
+        u.save(update_fields=["password"])
+        messages.success(request, f"Mật khẩu mới của {u.username}: {pw} (chỉ hiện một lần, gửi riêng cho người dùng).")
+    elif action == "xoa":
+        if _has_data(u):
+            messages.error(request, "Tài khoản đã có dữ liệu (nguyện vọng, phân công, đề tài, hội đồng) — hãy khoá.")
+            return back
+        AuditLog.objects.create(
+            user=request.user, action="delete_user", entity="User", entity_id=u.pk, detail={"username": u.username}
+        )
+        u.delete()
+        messages.success(request, f"Đã xoá tài khoản {u.username}.")
+        return redirect("user_list")
+    else:
+        return back
+    AuditLog.objects.create(user=request.user, action=f"user_{action}", entity="User", entity_id=u.pk)
+    return back
+
+
+# ---------------------------------------------------------------- phân quyền
+def _perm_objects():
+    return Permission.objects.filter(content_type__app_label="accounts", codename__in=set(CODES) - KHOA_ONLY)
+
+
+class GroupForm(AtlasForm, forms.ModelForm):
+    perms = forms.ModelMultipleChoiceField(
+        Permission.objects.none(), label="Quyền", required=False, widget=forms.CheckboxSelectMultiple
+    )
+    members = forms.ModelMultipleChoiceField(
+        User.objects.none(),
+        label="Thành viên (giảng viên, cán bộ)",
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+
+    class Meta:
+        model = Group
+        fields = ["name"]
+        labels = {"name": "Tên nhóm quyền"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["perms"].queryset = _perm_objects().order_by("id")
+        self.fields["perms"].label_from_instance = lambda p: CODES.get(p.codename, p.name)
+        self.fields["members"].queryset = (
+            User.objects.exclude(role=User.Role.STUDENT)
+            .filter(is_superuser=False)
+            .exclude(role=User.Role.ADMIN)
+            .order_by("first_name")
+        )
+        self.fields["members"].label_from_instance = lambda u: f"{u.get_full_name() or u.username} ({u.username})"
+        if self.instance.pk:
+            self.initial["perms"] = list(self.instance.permissions.values_list("pk", flat=True))
+            self.initial["members"] = list(self.instance.user_set.values_list("pk", flat=True))
+
+    @transaction.atomic
+    def save(self, commit=True):
+        g = super().save()
+        keep_other = g.permissions.exclude(pk__in=_perm_objects())  # quyền khác (nếu có) giữ nguyên
+        g.permissions.set([*keep_other, *self.cleaned_data["perms"]])
+        g.user_set.set(self.cleaned_data["members"])
+        return g
+
+
+def _khoa_only(request):
+    if not (request.user.is_authenticated and request.user.is_faculty_admin):
+        raise PermissionDenied("Chỉ tài khoản Khoa mới phân quyền được.")
+
+
+@login_required
+def group_list(request):
+    _khoa_only(request)
+    groups = Group.objects.prefetch_related("permissions", "user_set").order_by("name")
+    rows = [
+        (g, [CODES.get(p.codename, p.name) for p in g.permissions.all() if p.codename in CODES], g.user_set.all())
+        for g in groups
+    ]
+    return render(request, "accounts/groups.html", {"rows": rows, "codes": CODES})
+
+
+@login_required
+def group_edit(request, pk=None):
+    _khoa_only(request)
+    g = get_object_or_404(Group, pk=pk) if pk else None
+    if request.method == "POST" and request.POST.get("action") == "xoa" and g:
+        AuditLog.objects.create(
+            user=request.user, action="delete_group", entity="Group", entity_id=g.pk, detail={"name": g.name}
+        )
+        g.delete()
+        messages.success(request, f'Đã xoá nhóm quyền "{g.name}".')
+        return redirect("group_list")
+    form = GroupForm(request.POST or None, instance=g)
+    if request.method == "POST" and form.is_valid():
+        g2 = form.save()
+        AuditLog.objects.create(
+            user=request.user,
+            action="update_group" if g else "create_group",
+            entity="Group",
+            entity_id=g2.pk,
+            detail={
+                "name": g2.name,
+                "perms": sorted(p.codename for p in form.cleaned_data["perms"]),
+                "members": len(form.cleaned_data["members"]),
+            },
+        )
+        messages.success(request, f'Đã lưu nhóm quyền "{g2.name}".')
+        return redirect("group_list")
+    return render(request, "accounts/group_form.html", {"form": form, "group": g})

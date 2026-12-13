@@ -26,6 +26,7 @@
         {% endfor %}
       </select>
     </form>
+    <a href="?{% if period %}period_id={{ period.pk }}&{% endif %}xuat=xlsx" class="btn btn-secondary btn-sm">{% include "components/icon.html" with name="file-spreadsheet" %}Xuất Excel</a>
     <a href="{% url 'allocation_dashboard' %}{% if period %}?period_id={{ period.pk }}{% endif %}" class="btn btn-primary btn-sm">
       {% include "components/icon.html" with name="route" %}Phân công đề tài
     </a>

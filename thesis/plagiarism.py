@@ -192,21 +192,33 @@ def _runs(cov):
 
 
 def _snippet(text, spans, a, b, limit=70):
-    """Đoạn chữ gốc của từ a..b (cắt bớt nếu dài)."""
+    """Đoạn chữ gốc của từ a..b (cắt bớt nếu dài; dòng chấm của mục lục thu lại thành "…")."""
     b = min(b, a + limit)
     s = text[spans[a][0] : spans[b - 1][1]]
+    s = re.sub(r"\s*[.…·_]{4,}\s*", " … ", s)
     return re.sub(r"\s+", " ", s).strip() + ("…" if b - a >= limit else "")
 
 
 def _source_snippet(src, run_hashes):
-    """Đoạn tương ứng trong nguồn (src = (văn bản, từ, vị trí, mã cụm)): tìm cụm đầu tiên của đoạn trùng trong nguồn."""
+    """Đoạn tương ứng trong nguồn (src = (văn bản, từ, vị trí, mã cụm)). Một cụm có thể xuất hiện nhiều chỗ
+    (VD mục lục và thân bài): chọn chỗ mà nhiều cụm tiếp theo của đoạn trùng cũng khớp nhất."""
     src_text, words, spans, h = src
-    for x in run_hashes:
-        idx = np.nonzero(h == x)[0]
-        if len(idx):
-            a = int(idx[0])
-            return _snippet(src_text, spans, a, min(len(words), a + len(run_hashes) + K - 1))
-    return ""
+    run = np.array(run_hashes[:60], dtype=np.uint32)
+    best, best_score = None, 0
+    for k in range(min(len(run), 8)):  # cụm đầu có thể là câu mẫu đã bị loại → thử vài cụm đầu
+        for c in np.nonzero(h == run[k])[0][:50]:
+            start = int(c) - k
+            if start < 0:
+                continue
+            seg = h[start : start + len(run)]
+            score = int((seg == run[: len(seg)]).sum())
+            if score > best_score:
+                best, best_score = start, score
+        if best is not None:
+            break
+    if best is None:
+        return ""
+    return _snippet(src_text, spans, best, min(len(words), best + len(run_hashes) + K - 1))
 
 
 def check(text, others=(), topic=None, semantic=None):
@@ -253,10 +265,16 @@ def check(text, others=(), topic=None, semantic=None):
         src_text = other_texts.get(doc) if src["kind"] == "submission" else corpus_text(src["i"])
         sw, ss = tokenize(src_text)
         parsed = (src_text, sw, ss, shingles(sw))
-        passages = []
-        for a, b in _runs(cov)[:3]:
+        passages, seen = [], set()
+        for a, b in _runs(cov):
+            snip = _snippet(body, spans, a, b)
+            if snip in seen:  # bảng mẫu lặp lại (VD đặc tả use case) → chỉ hiện một lần
+                continue
+            seen.add(snip)
             run_h = [int(x) for x in sub_h[a : max(a + 1, b - K + 1)]]
-            passages.append({"sub": _snippet(body, spans, a, b), "src": _source_snippet(parsed, run_h)})
+            passages.append({"sub": snip, "src": _source_snippet(parsed, run_h)})
+            if len(passages) == 3:
+                break
         report_sources.append(
             {
                 "kind": src["kind"],

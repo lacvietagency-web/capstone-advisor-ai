@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{% if target %}{{ target.username }}{% else %}Thêm người dùng{% endif %} — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><a href="{% url 'user_list' %}">Người dùng</a><span>{% if target %}{{ target.username }}{% else %}Thêm mới{% endif %}</span></nav>
+    <h1>{% if target %}{{ target.get_full_name|default:target.username }}{% else %}Thêm người dùng{% endif %}</h1>
+    {% if target %}<div class="at-meta"><span>{{ target.get_role_display }}</span><span>Đăng nhập gần nhất: {{ target.last_login|date:"H:i d/m/Y"|default:"chưa" }}</span>{% if not target.is_active %}{% include "components/status.html" with status="REJECTED" label="Đã khoá" %}{% endif %}</div>{% endif %}
+  </div>
+  {% if target and target != user %}
+    <div class="at-page-actions">
+      <form method="post" data-at-busy>{% csrf_token %}<button type="submit" name="action" value="dat-lai-mk" class="btn btn-secondary">{% include "components/icon.html" with name="lock-keyhole" %}Đặt lại mật khẩu</button></form>
+      <form method="post" data-at-busy>{% csrf_token %}{% if target.is_active %}<button type="submit" name="action" value="khoa" class="btn btn-secondary">{% include "components/icon.html" with name="lock" %}Khoá tài khoản</button>{% else %}<button type="submit" name="action" value="mo-khoa" class="btn btn-secondary">Mở khoá</button>{% endif %}</form>
+      <form method="post" data-at-busy>{% csrf_token %}<button type="submit" name="action" value="xoa" class="btn btn-secondary">{% include "components/icon.html" with name="trash-2" %}Xoá</button></form>
+    </div>
+  {% endif %}
+</header>
+<form class="at-panel" method="post" data-at-busy>
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="at-error at-mb-2">{{ e }}</div>{% endfor %}
+  <div class="at-grid">
+    <div class="at-col-6">
+      <div class="at-panel-header"><div><h2>Tài khoản</h2></div></div>
+      {% include "components/field.html" with f=form.role %}
+      {% include "components/field.html" with f=form.username %}
+      {% include "components/field.html" with f=form.last_name %}
+      {% include "components/field.html" with f=form.first_name %}
+      {% include "components/field.html" with f=form.email %}
+      {% if form.password %}{% include "components/field.html" with f=form.password %}{% endif %}
+      {% if form.groups %}{% include "components/field.html" with f=form.groups %}{% endif %}
+    </div>
+    <div class="at-col-6">
+      <div data-role-section="STUDENT">
+        <div class="at-panel-header"><div><h2>Hồ sơ sinh viên</h2></div></div>
+        {% include "components/field.html" with f=form.student_code %}
+        {% include "components/field.html" with f=form.major %}
+        {% include "components/field.html" with f=form.gpa %}
+      </div>
+      <div data-role-section="LECTURER">
+        <div class="at-panel-header"><div><h2>Hồ sơ giảng viên</h2></div></div>
+        {% include "components/field.html" with f=form.academic_title %}
+        {% include "components/field.html" with f=form.department %}
+        {% include "components/field.html" with f=form.max_students %}
+      </div>
+    </div>
+  </div>
+  <div class="at-form-actions">
+    <a class="btn btn-secondary" href="{% url 'user_list' %}">Huỷ</a>
+    <button type="submit" class="btn btn-primary">Lưu</button>
+  </div>
+</form>
+{% endblock %}
+{% block extra_js %}
+<script>
+  /* chỉ hiện phần hồ sơ đúng vai trò đang chọn */
+  (function () {
+    var role = document.getElementById("{{ form.role.id_for_label }}");
+    function sync() { document.querySelectorAll("[data-role-section]").forEach(function (el) { el.hidden = el.dataset.roleSection !== role.value; }); }
+    role.addEventListener("change", sync); sync();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Quên mật khẩu — Đồ Án LV{% endblock %}
+{% block canvas_class %}at-canvas--narrow{% endblock %}
+{% block content %}
+<header class="at-page-header"><div><h1>Quên mật khẩu</h1><p class="at-page-desc">Nhập email đã đăng ký trong mục Cài đặt. Hệ thống gửi liên kết đặt lại mật khẩu tới email đó.</p></div></header>
+<form class="at-panel" method="post" data-at-busy>
+  {% csrf_token %}
+  <div class="at-field">
+    <label class="form-label at-required" for="id_email">Email</label>
+    <input class="form-control" type="email" name="email" id="id_email" autocomplete="email" required maxlength="254" value="{{ form.email.value|default:'' }}">
+    {% for e in form.email.errors %}<div class="at-error">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="at-form-actions"><a class="btn btn-secondary" href="{% url 'login' %}">Quay lại đăng nhập</a><button type="submit" class="btn btn-primary">Gửi liên kết</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,4 @@
+/* Nộp bài, hội đồng: bảng nhiều cột cuộn ngang trên màn hẹp, không bóp cột tên sinh viên / đề tài */
+.th-wide th, .th-wide td { white-space: nowrap; }
+.th-wide .th-main { white-space: normal; min-width: 240px; }
+.th-score { width: 110px; min-width: 90px; }

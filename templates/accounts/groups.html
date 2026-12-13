@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Phân quyền — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Phân quyền</span></nav>
+    <h1>Phân quyền</h1>
+    <p class="at-page-desc">Tài khoản Khoa có mọi quyền. Tạo nhóm quyền để giao thêm việc cho giảng viên hoặc cán bộ, ví dụ thư ký hội đồng, giáo vụ.</p>
+  </div>
+  <div class="at-page-actions"><a class="btn btn-primary" href="{% url 'group_new' %}">{% include "components/icon.html" with name="plus" %}Thêm nhóm quyền</a></div>
+</header>
+{% if rows %}
+  <div class="at-list">
+    {% for g, perms, members in rows %}
+      <a class="at-item" href="{% url 'group_edit' g.pk %}">
+        <div class="at-row at-row--between"><strong>{{ g.name }}</strong><span class="at-secondary">{{ members|length }} thành viên</span></div>
+        <div class="at-chips at-mt-2">{% for p in perms %}<span class="at-tag">{{ p }}</span>{% empty %}<span class="at-secondary">Chưa có quyền nào</span>{% endfor %}</div>
+        {% if members %}<div class="at-secondary at-mt-2">{% for u in members %}{{ u.get_full_name|default:u.username }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  {% url 'group_new' as new_url %}
+  {% include "components/empty.html" with title="Chưa có nhóm quyền nào" desc="Hiện chỉ tài khoản Khoa làm được các việc quản lý." primary_url=new_url primary_label="Thêm nhóm quyền" %}
+{% endif %}
+<section class="at-panel at-mt-6">
+  <div class="at-panel-header"><div><h2>Các quyền có thể giao</h2></div></div>
+  <ul class="at-mb-0">{% for code, label in codes.items %}<li>{{ label }}{% if code == "phan_quyen" %} <span class="at-secondary">(chỉ tài khoản Khoa)</span>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endblock %}

@@ -12,6 +12,7 @@
   {% csrf_token %}
   {% for f in form %}
     {% if f.name == "min_gpa" %}<div class="at-panel-header at-mt-3"><div><h2>Điều kiện đăng ký đồ án</h2></div></div>{% endif %}
+    {% if f.name == "submit_deadline" %}<div class="at-panel-header at-mt-3"><div><h2>Nộp báo cáo đồ án</h2></div></div>{% endif %}
     {% if f.name == "require_tuition_paid" %}
     <div class="at-field at-check-grid"><label>{{ f }}{{ f.label }}</label></div>
     {% else %}

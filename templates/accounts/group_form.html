@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{% if group %}{{ group.name }}{% else %}Thêm nhóm quyền{% endif %} — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><a href="{% url 'group_list' %}">Phân quyền</a><span>{% if group %}{{ group.name }}{% else %}Thêm mới{% endif %}</span></nav>
+    <h1>{% if group %}{{ group.name }}{% else %}Thêm nhóm quyền{% endif %}</h1>
+  </div>
+</header>
+<form class="at-panel" method="post" data-at-busy>
+  {% csrf_token %}
+  {% include "components/field.html" with f=form.name %}
+  {% include "components/field.html" with f=form.perms %}
+  {% include "components/field.html" with f=form.members %}
+  <div class="at-form-actions">
+    {% if group %}<button type="submit" name="action" value="xoa" class="btn btn-secondary" formnovalidate>{% include "components/icon.html" with name="trash-2" %}Xoá nhóm</button>{% endif %}
+    <a class="btn btn-secondary" href="{% url 'group_list' %}">Huỷ</a>
+    <button type="submit" class="btn btn-primary">Lưu</button>
+  </div>
+</form>
+{% endblock %}

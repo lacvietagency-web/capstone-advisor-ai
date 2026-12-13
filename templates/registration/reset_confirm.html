@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Đặt mật khẩu mới — Đồ Án LV{% endblock %}
+{% block canvas_class %}at-canvas--narrow{% endblock %}
+{% block content %}
+<header class="at-page-header"><div><h1>Đặt mật khẩu mới</h1></div></header>
+{% if validlink %}
+  <form class="at-panel" method="post" data-at-busy>
+    {% csrf_token %}
+    <div class="at-field"><label class="form-label at-required" for="id_new_password1">Mật khẩu mới</label>
+      <input class="form-control" type="password" name="new_password1" id="id_new_password1" autocomplete="new-password" required>
+      {% for e in form.new_password1.errors %}<div class="at-error">{{ e }}</div>{% endfor %}</div>
+    <div class="at-field"><label class="form-label at-required" for="id_new_password2">Nhập lại mật khẩu mới</label>
+      <input class="form-control" type="password" name="new_password2" id="id_new_password2" autocomplete="new-password" required>
+      {% for e in form.new_password2.errors %}<div class="at-error">{{ e }}</div>{% endfor %}</div>
+    <div class="at-form-actions"><button type="submit" class="btn btn-primary">Lưu mật khẩu</button></div>
+  </form>
+{% else %}
+  {% include "components/note.html" with kind="warning" icon="triangle-alert" title="Liên kết không còn dùng được" text="Liên kết đã dùng rồi hoặc đã hết hạn. Hãy yêu cầu gửi liên kết mới." %}
+  <p class="at-mt-4"><a href="{% url 'password_reset' %}">Gửi lại liên kết</a></p>
+{% endif %}
+{% endblock %}

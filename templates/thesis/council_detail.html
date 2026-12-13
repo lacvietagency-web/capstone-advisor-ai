@@ -37,14 +37,14 @@
 <section class="at-panel at-panel--flush at-mt-4">
   <div class="at-panel-header"><div><h2>Sinh viên và điểm</h2></div></div>
   <div class="at-table-wrap">
-    <table class="at-table">
-      <thead><tr><th>TT</th><th>Giờ</th><th>Sinh viên, đề tài</th>{% for m in members %}<th class="text-center">{{ m.get_role_display }}<br><span class="at-secondary">{{ m.lecturer.user.first_name }}</span></th>{% endfor %}<th class="text-center">Điểm HĐ</th><th></th></tr></thead>
+    <table class="at-table th-wide">
+      <thead><tr><th>TT</th><th>Giờ</th><th class="th-main">Sinh viên, đề tài</th>{% for m in members %}<th class="text-center">{{ m.get_role_display }}<br><span class="at-secondary">{{ m.lecturer.user.first_name }}</span></th>{% endfor %}<th class="text-center">Điểm HĐ</th><th></th></tr></thead>
       <tbody>
         {% for r in rows %}
           <tr>
             <td class="at-num">{{ r.d.order }}</td>
             <td class="at-num">{{ r.d.start|time:"H:i" }}</td>
-            <td><strong>{{ r.d.allocation.student.user.get_full_name }}</strong> <span class="at-secondary at-num">{{ r.d.allocation.student.student_code }}</span><br>{{ r.d.allocation.topic.title }}<br><span class="at-secondary">GVHD {{ r.d.allocation.topic.lecturer }}</span>{% if r.sub %} · <a href="{% url 'submission_detail' r.sub.pk %}">bài nộp</a>{% endif %}</td>
+            <td class="th-main"><strong>{{ r.d.allocation.student.user.get_full_name }}</strong> <span class="at-secondary at-num">{{ r.d.allocation.student.student_code }}</span><br>{{ r.d.allocation.topic.title }}<br><span class="at-secondary">GVHD {{ r.d.allocation.topic.lecturer }}</span>{% if r.sub %} · <a href="{% url 'submission_detail' r.sub.pk %}">bài nộp</a>{% endif %}</td>
             {% for m, g, ok in r.cells %}<td class="at-num text-center">{% if not ok %}<span class="at-secondary">GVHD</span>{% elif g %}{{ g.score }}{% else %}<span class="at-secondary">—</span>{% endif %}</td>{% endfor %}
             <td class="at-num text-center"><strong>{{ r.avg|default_if_none:"—" }}</strong></td>
             <td class="text-end">{% if not council.locked_at %}<form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="bo-sv"><input type="hidden" name="defense_id" value="{{ r.d.pk }}"><button type="submit" class="btn btn-secondary btn-sm" aria-label="Bỏ {{ r.d.allocation.student }} khỏi hội đồng">{% include "components/icon.html" with name="x" size=14 %}</button></form>{% endif %}</td>

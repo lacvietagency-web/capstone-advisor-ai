@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{% if ref %}Sửa tài liệu{% else %}Thêm tài liệu{% endif %} — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><a href="{% url 'reference_list' %}">Tài liệu tham khảo</a><span>{% if ref %}Sửa{% else %}Thêm mới{% endif %}</span></nav>
+    <h1>{% if ref %}Sửa tài liệu{% else %}Thêm tài liệu tham khảo{% endif %}</h1>
+  </div>
+</header>
+<form class="at-panel" method="post" enctype="multipart/form-data" data-at-busy>
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="at-error at-mb-2">{{ e }}</div>{% endfor %}
+  {% for f in form %}{% include "components/field.html" %}{% endfor %}
+  <div class="at-form-actions">
+    {% if ref %}<button type="submit" name="action" value="xoa" class="btn btn-secondary" formnovalidate>{% include "components/icon.html" with name="trash-2" %}Xoá</button>{% endif %}
+    <a class="btn btn-secondary" href="{% url 'reference_list' %}">Huỷ</a>
+    <button type="submit" class="btn btn-primary">Lưu</button>
+  </div>
+</form>
+{% endblock %}

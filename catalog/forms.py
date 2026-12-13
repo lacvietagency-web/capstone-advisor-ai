@@ -11,6 +11,7 @@ from config.atlas_forms import AtlasForm
 from .models import (
     Field,
     Lecturer,
+    Reference,
     RegistrationPeriod,
     Student,
     StudentInterest,
@@ -350,11 +351,20 @@ class RegistrationPeriodForm(forms.ModelForm):
 
     class Meta:
         model = RegistrationPeriod
-        fields = ["name", "start_at", "end_at", "status", "min_gpa", "max_failed_courses", "require_tuition_paid"]
+        fields = [
+            "name",
+            "start_at",
+            "end_at",
+            "status",
+            "min_gpa",
+            "max_failed_courses",
+            "require_tuition_paid",
+            "submit_deadline",
+        ]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for f in ("start_at", "end_at"):
+        for f in ("start_at", "end_at", "submit_deadline"):
             self.fields[f].widget = forms.DateTimeInput(
                 attrs={"type": "datetime-local", "class": "form-control"}, format=self.FMT
             )
@@ -386,4 +396,41 @@ class RegistrationPeriodForm(forms.ModelForm):
         data = super().clean()
         if data.get("start_at") and data.get("end_at") and data["end_at"] <= data["start_at"]:
             self.add_error("end_at", "Hạn chót phải sau thời điểm bắt đầu.")
+        dl, end = data.get("submit_deadline"), data.get("end_at")
+        if dl and end and dl <= end:
+            self.add_error("submit_deadline", "Hạn nộp báo cáo phải sau khi đóng đăng ký.")
+        return data
+
+
+class ReferenceForm(AtlasForm, forms.ModelForm):
+    class Meta:
+        model = Reference
+        fields = ["title", "authors", "year", "kind", "url", "file", "fields", "note"]
+        widgets = {"fields": forms.CheckboxSelectMultiple, "note": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["fields"].queryset = Field.objects.order_by("name")
+        self.fields["file"].widget.attrs["accept"] = ".pdf,.docx,.pptx,.zip"
+
+    def clean_year(self):
+        y = self.cleaned_data.get("year")
+        if y and not 1900 <= y <= 2100:
+            raise forms.ValidationError("Năm không hợp lệ.")
+        return y
+
+    def clean_file(self):
+        f = self.cleaned_data.get("file")
+        if f and hasattr(f, "size"):
+            ext = f.name.rsplit(".", 1)[-1].lower() if "." in f.name else ""
+            if ext not in ("pdf", "docx", "pptx", "zip"):
+                raise forms.ValidationError("Chỉ nhận tệp .pdf, .docx, .pptx, .zip.")
+            if f.size > 30 * 1024 * 1024:
+                raise forms.ValidationError("Tệp quá 30 MB.")
+        return f
+
+    def clean(self):
+        data = super().clean()
+        if not data.get("url") and not data.get("file") and not data.get("authors"):
+            raise forms.ValidationError("Ghi tác giả, hoặc kèm liên kết / tệp để người đọc tìm được tài liệu.")
         return data

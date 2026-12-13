@@ -7,10 +7,12 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
+from accounts.perms import can
 from accounts.views import student_journey
 from catalog.models import AuditLog, Field, Lecturer, Preference, RegistrationPeriod, Student, Topic
 from catalog.services import int_param
 from recommend.services import ensure_recommendations
+from reports.excel import xlsx_response
 
 from .models import Allocation
 from .services import (
@@ -27,7 +29,7 @@ ALLOCATIONS_PER_PAGE = 20  # bảng phân công: 100+ SV một trang là không 
 
 def _check_faculty_admin(user):
     """Kiểm tra quyền truy cập: chỉ tài khoản Khoa hoặc Superuser được phép."""
-    if not (getattr(user, "is_faculty_admin", False) or getattr(user, "is_superuser", False)):
+    if not can(user, "phan_cong"):  # Khoa, hoặc người được cấp quyền Phân công
         raise PermissionDenied("Chỉ tài khoản Khoa mới có quyền truy cập trang này.")
 
 
@@ -186,6 +188,8 @@ def allocation_dashboard(request):
         if action == "publish":
             return _handle_publish(request, period)
 
+    if period and request.GET.get("xuat") == "xlsx":
+        return _allocation_xlsx(period)
     allocations, suggest_student, suggestions, open_topics = _get_allocations_and_suggestions(period, request)
     metrics_data = None
     if period and Allocation.objects.filter(period=period).exists():
@@ -232,6 +236,51 @@ def allocation_dashboard(request):
             "suggestions": suggestions,
             "open_topics": open_topics,
         },
+    )
+
+
+def _allocation_xlsx(period):
+    rows = (
+        Allocation.objects.filter(period=period)
+        .select_related("student__user", "student__major", "topic__lecturer__user")
+        .order_by("student__student_code")
+    )
+    return xlsx_response(
+        "phan-cong.xlsx",
+        [
+            (
+                "Phân công",
+                [
+                    "MSSV",
+                    "Họ tên",
+                    "Chuyên ngành",
+                    "GPA",
+                    "Đề tài",
+                    "Mã đề tài",
+                    "GVHD",
+                    "Đạt NV",
+                    "Điểm phù hợp",
+                    "Trạng thái",
+                    "Nguồn",
+                ],
+                [
+                    [
+                        a.student.student_code,
+                        a.student.user.get_full_name(),
+                        str(a.student.major),
+                        a.student.gpa,
+                        a.topic.title if a.topic else "Chưa xếp",
+                        a.topic.code if a.topic else "",
+                        str(a.topic.lecturer) if a.topic else "",
+                        a.preference_rank,
+                        round(a.match_score, 1) if a.match_score is not None else None,
+                        a.get_status_display(),
+                        a.get_source_display(),
+                    ]
+                    for a in rows
+                ],
+            )
+        ],
     )
 
 

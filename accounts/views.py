@@ -13,6 +13,7 @@ from catalog.models import Lecturer, Preference, RegistrationPeriod, Student, To
 from catalog.views import profile_completeness
 from recommend.models import Recommendation
 from recommend.services import ensure_recommendations
+from thesis.services import home_notice
 
 from .models import User
 
@@ -173,7 +174,11 @@ def home(request):
     if user.is_lecturer:
         if not hasattr(user, "lecturer"):
             return render(request, "pages/missing_profile.html")
-        context = {**_get_lecturer_dashboard_context(user.lecturer), **_review_rows(user.lecturer, request.GET)}
+        context = {
+            **_get_lecturer_dashboard_context(user.lecturer),
+            **_review_rows(user.lecturer, request.GET),
+            "thesis_notice": home_notice(user),
+        }
         if vua_dang_nhap:  # popup báo đơn chờ duyệt, chỉ ngay sau khi đăng nhập
             cho = Preference.objects.filter(
                 topic__lecturer=user.lecturer, submitted=True, status=Preference.Status.PENDING
@@ -208,6 +213,7 @@ def home(request):
             .select_related("topic")
             .order_by("rank")[:5],
             "allocation_result": allocation_result,
+            "thesis_notice": home_notice(user),
         },
     )
 

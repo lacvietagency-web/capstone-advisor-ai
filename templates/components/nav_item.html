@@ -1,0 +1,2 @@
+{# Một mục menu. Tham số: href, label, icon, names = "|tên-url|tên-url|" các trang tính là đang ở mục này, link_class. #}
+{% with key="|"|add:nav|add:"|" %}<a class="{{ link_class }}{% if key in names %} active{% endif %}" href="{{ href }}" title="{{ label }}">{% include "components/icon.html" with name=icon %}<span>{{ label }}</span></a>{% endwith %}

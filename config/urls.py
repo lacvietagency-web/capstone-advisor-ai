@@ -4,9 +4,11 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from django.views.generic import TemplateView
 
+from accounts import quan_ly as aq
 from accounts.views import CaiDatView, DangNhapView, home, root
 from allocate import views as av
 from assistant import views as asv
+from catalog import quan_ly as cq
 from catalog import views as cv
 from reports import views as rv
 
@@ -57,6 +59,43 @@ urlpatterns = [
     path("danh-sach-de-tai/<int:pk>/", cv.topic_detail, name="topic_detail"),
     path("tro-ly/hoi/", asv.ask, name="assistant_ask"),
     path("", include("thesis.urls")),
+    # tài liệu tham khảo, danh mục, người dùng, phân quyền
+    path("tai-lieu/", cq.reference_list, name="reference_list"),
+    path("tai-lieu/them/", cq.reference_edit, name="reference_new"),
+    path("tai-lieu/<int:pk>/sua/", cq.reference_edit, name="reference_edit"),
+    path("tai-lieu/<int:pk>/tep/", cq.reference_file, name="reference_file"),
+    path("khoa/danh-muc/", cq.catalog_manage, name="catalog_manage"),
+    path("khoa/nguoi-dung/", aq.user_list, name="user_list"),
+    path("khoa/nguoi-dung/them/", aq.user_edit, name="user_new"),
+    path("khoa/nguoi-dung/<int:pk>/", aq.user_edit, name="user_edit"),
+    path("khoa/phan-quyen/", aq.group_list, name="group_list"),
+    path("khoa/phan-quyen/them/", aq.group_edit, name="group_new"),
+    path("khoa/phan-quyen/<int:pk>/", aq.group_edit, name="group_edit"),
+    # quên mật khẩu: gửi liên kết đặt lại qua email (Django có sẵn)
+    path(
+        "quen-mat-khau/",
+        auth_views.PasswordResetView.as_view(
+            template_name="registration/reset_form.html",
+            email_template_name="registration/reset_email.txt",
+            subject_template_name="registration/reset_subject.txt",
+        ),
+        name="password_reset",
+    ),
+    path(
+        "quen-mat-khau/da-gui/",
+        auth_views.PasswordResetDoneView.as_view(template_name="registration/reset_done.html"),
+        name="password_reset_done",
+    ),
+    path(
+        "dat-lai-mat-khau/<uidb64>/<token>/",
+        auth_views.PasswordResetConfirmView.as_view(template_name="registration/reset_confirm.html"),
+        name="password_reset_confirm",
+    ),
+    path(
+        "dat-lai-mat-khau/xong/",
+        auth_views.PasswordResetCompleteView.as_view(template_name="registration/reset_complete.html"),
+        name="password_reset_complete",
+    ),
     path("quan-tri/", admin.site.urls),
 ]
 

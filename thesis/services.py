@@ -18,7 +18,14 @@ from catalog.models import AuditLog, RegistrationPeriod
 from . import plagiarism
 from .models import Council, CouncilMember, Defense, Grade, Submission
 
-STALE_MINUTES = 15  # kiểm tra "đang chạy" quá lâu (máy chủ khởi động lại giữa chừng) → cho chạy lại
+STALE_MINUTES = 15
+
+
+def pct(x):
+    """30.0 → "30%", 97.3 → "97,3%" (dấu phẩy thập phân kiểu Việt)."""
+    return (
+        f"{x:g}".replace(".", ",") + "%"
+    )  # kiểm tra "đang chạy" quá lâu (máy chủ khởi động lại giữa chừng) → cho chạy lại
 
 
 # ---------------------------------------------------------------- nộp bài
@@ -142,8 +149,8 @@ def run_check(pk):
         notify(
             sub.advisor.user,
             f"Cảnh báo trùng nội dung: bài của SV {sub.student.user.get_full_name()} (lần {sub.version})",
-            f"Trùng nguyên văn {res['similarity']}%, diễn đạt lại {res['paraphrase'] or 0}% "
-            f"(ngưỡng cảnh báo {warn:g}%). Thầy/cô xem chi tiết các đoạn trùng trước khi duyệt.",
+            f"Trùng nguyên văn {pct(res['similarity'])}, diễn đạt lại {pct(res['paraphrase'] or 0)} "
+            f"(ngưỡng cảnh báo {pct(warn)}). Thầy/cô xem chi tiết các đoạn trùng trước khi duyệt.",
         )
     return res
 
@@ -192,7 +199,7 @@ def review_block_reason(sub, approve, comment):
     high = max(sub.similarity or 0, sub.paraphrase or 0)
     if approve and high >= settings.PLAGIARISM_WARN and len(comment) < 5:
         return (
-            f"Bài trùng {high:g}% (từ {settings.PLAGIARISM_WARN:g}% trở lên) — "
+            f"Bài trùng {pct(high)} (từ {pct(settings.PLAGIARISM_WARN)} trở lên) — "
             "ghi nhận xét giải thích vì sao vẫn duyệt."
         )
     return None
@@ -383,3 +390,48 @@ def lock_council(council, user):
 
 def save_grade(member, defense, score, comment):
     Grade.objects.update_or_create(defense=defense, member=member, defaults={"score": score, "comment": comment})
+
+
+def home_notice(user):
+    """Thông báo giai đoạn nộp bài – bảo vệ cho trang chủ: {title, text, url, label} hoặc None."""
+    from django.urls import reverse
+
+    st = getattr(user, "student", None) if user.is_student else None
+    if st:
+        a = current_allocation(st)
+        if not a:
+            return None
+        d = Defense.objects.filter(allocation=a).select_related("council").first()
+        if d and d.council.locked_at:
+            text = f"Điểm bảo vệ của bạn: {d.final_score}."
+        elif d and d.council.published_at:
+            text = f"Bảo vệ lúc {d.start:%H:%M} ngày {d.council.date:%d/%m/%Y}, phòng {d.council.room}."
+        else:
+            last = latest(a)
+            text = (
+                f"Bài nộp lần {last.version}: {last.get_status_display().lower()}." if last else "Bạn chưa nộp báo cáo."
+            )
+            if a.period.submit_deadline and not last:
+                text += f" Hạn nộp {timezone.localtime(a.period.submit_deadline):%H:%M %d/%m/%Y}."
+        return {"title": "Đồ án của bạn", "text": text, "url": reverse("student_thesis"), "label": "Nộp bài, bảo vệ"}
+    lec = getattr(user, "lecturer", None) if user.is_lecturer else None
+    if lec:
+        waiting = sum(
+            1
+            for a in Allocation.objects.filter(topic__lecturer=lec, status=Allocation.Status.OFFICIAL).prefetch_related(
+                "submissions"
+            )
+            if (s := max(a.submissions.all(), key=lambda x: x.version, default=None))
+            and s.status == Submission.Status.PENDING
+        )
+        to_grade = CouncilMember.objects.filter(
+            lecturer=lec, council__published_at__isnull=False, council__locked_at__isnull=True
+        ).count()
+        if not waiting and not to_grade:
+            return None
+        parts = ([f"{waiting} bài nộp chờ thầy/cô duyệt"] if waiting else []) + (
+            [f"{to_grade} hội đồng đang chấm"] if to_grade else []
+        )
+        url = reverse("lecturer_advisees") if waiting else reverse("my_councils")
+        return {"title": "Việc cần làm", "text": ", ".join(parts) + ".", "url": url, "label": "Mở"}
+    return None

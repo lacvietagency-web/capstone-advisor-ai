@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Danh mục — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Danh mục</span></nav>
+    <h1>Danh mục dùng chung</h1>
+  </div>
+</header>
+<nav class="at-tabs" aria-label="Loại danh mục">
+  {% for k, l, n in tabs %}<a class="at-tab{% if k == key %} active{% endif %}" href="?loai={{ k }}">{{ l }} <span class="at-chip-count">{{ n }}</span></a>{% endfor %}
+</nav>
+<div class="at-grid">
+  <div class="at-col-8">
+    <form method="get" class="at-toolbar"><input type="hidden" name="loai" value="{{ key }}">
+      <div class="at-search"><label class="form-label" for="q">Tìm {{ label|lower }}</label><input class="form-control" id="q" name="q" value="{{ q }}" type="search"></div>
+      <button type="submit" class="btn btn-secondary">{% include "components/icon.html" with name="search" %}Tìm</button>
+    </form>
+    <div class="at-table-wrap at-panel at-panel--flush">
+      <table class="at-table">
+        <thead><tr>{% for c in cols %}<th>{{ c|capfirst }}</th>{% endfor %}<th class="text-center">Đang dùng</th><th></th></tr></thead>
+        <tbody>
+          {% for o, cells, n in rows %}
+            <tr{% if edit.pk == o.pk %} aria-current="true"{% endif %}>
+              {% for v in cells %}<td>{{ v }}</td>{% endfor %}
+              <td class="at-num text-center">{{ n }}</td>
+              <td class="text-end"><div class="at-row" style="justify-content:flex-end">
+                <a class="btn btn-secondary btn-sm" href="?loai={{ key }}&sua={{ o.pk }}" aria-label="Sửa {{ o }}">{% include "components/icon.html" with name="pencil" size=14 %}</a>
+                {% if not n %}<form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="xoa"><input type="hidden" name="pk" value="{{ o.pk }}"><button type="submit" class="btn btn-secondary btn-sm" aria-label="Xoá {{ o }}">{% include "components/icon.html" with name="trash-2" size=14 %}</button></form>{% endif %}
+              </div></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="{{ cols|length|add:2 }}" class="at-secondary">Chưa có mục nào.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% include "components/pagination.html" %}
+    </div>
+  </div>
+  <div class="at-col-4">
+    <form class="at-panel" method="post" data-at-busy>
+      <div class="at-panel-header"><div><h2>{% if edit %}Sửa {{ label|lower }}{% else %}Thêm {{ label|lower }}{% endif %}</h2></div></div>
+      {% csrf_token %}
+      {% for f in form %}{% include "components/field.html" %}{% endfor %}
+      <div class="at-form-actions">
+        {% if edit %}<a class="btn btn-secondary" href="?loai={{ key }}">Huỷ</a>{% endif %}
+        <button type="submit" class="btn btn-primary">Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,22 +1,28 @@
-{# Mục điều hướng theo vai trò — dùng cho rail (máy tính) và ngăn kéo menu (máy tính bảng/điện thoại). Tham số: link_class, size #}
+{# Mục điều hướng theo vai trò và quyền — dùng cho rail (máy tính) và ngăn kéo menu (máy tính bảng/điện thoại). Tham số: link_class, size #}
 {% with nav=request.resolver_match.url_name %}
+{% url 'home' as u %}{% include "components/nav_item.html" with href=u label="Tổng quan" icon="house" names="|home|" %}
 {% if user.is_student %}
-  <a class="{{ link_class }}{% if nav == 'home' %} active{% endif %}" href="{% url 'home' %}" title="Tổng quan">{% include "components/icon.html" with name="house" %}<span>Tổng quan</span></a>
-  <a class="{{ link_class }}{% if nav == 'student_profile' %} active{% endif %}" href="{% url 'student_profile' %}" title="Hồ sơ năng lực">{% include "components/icon.html" with name="user-round" %}<span>Hồ sơ năng lực</span></a>
-  <a class="{{ link_class }}{% if nav == 'topic_list' or nav == 'topic_detail' %} active{% endif %}" href="{% url 'topic_list' %}" title="Đề tài">{% include "components/icon.html" with name="book-open" %}<span>Đề tài</span></a>
-  <a class="{{ link_class }}{% if nav == 'student_preferences' %} active{% endif %}" href="{% url 'student_preferences' %}" title="Nguyện vọng">{% include "components/icon.html" with name="bookmark" %}<span>Nguyện vọng</span></a>
-  <a class="{{ link_class }}{% if nav == 'student_propose' %} active{% endif %}" href="{% url 'student_propose' %}" title="Đề xuất đề tài">{% include "components/icon.html" with name="file-plus-2" %}<span>Đề xuất đề tài</span></a>
-  <a class="{{ link_class }}{% if nav == 'student_allocation_result' %} active{% endif %}" href="{% url 'student_allocation_result' %}" title="Kết quả">{% include "components/icon.html" with name="file-check-2" %}<span>Kết quả</span></a>
+  {% url 'student_profile' as u %}{% include "components/nav_item.html" with href=u label="Hồ sơ năng lực" icon="user-round" names="|student_profile|" %}
+  {% url 'topic_list' as u %}{% include "components/nav_item.html" with href=u label="Đề tài" icon="book-open" names="|topic_list|topic_detail|" %}
+  {% url 'student_preferences' as u %}{% include "components/nav_item.html" with href=u label="Nguyện vọng" icon="bookmark" names="|student_preferences|" %}
+  {% url 'student_propose' as u %}{% include "components/nav_item.html" with href=u label="Đề xuất đề tài" icon="file-plus-2" names="|student_propose|" %}
+  {% url 'student_allocation_result' as u %}{% include "components/nav_item.html" with href=u label="Kết quả" icon="file-check-2" names="|student_allocation_result|" %}
+  {% url 'student_thesis' as u %}{% include "components/nav_item.html" with href=u label="Nộp bài, bảo vệ" icon="file-up" names="|student_thesis|submission_detail|" %}
 {% elif user.is_lecturer %}
-  <a class="{{ link_class }}{% if nav == 'home' %} active{% endif %}" href="{% url 'home' %}" title="Tổng quan">{% include "components/icon.html" with name="house" %}<span>Tổng quan</span></a>
-  <a class="{{ link_class }}{% if nav == 'lecturer_topics' or nav == 'lecturer_topic_new' or nav == 'lecturer_topic_edit' or nav == 'lecturer_registrations' %} active{% endif %}" href="{% url 'lecturer_topics' %}" title="Đề tài của tôi">{% include "components/icon.html" with name="book-open" %}<span>Đề tài của tôi</span></a>
-  <a class="{{ link_class }}{% if nav == 'lecturer_profile' %} active{% endif %}" href="{% url 'lecturer_profile' %}" title="Hồ sơ giảng viên">{% include "components/icon.html" with name="user-round" %}<span>Hồ sơ giảng viên</span></a>
-{% elif user.is_faculty_admin %}
-  <a class="{{ link_class }}{% if nav == 'home' %} active{% endif %}" href="{% url 'home' %}" title="Tổng quan">{% include "components/icon.html" with name="layout-dashboard" %}<span>Tổng quan</span></a>
-  <a class="{{ link_class }}{% if nav == 'allocation_dashboard' %} active{% endif %}" href="{% url 'allocation_dashboard' %}" title="Phân công">{% include "components/icon.html" with name="route" %}<span>Phân công</span></a>
-  <a class="{{ link_class }}{% if nav == 'faculty_statistics' %} active{% endif %}" href="{% url 'faculty_statistics' %}" title="Thống kê">{% include "components/icon.html" with name="chart-line" %}<span>Thống kê</span></a>
-  <a class="{{ link_class }}{% if nav == 'faculty_import' %} active{% endif %}" href="{% url 'faculty_import' %}" title="Nhập Excel">{% include "components/icon.html" with name="file-spreadsheet" %}<span>Nhập Excel</span></a>
-  <a class="{{ link_class }}{% if nav == 'lecturer_profile' or nav == 'lecturer_profile_detail' %} active{% endif %}" href="{% url 'lecturer_profile' %}" title="Giảng viên">{% include "components/icon.html" with name="users-round" %}<span>Giảng viên</span></a>
-  <a class="{{ link_class }}" href="/quan-tri/" title="Quản trị">{% include "components/icon.html" with name="settings-2" %}<span>Quản trị</span></a>
+  {% url 'lecturer_topics' as u %}{% include "components/nav_item.html" with href=u label="Đề tài của tôi" icon="book-open" names="|lecturer_topics|lecturer_topic_new|lecturer_topic_edit|lecturer_registrations|lecturer_topic_import|" %}
+  {% url 'lecturer_advisees' as u %}{% include "components/nav_item.html" with href=u label="Hướng dẫn đồ án" icon="file-check-2" names="|lecturer_advisees|submission_detail|" %}
+  {% url 'my_councils' as u %}{% include "components/nav_item.html" with href=u label="Hội đồng của tôi" icon="clipboard-check" names="|my_councils|council_grade|" %}
+  {% url 'lecturer_profile' as u %}{% include "components/nav_item.html" with href=u label="Hồ sơ giảng viên" icon="user-round" names="|lecturer_profile|" %}
 {% endif %}
+{% if "phan_cong" in quyen %}{% url 'allocation_dashboard' as u %}{% include "components/nav_item.html" with href=u label="Phân công" icon="route" names="|allocation_dashboard|allocation_student_detail|" %}{% endif %}
+{% if "thong_ke" in quyen %}{% url 'faculty_statistics' as u %}{% include "components/nav_item.html" with href=u label="Thống kê" icon="chart-line" names="|faculty_statistics|faculty_duplicates|" %}{% endif %}
+{% if "bai_nop" in quyen %}{% url 'faculty_submissions' as u %}{% include "components/nav_item.html" with href=u label="Bài nộp" icon="file-search" names="|faculty_submissions|" %}{% endif %}
+{% if "hoi_dong" in quyen %}{% url 'council_list' as u %}{% include "components/nav_item.html" with href=u label="Hội đồng bảo vệ" icon="users" names="|council_list|council_new|council_edit|council_detail|" %}{% endif %}
+{% if "nhap_lieu" in quyen %}{% url 'faculty_import' as u %}{% include "components/nav_item.html" with href=u label="Nhập Excel" icon="file-spreadsheet" names="|faculty_import|faculty_period_new|faculty_period_edit|" %}{% endif %}
+{% if user.is_faculty_admin %}{% url 'lecturer_profile' as u %}{% include "components/nav_item.html" with href=u label="Giảng viên" icon="users-round" names="|lecturer_profile|lecturer_profile_detail|" %}{% endif %}
+{% if "nguoi_dung" in quyen %}{% url 'user_list' as u %}{% include "components/nav_item.html" with href=u label="Người dùng" icon="user-check" names="|user_list|user_new|user_edit|" %}{% endif %}
+{% if user.is_faculty_admin %}{% url 'group_list' as u %}{% include "components/nav_item.html" with href=u label="Phân quyền" icon="shield-check" names="|group_list|group_new|group_edit|" %}{% endif %}
+{% if "danh_muc" in quyen %}{% url 'catalog_manage' as u %}{% include "components/nav_item.html" with href=u label="Danh mục" icon="tag" names="|catalog_manage|" %}{% endif %}
+{% url 'reference_list' as u %}{% include "components/nav_item.html" with href=u label="Tài liệu tham khảo" icon="archive" names="|reference_list|reference_new|reference_edit|" %}
+{% if user.is_faculty_admin %}<a class="{{ link_class }}" href="/quan-tri/" title="Quản trị">{% include "components/icon.html" with name="settings-2" %}<span>Quản trị</span></a>{% endif %}
 {% endwith %}

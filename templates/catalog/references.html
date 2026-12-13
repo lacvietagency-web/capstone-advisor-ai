@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Tài liệu tham khảo — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Tài liệu tham khảo</span></nav>
+    <h1>Tài liệu tham khảo</h1>
+    <p class="at-page-desc">{{ page_obj.paginator.count }} tài liệu</p>
+  </div>
+  {% if can_add %}<div class="at-page-actions"><a class="btn btn-primary" href="{% url 'reference_new' %}">{% include "components/icon.html" with name="plus" %}Thêm tài liệu</a></div>{% endif %}
+</header>
+<form method="get" class="at-toolbar">
+  <div class="at-search"><label class="form-label" for="q">Tìm</label><input class="form-control" id="q" name="q" value="{{ q }}" type="search"></div>
+  <div class="at-filter"><label class="form-label" for="lv">Lĩnh vực</label>
+    <select class="form-select" id="lv" name="linh-vuc"><option value="">Tất cả</option>{% for f in fields %}<option value="{{ f.pk }}"{% if field == f.pk|stringformat:"s" %} selected{% endif %}>{{ f.name }}</option>{% endfor %}</select></div>
+  <div class="at-filter"><label class="form-label" for="loai">Loại</label>
+    <select class="form-select" id="loai" name="loai"><option value="">Tất cả</option>{% for v, l in kinds %}<option value="{{ v }}"{% if kind == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <button type="submit" class="btn btn-secondary">{% include "components/icon.html" with name="filter" %}Lọc</button>
+</form>
+{% if page_obj %}
+  <div class="at-list">
+    {% for r in page_obj %}
+      <article class="at-item">
+        <div class="at-row at-row--between at-row--top">
+          <div class="at-grow">
+            <strong>{{ r.title }}</strong>
+            <div class="at-meta at-mt-2">{% if r.authors %}<span>{{ r.authors }}</span>{% endif %}{% if r.year %}<span class="at-num">{{ r.year }}</span>{% endif %}<span class="at-tag">{{ r.get_kind_display }}</span>{% for f in r.fields.all %}<span class="at-tag">{{ f.name }}</span>{% endfor %}</div>
+            {% if r.note %}<p class="at-secondary at-mt-2 at-mb-0 at-clamp-3">{{ r.note }}</p>{% endif %}
+          </div>
+          <div class="at-page-actions">
+            {% if r.url %}<a class="btn btn-secondary btn-sm" href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{% include "components/icon.html" with name="external-link" size=14 %}Mở</a>{% endif %}
+            {% if r.file %}<a class="btn btn-secondary btn-sm" href="{% url 'reference_file' r.pk %}">{% include "components/icon.html" with name="download" size=14 %}Tải</a>{% endif %}
+            {% if "tai_lieu" in quyen or r.created_by_id == user.pk %}<a class="btn btn-secondary btn-sm" href="{% url 'reference_edit' r.pk %}" aria-label="Sửa {{ r.title }}">{% include "components/icon.html" with name="pencil" size=14 %}</a>{% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+  {% include "components/pagination.html" %}
+{% else %}
+  {% include "components/empty.html" with title="Chưa có tài liệu nào khớp" desc="Thử bỏ bớt điều kiện lọc." %}
+{% endif %}
+{% endblock %}

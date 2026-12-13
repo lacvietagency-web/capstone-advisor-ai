@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from accounts.notify import notify
+from accounts.perms import can
 from recommend.models import Recommendation
 from recommend.services import ensure_recommendations, refresh_student, score_preferences
 
@@ -28,6 +29,7 @@ from .forms import (
     TopicSkillFormSet,
 )
 from .models import ArchivedTopic, AuditLog, Field, Lecturer, Preference, RegistrationPeriod, Student, Topic
+from .quan_ly import related_references
 from .services import (
     annotate_topics_nv1,
     check_topic_view_permission,
@@ -829,6 +831,7 @@ def topic_detail(request, pk=None, id=None):
         "recommendation": recommendation,
         "skills": _skills_with_share(topic),
         "prerequisites": topic.prerequisites.select_related("course").all(),
+        "references": related_references(topic),
     }
     return render(request, "catalog/topic_detail.html", context)
 
@@ -903,7 +906,7 @@ def _import_confirm(request, lecturer=None):
 def faculty_import(request):
     """Khoa nhập dữ liệu Excel (UC15), 2 bước: action=check (kiểm tra, chưa ghi) → action=confirm (ghi thật).
     Không có action: kiểm tra và nhập luôn (all-or-nothing) như bản trước."""
-    if not (getattr(request.user, "is_faculty_admin", False) or request.user.is_superuser):
+    if not can(request.user, "nhap_lieu"):
         raise PermissionDenied("Chỉ tài khoản Khoa mới có quyền nhập dữ liệu.")
     return _import_page(request)
 
@@ -955,7 +958,7 @@ def _import_page(request, lecturer=None):
 @login_required
 def faculty_period_edit(request, pk=None):
     """Khoa mở đợt đăng ký mới hoặc sửa đợt (tên, thời gian, Đang mở / Đã đóng)."""
-    if not (getattr(request.user, "is_faculty_admin", False) or request.user.is_superuser):
+    if not can(request.user, "nhap_lieu"):
         raise PermissionDenied("Chỉ tài khoản Khoa mới mở được đợt đăng ký.")
     period = get_object_or_404(RegistrationPeriod, pk=pk) if pk else None
     now = timezone.localtime().replace(second=0, microsecond=0)
@@ -1015,7 +1018,7 @@ def lecturer_import_sample(request):
 @login_required
 def faculty_import_sample(request):
     """Tải tệp Excel mẫu (5 sheet: SinhVien, GiangVien, DeTai, KyNang, DieuKien)."""
-    if not (getattr(request.user, "is_faculty_admin", False) or request.user.is_superuser):
+    if not can(request.user, "nhap_lieu"):
         raise PermissionDenied("Chỉ tài khoản Khoa mới có quyền nhập dữ liệu.")
     from .importer import create_sample_excel
 
@@ -1061,7 +1064,7 @@ def lecturer_load_stats(lecturer):
 @login_required
 def faculty_duplicates(request):
     """Khoa rà soát đề tài trùng/gần trùng toàn khoa (UC16) — mỗi cặp kèm độ giống để gộp hoặc yêu cầu đổi hướng."""
-    if not (getattr(request.user, "is_faculty_admin", False) or request.user.is_superuser):
+    if not can(request.user, "thong_ke"):
         raise PermissionDenied("Chỉ tài khoản Khoa mới xem được trang này.")
     topics = list(
         Topic.objects.filter(status=Topic.Status.OPEN).select_related("lecturer__user").prefetch_related("fields")

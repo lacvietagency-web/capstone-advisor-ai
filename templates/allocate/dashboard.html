@@ -29,6 +29,9 @@
         {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
       </form>
 
+      {% if period and total_count %}
+        <a class="btn btn-secondary btn-sm" href="?period_id={{ period.pk }}&xuat=xlsx">{% include "components/icon.html" with name="file-spreadsheet" %}Xuất Excel</a>
+      {% endif %}
       {% if period and not period_locked and period.status != 'PUBLISHED' %}
         {# Nút chạy thuật toán #}
         <form method="post" data-at-busy class="d-inline">

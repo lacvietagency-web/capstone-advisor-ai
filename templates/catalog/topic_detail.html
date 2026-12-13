@@ -421,6 +421,17 @@
             {% endif %}
           </section>
 
+          {% if references %}
+          <section class="at-panel">
+            <div class="at-panel-header"><div><h2>Tài liệu tham khảo cùng lĩnh vực</h2></div><a class="btn btn-secondary btn-sm" href="{% url 'reference_list' %}">Xem tất cả</a></div>
+            <div class="at-list">
+              {% for r in references %}
+                <div><strong>{{ r.title }}</strong><div class="at-meta">{% if r.authors %}<span>{{ r.authors }}</span>{% endif %}{% if r.year %}<span class="at-num">{{ r.year }}</span>{% endif %}{% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">Mở liên kết</a>{% elif r.file %}<a href="{% url 'reference_file' r.pk %}">Tải tệp</a>{% endif %}</div></div>
+              {% endfor %}
+            </div>
+          </section>
+          {% endif %}
+
           {% if recommendation %}
             <div class="pg-11-version-footer">
               <span class="pg-11-ver-item">

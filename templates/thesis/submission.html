@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load thesis_tags %}
 {% block title %}Bài nộp lần {{ sub.version }} — {{ sub.student }} — Đồ Án LV{% endblock %}
 {% block extra_head %}{% if sub.check_status == "RUNNING" and not stale %}<meta http-equiv="refresh" content="8">{% endif %}{% endblock %}
 {% block content %}
@@ -30,7 +30,7 @@
         <div class="at-ledger">
           <div class="at-ledger-item"><div class="at-ledger-label">Trùng nguyên văn</div><div class="at-ledger-value">{{ sub.similarity|floatformat:1 }}<small>%</small></div><div class="at-ledger-note">{% include "components/sim.html" with v=sub.similarity %}</div></div>
           <div class="at-ledger-item"><div class="at-ledger-label">Diễn đạt lại</div><div class="at-ledger-value">{% if sub.paraphrase is None %}—{% else %}{{ sub.paraphrase|floatformat:1 }}<small>%</small>{% endif %}</div><div class="at-ledger-note">{% if sub.paraphrase is not None %}{% include "components/sim.html" with v=sub.paraphrase %}{% else %}Chưa bật mô hình ngữ nghĩa{% endif %}</div></div>
-          <div class="at-ledger-item"><div class="at-ledger-label">Đã so với</div><div class="at-ledger-value">{{ r.corpus }}<small> đồ án</small></div><div class="at-ledger-note">khoá trước, và {{ r.others }} bài nộp khác · bài dài {{ r.words }} từ</div></div>
+          <div class="at-ledger-item"><div class="at-ledger-label">Đã so với</div><div class="at-ledger-value">{{ r.corpus }}<small> đồ án</small></div><div class="at-ledger-note">khoá trước, và {{ r.others }} bài nộp khác · bài dài {{ r.words|nghin }} từ</div></div>
         </div>
         <p class="at-secondary at-mt-3 at-mb-0">Không tính phần Tài liệu tham khảo và các câu mẫu có ở từ 5% đồ án trở lên (lời cam đoan, mẫu bìa).</p>
 

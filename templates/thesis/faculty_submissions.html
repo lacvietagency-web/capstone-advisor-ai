@@ -21,6 +21,7 @@
       <a class="at-chip{% if tt == 'REJECTED' %} active{% endif %}" href="?dot={{ period.pk }}&tt=REJECTED">Yêu cầu sửa</a>
       <a class="at-chip{% if tt == 'APPROVED' %} active{% endif %}" href="?dot={{ period.pk }}&tt=APPROVED">Đã duyệt</a>
       <a class="at-chip{% if tt == 'canh-bao' %} active{% endif %}" href="?dot={{ period.pk }}&tt=canh-bao">Trùng từ {{ warn|floatformat:0 }}%</a>
+      <a class="at-chip{% if tt == 'bao-luu' %} active{% endif %}" href="?dot={{ period.pk }}&tt=bao-luu">Bảo lưu</a>
     </div>
   </div>
   <div class="at-table-wrap at-panel at-panel--flush">
@@ -29,7 +30,7 @@
       <tbody>
         {% for r in rows %}
           <tr>
-            <td><strong>{{ r.alloc.student.user.get_full_name }}</strong><br><span class="at-secondary at-num">{{ r.alloc.student.student_code }}</span></td>
+            <td><a href="{% url 'thesis_overview' r.alloc.pk %}"><strong>{{ r.alloc.student.user.get_full_name }}</strong></a><br><span class="at-secondary at-num">{{ r.alloc.student.student_code }}</span>{% if r.deferred %} <span class="at-badge at-badge--warning">Bảo lưu</span>{% endif %}</td>
             <td>{{ r.alloc.topic.title }}<br><span class="at-secondary">{{ r.alloc.topic.lecturer }}</span></td>
             <td class="at-num text-center">{{ r.n }}</td>
             <td>{% if r.last %}{% include "components/status.html" with status=r.last.status label=r.last.get_status_display %}{% else %}<span class="at-badge">Chưa nộp</span>{% endif %}</td>

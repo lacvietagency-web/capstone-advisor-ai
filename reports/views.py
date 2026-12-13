@@ -23,6 +23,7 @@ from allocate.models import Allocation
 from catalog.models import AuditLog, Preference, RegistrationPeriod, Topic
 from catalog.services import int_param
 from reports.excel import xlsx_response
+from thesis.services import thesis_stats
 
 from .models import GopY
 from .services import (
@@ -155,8 +156,9 @@ def faculty_statistics(request):
         lecturer_load = get_lecturer_load(period, assign=comparison["assign_ilp"])
         load_source = "Mô phỏng (thuật toán ILP)"
 
+    thesis = thesis_stats(period)
     if request.GET.get("xuat") == "xlsx":
-        return _statistics_xlsx(period, reg_stats, topic_nv1_list, field_list, lecturer_load, comparison)
+        return _statistics_xlsx(period, reg_stats, topic_nv1_list, field_list, lecturer_load, comparison, thesis)
     chart_data = _prepare_chart_data(reg_stats, topic_nv1_list, field_list, comparison, lecturer_load)
 
     context = {
@@ -170,11 +172,12 @@ def faculty_statistics(request):
         "load_source": load_source,
         "comparison": comparison,
         "chart_data": chart_data,
+        "thesis": thesis,
     }
     return render(request, "reports/statistics.html", context)
 
 
-def _statistics_xlsx(period, reg, nv1, fields, load, cmp):
+def _statistics_xlsx(period, reg, nv1, fields, load, cmp, thesis=None):
     """Báo cáo thống kê dạng Excel: tổng quan, đề tài hot, lĩnh vực, tải GV, so sánh ILP – Greedy."""
     name = period.name if period else "Chưa có đợt"
     metric_rows = [
@@ -230,8 +233,38 @@ def _statistics_xlsx(period, reg, nv1, fields, load, cmp):
                 ["Chỉ số", "ILP", "Greedy"],
                 [[label, cmp["ilp"].get(k), cmp["greedy"].get(k)] for label, k in metric_rows],
             ),
+            *_thesis_sheets(thesis),
         ],
     )
+
+
+def _thesis_sheets(t):
+    if not t:
+        return []
+    c = t["count"]
+    return [
+        (
+            "Sau phân công",
+            ["Chỉ số", "Giá trị"],
+            [
+                ["SV có đề tài chính thức", t["n"]],
+                ["Chưa nộp bài", c["none"]],
+                ["Chờ GVHD duyệt", c["PENDING"]],
+                ["Yêu cầu sửa", c["REJECTED"]],
+                ["Đã duyệt", c["APPROVED"]],
+                ["Bảo lưu", t["deferred"]],
+                ["Trùng nguyên văn trung bình (%)", t["avg_sim"]],
+                ["Số bài trùng từ ngưỡng cảnh báo", t["high_sim"]],
+                ["Điểm tổng kết trung bình", t["avg_score"]],
+                *[[f"Xếp loại: {label}", n] for label, n in t["bands"]],
+            ],
+        ),
+        (
+            "GVHD duyệt bài",
+            ["Giảng viên", "SV hướng dẫn", "Chưa nộp", "Chờ duyệt", "Yêu cầu sửa", "Đã duyệt"],
+            [[r["name"], r["n"], r["none"], r["PENDING"], r["REJECTED"], r["APPROVED"]] for r in t["per_lecturer"]],
+        ),
+    ]
 
 
 def trinh_bay(request):

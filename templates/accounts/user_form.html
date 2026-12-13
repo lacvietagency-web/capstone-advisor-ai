@@ -27,7 +27,7 @@
       {% include "components/field.html" with f=form.first_name %}
       {% include "components/field.html" with f=form.email %}
       {% if form.password %}{% include "components/field.html" with f=form.password %}{% endif %}
-      {% if form.groups %}{% include "components/field.html" with f=form.groups %}{% endif %}
+      {% if form.groups %}{% include "components/field.html" with f=form.groups %}{% include "components/field.html" with f=form.own_perms %}{% endif %}
     </div>
     <div class="at-col-6">
       <div data-role-section="STUDENT">

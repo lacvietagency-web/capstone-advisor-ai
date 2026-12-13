@@ -368,6 +368,34 @@
   </div>
 </div>
 
+{% if thesis %}
+<section class="at-panel at-mt-6">
+  <div class="at-panel-header"><div><h2>Sau phân công: nộp bài, duyệt, điểm</h2></div><a class="btn btn-secondary btn-sm" href="{% url 'faculty_submissions' %}?dot={{ period.pk }}">Xem bài nộp</a></div>
+  <div class="at-ledger">
+    <div class="at-ledger-item"><div class="at-ledger-label">Có đề tài chính thức</div><div class="at-ledger-value">{{ thesis.n }}</div></div>
+    <div class="at-ledger-item"><div class="at-ledger-label">Đã duyệt bài</div><div class="at-ledger-value">{{ thesis.count.APPROVED }}</div></div>
+    <div class="at-ledger-item"><div class="at-ledger-label">Chờ duyệt</div><div class="at-ledger-value">{{ thesis.count.PENDING }}</div><div class="at-ledger-note">yêu cầu sửa {{ thesis.count.REJECTED }}</div></div>
+    <div class="at-ledger-item at-ledger-item--warn"><div class="at-ledger-label">Chưa nộp</div><div class="at-ledger-value">{{ thesis.count.none }}</div><div class="at-ledger-note">bảo lưu {{ thesis.deferred }}</div></div>
+    <div class="at-ledger-item"><div class="at-ledger-label">Trùng trung bình</div><div class="at-ledger-value">{% if thesis.avg_sim is not None %}{{ thesis.avg_sim|floatformat:1 }}<small>%</small>{% else %}—{% endif %}</div><div class="at-ledger-note">{{ thesis.high_sim }} bài từ ngưỡng cảnh báo</div></div>
+    <div class="at-ledger-item"><div class="at-ledger-label">Điểm tổng kết TB</div><div class="at-ledger-value">{{ thesis.avg_score|default:"—" }}</div></div>
+  </div>
+  <div class="at-grid at-mt-4">
+    <div class="at-col-5">
+      <table class="at-table">
+        <thead><tr><th>Xếp loại</th><th class="at-num">Số SV</th></tr></thead>
+        <tbody>{% for label, n in thesis.bands %}<tr><td>{{ label }}</td><td class="at-num">{{ n }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <div class="at-col-7 at-table-wrap">
+      <table class="at-table">
+        <thead><tr><th>GVHD</th><th class="at-num">SV</th><th class="at-num">Đã duyệt</th><th class="at-num">Chờ duyệt</th><th class="at-num">Yêu cầu sửa</th><th class="at-num">Chưa nộp</th></tr></thead>
+        <tbody>{% for r in thesis.per_lecturer %}<tr><td>{{ r.name }}</td><td class="at-num">{{ r.n }}</td><td class="at-num">{{ r.APPROVED }}</td><td class="at-num">{{ r.PENDING }}</td><td class="at-num">{{ r.REJECTED }}</td><td class="at-num">{{ r.none }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}
+
 {# Dữ liệu JSON cho biểu đồ (giữ stats-data cho bài kiểm tra) #}
 {{ chart_data|json_script:"atStats" }}
 {{ chart_data|json_script:"stats-data" }}

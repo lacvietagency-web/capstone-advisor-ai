@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 from allocate.models import Allocation
 from catalog.models import Lecturer, RegistrationPeriod
@@ -51,6 +52,14 @@ class Submission(models.Model):
     note = models.TextField("Ghi chú gửi giảng viên", blank=True)
     status = models.CharField("Trạng thái", max_length=10, choices=Status.choices, default=Status.PENDING)
     lecturer_comment = models.TextField("Nhận xét của GVHD", blank=True)
+    advisor_score = models.DecimalField(
+        "Điểm hướng dẫn",
+        max_digits=3,
+        decimal_places=1,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(10)],
+    )
     reviewed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField("Thời điểm nộp", auto_now_add=True)
     # kiểm tra trùng nội dung (thesis/plagiarism.py)
@@ -129,6 +138,7 @@ class Defense(models.Model):
     allocation = models.OneToOneField(Allocation, on_delete=models.CASCADE, related_name="defense")
     order = models.PositiveSmallIntegerField("Thứ tự")
     final_score = models.DecimalField("Điểm hội đồng", max_digits=3, decimal_places=1, null=True, blank=True)
+    total_score = models.DecimalField("Điểm tổng kết", max_digits=3, decimal_places=1, null=True, blank=True)
 
     class Meta:
         ordering = ["council", "order"]
@@ -159,3 +169,71 @@ class Grade(models.Model):
 
     def __str__(self):
         return f"{self.defense} · {self.member.lecturer}: {self.score}"
+
+
+def progress_path(rep, filename):
+    a = rep.allocation
+    ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else "bin"
+    return f"tien-do/{a.period_id}/{a.student.student_code}/{timezone.now():%Y%m%d-%H%M%S}.{ext}"
+
+
+class Milestone(models.Model):
+    """Mốc tiến độ của đợt (đề cương, giữa kỳ, bản nháp…) — Khoa đặt, SV báo cáo theo mốc, hệ thống nhắc trước hạn."""
+
+    period = models.ForeignKey(RegistrationPeriod, on_delete=models.CASCADE, related_name="milestones")
+    title = models.CharField("Tên mốc", max_length=120)
+    description = models.TextField("Yêu cầu", blank=True)
+    due_at = models.DateTimeField("Hạn")
+
+    class Meta:
+        ordering = ["due_at", "id"]
+        verbose_name = verbose_name_plural = "Mốc tiến độ"
+
+    def __str__(self):
+        return self.title
+
+
+class ProgressReport(models.Model):
+    """Báo cáo tiến độ của SV (theo mốc hoặc cập nhật thường); GVHD nhận xét Đạt / Cần bổ sung."""
+
+    class Review(models.TextChoices):
+        PENDING = "PENDING", "Chờ nhận xét"
+        OK = "OK", "Đạt"
+        REVISE = "REVISE", "Cần bổ sung"
+
+    allocation = models.ForeignKey(Allocation, on_delete=models.CASCADE, related_name="progress")
+    milestone = models.ForeignKey(
+        Milestone, verbose_name="Mốc", on_delete=models.SET_NULL, null=True, blank=True, related_name="reports"
+    )
+    done = models.TextField("Đã làm được")
+    next_plan = models.TextField("Kế hoạch tiếp theo", blank=True)
+    issues = models.TextField("Khó khăn, cần hỗ trợ", blank=True)
+    percent = models.PositiveSmallIntegerField(
+        "Mức hoàn thành (%)", validators=[MinValueValidator(0), MaxValueValidator(100)]
+    )
+    file = models.FileField("Tệp kèm (PDF, DOCX, ZIP)", upload_to=progress_path, max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    review = models.CharField("Đánh giá", max_length=10, choices=Review.choices, default=Review.PENDING)
+    lecturer_comment = models.TextField("Nhận xét của GVHD", blank=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = verbose_name_plural = "Báo cáo tiến độ"
+
+    def __str__(self):
+        return f"{self.allocation.student} · {self.milestone or 'cập nhật'} · {self.percent}%"
+
+
+class Deferral(models.Model):
+    """Bảo lưu đồ án: SV tạm dừng — không nộp bài, không xếp hội đồng cho tới khi Khoa huỷ bảo lưu."""
+
+    allocation = models.OneToOneField(Allocation, on_delete=models.CASCADE, related_name="deferral")
+    reason = models.TextField("Lý do bảo lưu")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = verbose_name_plural = "Bảo lưu đồ án"
+
+    def __str__(self):
+        return f"{self.allocation.student} (bảo lưu)"

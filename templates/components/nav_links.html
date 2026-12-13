@@ -7,16 +7,17 @@
   {% url 'student_preferences' as u %}{% include "components/nav_item.html" with href=u label="Nguyện vọng" icon="bookmark" names="|student_preferences|" %}
   {% url 'student_propose' as u %}{% include "components/nav_item.html" with href=u label="Đề xuất đề tài" icon="file-plus-2" names="|student_propose|" %}
   {% url 'student_allocation_result' as u %}{% include "components/nav_item.html" with href=u label="Kết quả" icon="file-check-2" names="|student_allocation_result|" %}
+  {% url 'student_progress' as u %}{% include "components/nav_item.html" with href=u label="Tiến độ đồ án" icon="list-checks" names="|student_progress|" %}
   {% url 'student_thesis' as u %}{% include "components/nav_item.html" with href=u label="Nộp bài, bảo vệ" icon="file-up" names="|student_thesis|submission_detail|" %}
 {% elif user.is_lecturer %}
   {% url 'lecturer_topics' as u %}{% include "components/nav_item.html" with href=u label="Đề tài của tôi" icon="book-open" names="|lecturer_topics|lecturer_topic_new|lecturer_topic_edit|lecturer_registrations|lecturer_topic_import|" %}
-  {% url 'lecturer_advisees' as u %}{% include "components/nav_item.html" with href=u label="Hướng dẫn đồ án" icon="file-check-2" names="|lecturer_advisees|submission_detail|" %}
+  {% url 'lecturer_advisees' as u %}{% include "components/nav_item.html" with href=u label="Hướng dẫn đồ án" icon="file-check-2" names="|lecturer_advisees|submission_detail|thesis_overview|" %}
   {% url 'my_councils' as u %}{% include "components/nav_item.html" with href=u label="Hội đồng của tôi" icon="clipboard-check" names="|my_councils|council_grade|" %}
   {% url 'lecturer_profile' as u %}{% include "components/nav_item.html" with href=u label="Hồ sơ giảng viên" icon="user-round" names="|lecturer_profile|" %}
 {% endif %}
 {% if "phan_cong" in quyen %}{% url 'allocation_dashboard' as u %}{% include "components/nav_item.html" with href=u label="Phân công" icon="route" names="|allocation_dashboard|allocation_student_detail|" %}{% endif %}
 {% if "thong_ke" in quyen %}{% url 'faculty_statistics' as u %}{% include "components/nav_item.html" with href=u label="Thống kê" icon="chart-line" names="|faculty_statistics|faculty_duplicates|" %}{% endif %}
-{% if "bai_nop" in quyen %}{% url 'faculty_submissions' as u %}{% include "components/nav_item.html" with href=u label="Bài nộp" icon="file-search" names="|faculty_submissions|" %}{% endif %}
+{% if "bai_nop" in quyen %}{% url 'faculty_progress' as u %}{% include "components/nav_item.html" with href=u label="Tiến độ đồ án" icon="list-checks" names="|faculty_progress|" %}{% url 'faculty_submissions' as u %}{% include "components/nav_item.html" with href=u label="Bài nộp" icon="file-search" names="|faculty_submissions|" %}{% endif %}
 {% if "hoi_dong" in quyen %}{% url 'council_list' as u %}{% include "components/nav_item.html" with href=u label="Hội đồng bảo vệ" icon="users" names="|council_list|council_new|council_edit|council_detail|" %}{% endif %}
 {% if "nhap_lieu" in quyen %}{% url 'faculty_import' as u %}{% include "components/nav_item.html" with href=u label="Nhập Excel" icon="file-spreadsheet" names="|faculty_import|faculty_period_new|faculty_period_edit|" %}{% endif %}
 {% if user.is_faculty_admin %}{% url 'lecturer_profile' as u %}{% include "components/nav_item.html" with href=u label="Giảng viên" icon="users-round" names="|lecturer_profile|lecturer_profile_detail|" %}{% endif %}

@@ -110,6 +110,7 @@
                     </td>
                     <td class="at-text-center">
                       <div class="pg18-actions">
+                        <a href="{% url 'period_detail' p.pk %}" class="pg18-btn-assign">Chi tiết</a>
                         <a href="{% url 'allocation_dashboard' %}?period_id={{ p.pk }}" class="pg18-btn-assign">Phân công</a>
                         <a href="{% url 'faculty_period_edit' p.pk %}" class="pg18-btn-assign">Sửa</a>
                       </div>
@@ -141,6 +142,7 @@
                     <dd class="at-num">{{ p.student_count|default:"0" }}</dd>
                   </dl>
                   <div class="at-form-actions at-mt-4">
+                    <a href="{% url 'period_detail' p.pk %}" class="pg18-btn-assign">Chi tiết</a>
                     <a href="{% url 'faculty_period_edit' p.pk %}" class="pg18-btn-assign">Sửa</a>
                     <a href="{% url 'allocation_dashboard' %}?period_id={{ p.pk }}" class="pg18-btn-assign">Phân công</a>
                   </div>

@@ -20,3 +20,8 @@ def nghin(n):
         return f"{int(n):,}".replace(",", ".")
     except (TypeError, ValueError):
         return n
+
+
+@register.filter
+def get_label(d, key):
+    return d.get(key, key)

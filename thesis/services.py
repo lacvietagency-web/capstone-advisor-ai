@@ -16,7 +16,7 @@ from allocate.models import Allocation
 from catalog.models import AuditLog, RegistrationPeriod
 
 from . import plagiarism
-from .models import Council, CouncilMember, Defense, Grade, Submission
+from .models import Council, CouncilMember, Defense, Deferral, Grade, Milestone, ProgressReport, Submission
 
 STALE_MINUTES = 15
 
@@ -57,6 +57,8 @@ def submit_block_reason(allocation):
     """Lý do SV chưa nộp được (None = nộp được)."""
     if allocation is None:
         return "Bạn chưa có đề tài chính thức — chỉ nộp bài sau khi Khoa công bố kết quả phân công."
+    if is_deferred(allocation):
+        return f"Đồ án đang bảo lưu: {allocation.deferral.reason}"
     dl = allocation.period.submit_deadline
     if dl and timezone.now() > dl:
         return f"Đã quá hạn nộp ({timezone.localtime(dl):%H:%M %d/%m/%Y}). Liên hệ Khoa nếu cần gia hạn."
@@ -66,6 +68,10 @@ def submit_block_reason(allocation):
     if hasattr(allocation, "defense") and allocation.defense.council.locked_at:
         return "Hội đồng đã chốt điểm."
     return None
+
+
+def is_deferred(allocation):
+    return Deferral.objects.filter(allocation=allocation).exists()
 
 
 def text_file(sub):
@@ -137,7 +143,9 @@ def run_check(pk):
             t = read_text(o)
             if t:
                 others.append(({"title": o.allocation.topic.title, "who": "Bài nộp cùng hệ thống"}, t))
+        others += reference_texts()
         res = plagiarism.check(text, others=others, topic=sub.allocation.topic)
+        res["report"]["at"] = timezone.now().isoformat()
     except Exception as e:  # tệp hỏng, PDF ảnh scan, lỗi mô hình… — ghi lại để GV/SV biết, cho chạy lại
         Submission.objects.filter(pk=pk).update(
             check_status=Submission.Check.ERROR, check_report={"error": str(e)[:300] or type(e).__name__}
@@ -151,13 +159,42 @@ def run_check(pk):
     )
     warn = settings.PLAGIARISM_WARN
     if res["similarity"] >= warn or (res["paraphrase"] or 0) >= warn:
+        figures = (
+            f"Trùng nguyên văn {pct(res['similarity'])}, diễn đạt lại {pct(res['paraphrase'] or 0)} "
+            f"(ngưỡng cảnh báo {pct(warn)})."
+        )
         notify(
             sub.advisor.user,
             f"Cảnh báo trùng nội dung: bài của SV {sub.student.user.get_full_name()} (lần {sub.version})",
-            f"Trùng nguyên văn {pct(res['similarity'])}, diễn đạt lại {pct(res['paraphrase'] or 0)} "
-            f"(ngưỡng cảnh báo {pct(warn)}). Thầy/cô xem chi tiết các đoạn trùng trước khi duyệt.",
+            f"{figures} Thầy/cô xem chi tiết các đoạn trùng trước khi duyệt.",
+        )
+        notify(
+            sub.student.user,
+            f"Bài nộp lần {sub.version} có tỉ lệ trùng cao",
+            f"{figures} Xem các đoạn trùng ở mục Nộp bài, sửa và ghi nguồn trích dẫn rồi nộp lại.",
         )
     return res
+
+
+def reference_texts():
+    """[(nhãn, chữ)] của tài liệu tham khảo có tệp PDF/DOCX — kho so trùng giống đồ án khoá trước.
+    Chữ rút một lần, lưu cạnh tệp (.txt.gz)."""
+    from catalog.models import Reference
+
+    out = []
+    for r in Reference.objects.exclude(file=""):
+        if not r.file.name.lower().endswith((".pdf", ".docx")):
+            continue
+        cache = Path(r.file.path).with_suffix(".txt.gz")
+        try:
+            if not cache.exists():
+                cache.write_bytes(gzip.compress(plagiarism.extract_text(r.file.path).encode("utf-8")))
+            text = gzip.decompress(cache.read_bytes()).decode("utf-8")
+        except Exception:  # tệp hỏng → bỏ qua, không làm hỏng cả lần kiểm tra
+            continue
+        if text.strip():
+            out.append(({"title": r.title, "year": r.year, "who": "Tài liệu tham khảo", "kind": "reference"}, text))
+    return out
 
 
 def _latest_of_others(sub):
@@ -192,7 +229,11 @@ def can_view_submission(user, sub):
     return bool(d and d.council.members.filter(lecturer=lec).exists())
 
 
-def review_block_reason(sub, approve, comment):
+def review_block_reason(sub, approve, comment, score=None):
+    if approve and sub.allocation.period.advisor_weight and score is None:
+        return f"Đợt này tính điểm GVHD ({sub.allocation.period.advisor_weight}% điểm tổng kết) — nhập điểm hướng dẫn."
+    if score is not None and not 0 <= score <= 10:
+        return "Điểm hướng dẫn từ 0 đến 10."
     if sub.status != Submission.Status.PENDING:
         return "Bài này đã được duyệt hoặc đã yêu cầu sửa."
     if sub.allocation.submissions.filter(version__gt=sub.version).exists():
@@ -210,12 +251,13 @@ def review_block_reason(sub, approve, comment):
     return None
 
 
-def review(sub, user, approve, comment):
+def review(sub, user, approve, comment, score=None):
     with transaction.atomic():
         sub.status = Submission.Status.APPROVED if approve else Submission.Status.REJECTED
         sub.lecturer_comment = comment
+        sub.advisor_score = score if approve else None
         sub.reviewed_at = timezone.now()
-        sub.save(update_fields=["status", "lecturer_comment", "reviewed_at"])
+        sub.save(update_fields=["status", "lecturer_comment", "advisor_score", "reviewed_at"])
         AuditLog.objects.create(
             user=user,
             action="approve_thesis" if approve else "reject_thesis",
@@ -238,6 +280,7 @@ def eligible_allocations(period):
     out = []
     qs = (
         Allocation.objects.filter(period=period, status=Allocation.Status.OFFICIAL, topic__isnull=False)
+        .exclude(deferral__isnull=False)
         .select_related("student__user", "topic__lecturer__user")
         .prefetch_related("submissions")
         .order_by("student__student_code")
@@ -373,15 +416,38 @@ def lock_block_reasons(council):
         missing = [str(m.lecturer) for m in members if can_grade(m, d) and m.pk not in have]
         if missing:
             why.append(f"{d.allocation.student}: còn thiếu điểm của {', '.join(missing)}.")
+        if council.period.advisor_weight and approved_submission(d.allocation) is None:
+            why.append(f"{d.allocation.student}: chưa có điểm hướng dẫn của GVHD.")
     return why
+
+
+def approved_submission(allocation):
+    """Bài mới nhất đã duyệt CÓ điểm hướng dẫn (None nếu chưa có)."""
+    s = allocation.submissions.filter(status=Submission.Status.APPROVED).order_by("-version").first()
+    return s if s and s.advisor_score is not None else None
+
+
+def total_score(defense, council_score):
+    """Điểm tổng kết = w × điểm GVHD + (1 − w) × điểm hội đồng, w = trọng số của đợt (0 → chỉ điểm hội đồng)."""
+    w = defense.council.period.advisor_weight
+    if council_score is None:
+        return None
+    if not w:
+        return council_score
+    sub = approved_submission(defense.allocation)
+    if sub is None:
+        return None
+    v = (Decimal(w) * sub.advisor_score + Decimal(100 - w) * council_score) / 100
+    return v.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
 
 
 def lock_council(council, user):
     members = list(council.members.all())
     with transaction.atomic():
-        for d in council.defenses.prefetch_related("grades"):
+        for d in council.defenses.select_related("council__period", "allocation").prefetch_related("grades"):
             d.final_score = final_score(d, members)
-            d.save(update_fields=["final_score"])
+            d.total_score = total_score(d, d.final_score)
+            d.save(update_fields=["final_score", "total_score"])
         council.locked_at = timezone.now()
         council.save(update_fields=["locked_at"])
         AuditLog.objects.create(user=user, action="lock_council", entity="Council", entity_id=council.pk)
@@ -389,7 +455,8 @@ def lock_council(council, user):
         notify(
             d.allocation.student.user,
             "Đã có điểm bảo vệ đồ án",
-            f"{council.name} đã chốt điểm. Điểm hội đồng của bạn: {diem(d.final_score)}. Xem chi tiết ở mục Nộp bài.",
+            f"{council.name} đã chốt điểm. Điểm hội đồng: {diem(d.final_score)}, điểm tổng kết: "
+            f"{diem(d.total_score)}. Xem chi tiết ở mục Nộp bài.",
         )
 
 
@@ -398,45 +465,274 @@ def save_grade(member, defense, score, comment):
 
 
 def home_notice(user):
-    """Thông báo giai đoạn nộp bài – bảo vệ cho trang chủ: {title, text, url, label} hoặc None."""
+    """Thông báo giai đoạn thực hiện – bảo vệ cho trang chủ: {title, text, url, label} hoặc None."""
+    if user.is_student and hasattr(user, "student"):
+        return _student_notice(user.student)
+    if user.is_lecturer and hasattr(user, "lecturer"):
+        return _lecturer_notice(user.lecturer)
+    return None
+
+
+def _student_notice(st):
     from django.urls import reverse
 
-    st = getattr(user, "student", None) if user.is_student else None
-    if st:
-        a = current_allocation(st)
-        if not a:
-            return None
-        d = Defense.objects.filter(allocation=a).select_related("council").first()
-        if d and d.council.locked_at:
-            text = f"Điểm bảo vệ của bạn: {diem(d.final_score)}."
-        elif d and d.council.published_at:
-            text = f"Bảo vệ lúc {d.start:%H:%M} ngày {d.council.date:%d/%m/%Y}, phòng {d.council.room}."
+    a = current_allocation(st)
+    if not a:
+        return None
+    card = {"title": "Đồ án của bạn", "url": reverse("student_thesis"), "label": "Nộp bài, bảo vệ"}
+    if is_deferred(a):
+        return {**card, "text": f"Đồ án đang bảo lưu: {a.deferral.reason}"}
+    d = Defense.objects.filter(allocation=a).select_related("council").first()
+    if d and d.council.locked_at:
+        return {**card, "text": f"Điểm tổng kết đồ án: {diem(d.total_score)} (hội đồng {diem(d.final_score)})."}
+    if d and d.council.published_at:
+        return {**card, "text": f"Bảo vệ lúc {d.start:%H:%M} ngày {d.council.date:%d/%m/%Y}, phòng {d.council.room}."}
+    last = latest(a)
+    if last:
+        return {**card, "text": f"Bài nộp lần {last.version}: {last.get_status_display().lower()}."}
+    todo = [r for r in milestone_rows(a) if r["state"] in ("sap", "tre", "sua")]
+    if todo:
+        m = todo[0]
+        verb = {"tre": "đã quá hạn", "sua": "cần bổ sung, hạn", "sap": "hạn"}[m["state"]]
+        text = f"Mốc {m['m'].title} {verb} {timezone.localtime(m['m'].due_at):%d/%m/%Y}."
+        return {**card, "text": text, "url": reverse("student_progress"), "label": "Tiến độ đồ án"}
+    text = "Bạn chưa nộp báo cáo."
+    if a.period.submit_deadline:
+        text += f" Hạn nộp {timezone.localtime(a.period.submit_deadline):%H:%M %d/%m/%Y}."
+    return {**card, "text": text}
+
+
+def _lecturer_notice(lec):
+    from django.urls import reverse
+
+    allocs = Allocation.objects.filter(topic__lecturer=lec, status=Allocation.Status.OFFICIAL).prefetch_related(
+        "submissions"
+    )
+    waiting = sum(
+        1
+        for a in allocs
+        if (s := max(a.submissions.all(), key=lambda x: x.version, default=None))
+        and s.status == Submission.Status.PENDING
+    )
+    progress = ProgressReport.objects.filter(
+        allocation__topic__lecturer=lec, review=ProgressReport.Review.PENDING
+    ).count()
+    to_grade = CouncilMember.objects.filter(
+        lecturer=lec, council__published_at__isnull=False, council__locked_at__isnull=True
+    ).count()
+    parts = (
+        ([f"{waiting} bài nộp chờ thầy/cô duyệt"] if waiting else [])
+        + ([f"{progress} báo cáo tiến độ chờ nhận xét"] if progress else [])
+        + ([f"{to_grade} hội đồng đang chấm"] if to_grade else [])
+    )
+    if not parts:
+        return None
+    url = reverse("lecturer_advisees") if waiting or progress else reverse("my_councils")
+    return {"title": "Việc cần làm", "text": ", ".join(parts) + ".", "url": url, "label": "Mở"}
+
+
+# ---------------------------------------------------------------- tiến độ
+def milestone_rows(allocation, now=None):
+    """[{m, report, state}] các mốc của đợt cho một SV. state: ok | cho (đã nộp, chờ nhận xét) | sua (cần bổ sung)
+    | tre (quá hạn chưa nộp) | sap (còn hạn)."""
+    now = now or timezone.now()
+    reports = {}
+    for r in allocation.progress.filter(milestone__isnull=False).order_by("created_at"):
+        reports[r.milestone_id] = r  # lần báo cáo mới nhất của mốc
+    rows = []
+    for m in Milestone.objects.filter(period=allocation.period):
+        r = reports.get(m.pk)
+        if r is None:
+            state = "tre" if now > m.due_at else "sap"
         else:
-            last = latest(a)
-            text = (
-                f"Bài nộp lần {last.version}: {last.get_status_display().lower()}." if last else "Bạn chưa nộp báo cáo."
-            )
-            if a.period.submit_deadline and not last:
-                text += f" Hạn nộp {timezone.localtime(a.period.submit_deadline):%H:%M %d/%m/%Y}."
-        return {"title": "Đồ án của bạn", "text": text, "url": reverse("student_thesis"), "label": "Nộp bài, bảo vệ"}
-    lec = getattr(user, "lecturer", None) if user.is_lecturer else None
-    if lec:
-        waiting = sum(
-            1
-            for a in Allocation.objects.filter(topic__lecturer=lec, status=Allocation.Status.OFFICIAL).prefetch_related(
-                "submissions"
-            )
-            if (s := max(a.submissions.all(), key=lambda x: x.version, default=None))
-            and s.status == Submission.Status.PENDING
-        )
-        to_grade = CouncilMember.objects.filter(
-            lecturer=lec, council__published_at__isnull=False, council__locked_at__isnull=True
-        ).count()
-        if not waiting and not to_grade:
-            return None
-        parts = ([f"{waiting} bài nộp chờ thầy/cô duyệt"] if waiting else []) + (
-            [f"{to_grade} hội đồng đang chấm"] if to_grade else []
-        )
-        url = reverse("lecturer_advisees") if waiting else reverse("my_councils")
-        return {"title": "Việc cần làm", "text": ", ".join(parts) + ".", "url": url, "label": "Mở"}
+            state = {"OK": "ok", "REVISE": "sua"}.get(r.review, "cho")
+        rows.append({"m": m, "report": r, "state": state})
+    return rows
+
+
+def progress_block_reason(allocation):
+    if allocation is None:
+        return "Bạn chưa có đề tài chính thức — báo cáo tiến độ sau khi Khoa công bố kết quả phân công."
+    if is_deferred(allocation):
+        return f"Đồ án đang bảo lưu: {allocation.deferral.reason}"
+    if Submission.objects.filter(allocation=allocation, status=Submission.Status.APPROVED).exists():
+        return "Bài cuối đã được duyệt — không cần báo cáo tiến độ nữa."
     return None
+
+
+def add_progress(allocation, user, data, file=None):
+    rep = ProgressReport(
+        allocation=allocation,
+        milestone=data.get("milestone"),
+        done=data["done"],
+        next_plan=data.get("next_plan", ""),
+        issues=data.get("issues", ""),
+        percent=data["percent"],
+    )
+    if file:
+        rep.file = file
+    rep.save()
+    AuditLog.objects.create(
+        user=user, action="progress_report", entity="ProgressReport", entity_id=rep.pk, detail={"percent": rep.percent}
+    )
+    label = f"mốc {rep.milestone}" if rep.milestone else "cập nhật tiến độ"
+    notify(
+        allocation.topic.lecturer.user,
+        f"SV {allocation.student.user.get_full_name()} gửi báo cáo tiến độ ({label}, {rep.percent}%)",
+        f"Đã làm được: {rep.done[:500]}\n"
+        + (f"Khó khăn: {rep.issues[:300]}\n" if rep.issues else "")
+        + "Thầy/cô nhận xét ở mục Hướng dẫn đồ án.",
+    )
+    return rep
+
+
+def review_progress(rep, user, ok, comment):
+    rep.review = ProgressReport.Review.OK if ok else ProgressReport.Review.REVISE
+    rep.lecturer_comment = comment
+    rep.reviewed_at = timezone.now()
+    rep.save(update_fields=["review", "lecturer_comment", "reviewed_at"])
+    AuditLog.objects.create(
+        user=user, action="review_progress", entity="ProgressReport", entity_id=rep.pk, detail={"review": rep.review}
+    )
+    notify(
+        rep.allocation.student.user,
+        f"GVHD nhận xét báo cáo tiến độ: {rep.get_review_display()}",
+        (f"Nhận xét: {comment}\n" if comment else "") + "Xem ở mục Tiến độ đồ án.",
+    )
+
+
+def default_milestones(period):
+    """3 mốc mẫu (đề cương, giữa kỳ, bản nháp) chia đều tới hạn nộp báo cáo (hoặc 90 ngày tới nếu chưa đặt hạn)."""
+    end = period.submit_deadline or (timezone.now() + timezone.timedelta(days=90))
+    start = max(timezone.now(), end - timezone.timedelta(days=90))
+    span = end - start
+    plan = [
+        ("Đề cương đồ án", "Mục tiêu, phạm vi, công nghệ, kế hoạch theo tuần.", 0.2),
+        ("Báo cáo giữa kỳ", "Phân tích thiết kế xong, bản chạy thử các chức năng chính.", 0.55),
+        ("Bản nháp báo cáo", "Bản nháp quyển báo cáo để GVHD góp ý trước khi nộp chính thức.", 0.85),
+    ]
+    made = 0
+    for title, desc, f in plan:
+        if not Milestone.objects.filter(period=period, title=title).exists():
+            Milestone.objects.create(period=period, title=title, description=desc, due_at=start + span * f)
+            made += 1
+    return made
+
+
+def remind_progress(now=None, days=3):
+    """Nhắc mốc: còn <= days ngày mà SV chưa báo cáo → nhắc SV; quá hạn chưa báo cáo → báo SV và GVHD.
+    Mỗi lời nhắc chỉ gửi một lần (ghi dấu vào AuditLog). Trả số thư đã gửi."""
+    now = now or timezone.now()
+    sent = 0
+    milestones = Milestone.objects.filter(due_at__lte=now + timezone.timedelta(days=days)).select_related("period")
+    for m in milestones:
+        allocs = (
+            Allocation.objects.filter(period=m.period, status=Allocation.Status.OFFICIAL, topic__isnull=False)
+            .exclude(deferral__isnull=False)
+            .exclude(progress__milestone=m)
+            .select_related("student__user", "topic__lecturer__user")
+        )
+        kind = "qua-han" if now > m.due_at else "sap-han"
+        for a in allocs:
+            key = f"{m.pk}-{a.pk}-{kind}"
+            if AuditLog.objects.filter(action="nhac_moc", entity_id=key).exists():
+                continue
+            when = f"{timezone.localtime(m.due_at):%H:%M %d/%m/%Y}"
+            if kind == "sap-han":
+                notify(a.student.user, f"Sắp tới hạn mốc {m.title}", f"Hạn {when}. Gửi báo cáo ở mục Tiến độ đồ án.")
+                sent += 1
+            else:
+                notify(a.student.user, f"Đã quá hạn mốc {m.title}", f"Hạn là {when}. Gửi báo cáo ở mục Tiến độ đồ án.")
+                notify(
+                    a.topic.lecturer.user,
+                    f"SV {a.student.user.get_full_name()} chưa báo cáo mốc {m.title}",
+                    f"Hạn là {when}. Xem ở mục Hướng dẫn đồ án.",
+                )
+                sent += 2
+            AuditLog.objects.create(action="nhac_moc", entity="Milestone", entity_id=key)
+    return sent
+
+
+def reference_of(sub):
+    from catalog.models import Reference
+
+    return Reference.objects.filter(note__contains=f"[bai-nop:{sub.pk}]").first()
+
+
+def submission_to_reference(sub, user):
+    """Khoa chọn bài đã duyệt làm tài liệu tham khảo (như đồ án khoá trước): chép tệp báo cáo sang mục Tài liệu."""
+    from django.core.files.base import ContentFile
+
+    from catalog.models import Reference
+
+    old = reference_of(sub)
+    if old:
+        return old
+    a = sub.allocation
+    ref = Reference(
+        title=a.topic.title,
+        authors=a.student.user.get_full_name(),
+        year=a.period.start_at.year,
+        kind=Reference.Kind.THESIS,
+        note=f"Đồ án {a.period.name}, GVHD {a.topic.lecturer}. [bai-nop:{sub.pk}]",
+        created_by=user,
+    )
+    with sub.report.open("rb") as f:
+        ref.file.save(f"do-an-{a.student.student_code}-lan{sub.version}.pdf", ContentFile(f.read()), save=False)
+    ref.save()
+    ref.fields.set(a.topic.fields.all())
+    AuditLog.objects.create(user=user, action="submission_to_reference", entity="Reference", entity_id=ref.pk)
+    return ref
+
+
+SCORE_BANDS = [
+    ("Xuất sắc (9–10)", 9),
+    ("Giỏi (8–8,9)", 8),
+    ("Khá (7–7,9)", 7),
+    ("Trung bình (5–6,9)", 5),
+    ("Không đạt (<5)", 0),
+]
+
+
+def thesis_stats(period):
+    """Số liệu sau phân công của một đợt cho trang Thống kê: nộp bài, duyệt, trùng, điểm, từng GVHD."""
+    if period is None:
+        return None
+    allocs = list(
+        Allocation.objects.filter(period=period, status=Allocation.Status.OFFICIAL, topic__isnull=False)
+        .select_related("topic__lecturer__user")
+        .prefetch_related("submissions")
+    )
+    if not allocs:
+        return None
+    deferred = set(Deferral.objects.filter(allocation__period=period).values_list("allocation_id", flat=True))
+    count = {"none": 0, "PENDING": 0, "APPROVED": 0, "REJECTED": 0}
+    per_lec, sims = {}, []
+    for a in allocs:
+        last = max(a.submissions.all(), key=lambda s: s.version, default=None)
+        key = "none" if last is None else last.status
+        if a.pk not in deferred:
+            count[key] += 1
+        if last and last.similarity is not None:
+            sims.append(last.similarity)
+        row = per_lec.setdefault(
+            a.topic.lecturer_id, {"name": str(a.topic.lecturer), "n": 0, **dict.fromkeys(count, 0)}
+        )
+        row["n"] += 1
+        row[key] += 1
+    totals = [d.total_score for d in Defense.objects.filter(allocation__period=period, total_score__isnull=False)]
+    bands = [
+        [label, sum(1 for t in totals if t >= lo and (i == 0 or t < SCORE_BANDS[i - 1][1]))]
+        for i, (label, lo) in enumerate(SCORE_BANDS)
+    ]
+    warn = settings.PLAGIARISM_WARN
+    return {
+        "n": len(allocs),
+        "count": count,
+        "deferred": len(deferred),
+        "avg_sim": round(sum(sims) / len(sims), 1) if sims else None,
+        "high_sim": sum(1 for x in sims if x >= warn),
+        "bands": bands,
+        "avg_score": (sum(totals) / len(totals)).quantize(Decimal("0.01")) if totals else None,
+        "per_lecturer": sorted(per_lec.values(), key=lambda r: -r["n"]),
+    }

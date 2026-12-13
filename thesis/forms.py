@@ -3,7 +3,7 @@ from django import forms
 from catalog.models import Lecturer
 from config.atlas_forms import AtlasForm
 
-from .models import Council, CouncilMember
+from .models import Council, CouncilMember, Milestone, ProgressReport
 
 MB = 1024 * 1024
 
@@ -126,3 +126,41 @@ class CouncilForm(AtlasForm, forms.ModelForm):
 class GradeRowForm(forms.Form):
     score = forms.DecimalField(label="Điểm", min_value=0, max_value=10, decimal_places=1, required=False)
     comment = forms.CharField(label="Nhận xét", required=False, max_length=2000)
+
+
+class ProgressForm(AtlasForm, forms.ModelForm):
+    class Meta:
+        model = ProgressReport
+        fields = ["milestone", "percent", "done", "next_plan", "issues", "file"]
+        widgets = {
+            "done": forms.Textarea(attrs={"rows": 4}),
+            "next_plan": forms.Textarea(attrs={"rows": 3}),
+            "issues": forms.Textarea(attrs={"rows": 2}),
+        }
+
+    def __init__(self, *args, period, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["milestone"].queryset = Milestone.objects.filter(period=period)
+        self.fields["milestone"].empty_label = "Cập nhật thường (không theo mốc)"
+        self.fields["milestone"].label_from_instance = lambda m: f"{m.title} (hạn {m.due_at:%d/%m/%Y})"
+        self.fields["percent"].widget.attrs.update(min=0, max=100, step=5)
+        self.fields["file"].widget.attrs["accept"] = ".pdf,.docx,.zip"
+
+    def clean_file(self):
+        return _check_file(self.cleaned_data.get("file"), ["pdf", "docx", "zip"], 30)
+
+
+class MilestoneForm(AtlasForm, forms.ModelForm):
+    FMT = "%Y-%m-%dT%H:%M"
+
+    class Meta:
+        model = Milestone
+        fields = ["title", "due_at", "description"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 2})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["due_at"].widget = forms.DateTimeInput(
+            attrs={"type": "datetime-local", "class": "form-control"}, format=self.FMT
+        )
+        self.fields["due_at"].input_formats = [self.FMT]

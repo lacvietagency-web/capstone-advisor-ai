@@ -255,6 +255,10 @@ class RegistrationPeriod(models.Model):
     require_tuition_paid = models.BooleanField("Phải hoàn thành học phí", default=False)
     # sau khi công bố phân công: hạn SV nộp báo cáo đồ án; trống = không giới hạn
     submit_deadline = models.DateTimeField("Hạn nộp báo cáo đồ án", null=True, blank=True)
+    # điểm tổng kết = trọng số × điểm GVHD + (100 − trọng số) × điểm hội đồng; 0 = chỉ tính điểm hội đồng
+    advisor_weight = models.PositiveSmallIntegerField(
+        "Trọng số điểm GVHD (%)", default=0, validators=[MaxValueValidator(100)]
+    )
 
     class Meta:
         verbose_name = verbose_name_plural = "Đợt đăng ký"

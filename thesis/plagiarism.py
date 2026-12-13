@@ -262,7 +262,7 @@ def check(text, others=(), topic=None, semantic=None):
     report_sources = []
     for k, doc, cov in per_doc[:5]:
         src = sources[doc]
-        src_text = other_texts.get(doc) if src["kind"] == "submission" else corpus_text(src["i"])
+        src_text = other_texts[doc] if doc in other_texts else corpus_text(src["i"])
         sw, ss = tokenize(src_text)
         parsed = (src_text, sw, ss, shingles(sw))
         passages, seen = [], set()
@@ -351,7 +351,7 @@ def _paraphrase(body, words, spans, covered, per_doc, sources, other_texts, topi
     best = []  # (độ giống, đoạn bài, nguồn, đoạn nguồn)
     for doc in cand:
         src = sources[doc]
-        v, texts = _doc_vectors(src["i"], None) if src["kind"] == "archive" else _doc_vectors(None, other_texts[doc])
+        v, texts = _doc_vectors(None, other_texts[doc]) if doc in other_texts else _doc_vectors(src["i"], None)
         if not len(v):
             continue
         sims = sub_v @ v.T

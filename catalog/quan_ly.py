@@ -12,6 +12,7 @@ from django.urls import reverse
 
 from accounts.perms import can, require
 from config.atlas_forms import AtlasForm
+from reports.excel import xlsx_response
 
 from .forms import ReferenceForm
 from .models import AuditLog, Course, Field, Major, Reference, Skill
@@ -192,4 +193,122 @@ def catalog_manage(request):
             "fields": fields,
             "querystring": _qs_without_page(request),
         },
+    )
+
+
+# ---------------------------------------------------------------- chi tiết đợt
+def _period_students(period, prefs, allocs):
+    from thesis.models import Deferral, Submission
+
+    from .models import Student
+
+    n_pref = {}
+    for sid in prefs.values_list("student_id", flat=True):
+        n_pref[sid] = n_pref.get(sid, 0) + 1
+    last_sub = {s.allocation_id: s for s in Submission.objects.filter(allocation__period=period).order_by("version")}
+    deferred = set(Deferral.objects.filter(allocation__period=period).values_list("allocation_id", flat=True))
+    rows = []
+    for st in Student.objects.select_related("user", "major").order_by("student_code"):
+        a = allocs.get(st.pk)
+        if not (n_pref.get(st.pk) or a):
+            continue
+        topic = a.topic if a else None
+        if a and a.pk in deferred:
+            thesis = "Bảo lưu"
+        elif a and a.pk in last_sub:
+            thesis = last_sub[a.pk].get_status_display()
+        else:
+            thesis = "Chưa nộp" if topic else ""
+        placed = topic.title if topic else ("Chưa xếp" if a else "")
+        rows.append(
+            [
+                st.student_code,
+                st.user.get_full_name(),
+                str(st.major),
+                st.gpa,
+                n_pref.get(st.pk, 0),
+                "; ".join(period.unmet_conditions(st)) or "Đủ",
+                placed,
+                str(topic.lecturer) if topic else "",
+                thesis,
+            ]
+        )
+    return rows
+
+
+def _period_lecturers(prefs, allocs):
+    from .models import Lecturer, Preference, Topic
+
+    by_lec, n_alloc = {}, {}
+    for lec_id, st in prefs.values_list("topic__lecturer_id", "status"):
+        d = by_lec.setdefault(lec_id, [0, 0])
+        d[0] += 1
+        d[1] += st == Preference.Status.ACCEPTED
+    for a in allocs.values():
+        if a.topic:
+            n_alloc[a.topic.lecturer_id] = n_alloc.get(a.topic.lecturer_id, 0) + 1
+    rows = []
+    for lec in Lecturer.objects.select_related("user").order_by("user__first_name"):
+        n_open = lec.topics.filter(status=Topic.Status.OPEN).count()
+        if lec.pk in by_lec or lec.pk in n_alloc or n_open:
+            nv, ok = by_lec.get(lec.pk, [0, 0])
+            rows.append([str(lec), lec.department, n_open, nv, ok, n_alloc.get(lec.pk, 0), lec.max_students])
+    return rows
+
+
+def _period_topics(prefs, allocs):
+    from .models import Topic
+
+    nv1, nv_all, placed = {}, {}, {}
+    for tid, rank in prefs.values_list("topic_id", "rank"):
+        nv_all[tid] = nv_all.get(tid, 0) + 1
+        nv1[tid] = nv1.get(tid, 0) + (rank == 1)
+    for a in allocs.values():
+        if a.topic_id:
+            placed[a.topic_id] = placed.get(a.topic_id, 0) + 1
+    qs = Topic.objects.filter(Q(pk__in=set(nv_all) | set(placed)) | Q(status=Topic.Status.OPEN))
+    return [
+        [t.code, t.title, str(t.lecturer), t.capacity, nv1.get(t.pk, 0), nv_all.get(t.pk, 0), placed.get(t.pk, 0)]
+        for t in qs.select_related("lecturer__user").order_by("lecturer__user__first_name", "title")
+    ]
+
+
+def _period_rows(period):
+    """(SV, GV, đề tài) của một đợt — mỗi dòng là list giá trị theo thứ tự cột của PERIOD_COLS."""
+    from allocate.models import Allocation
+
+    from .models import Preference
+
+    prefs = Preference.objects.filter(period=period, submitted=True)
+    allocs = {a.student_id: a for a in Allocation.objects.filter(period=period).select_related("topic__lecturer__user")}
+    return _period_students(period, prefs, allocs), _period_lecturers(prefs, allocs), _period_topics(prefs, allocs)
+
+
+PERIOD_COLS = (
+    ["MSSV", "Họ tên", "Chuyên ngành", "GPA", "Số NV đã nộp", "Điều kiện", "Đề tài được xếp", "GVHD", "Bài nộp"],
+    ["Giảng viên", "Bộ môn", "Đề tài đang mở", "NV nhận được", "Đã đồng ý", "SV được xếp", "Chỉ tiêu"],
+    ["Mã", "Đề tài", "Giảng viên", "Sức chứa", "Số NV1", "Tổng NV", "SV được xếp"],
+)
+
+
+@login_required
+def period_detail(request, pk):
+    if not (can(request.user, "nhap_lieu") or can(request.user, "thong_ke")):
+        raise PermissionDenied
+    from .models import RegistrationPeriod
+
+    period = get_object_or_404(RegistrationPeriod, pk=pk)
+    sv, gv, dt = _period_rows(period)
+    if request.GET.get("xuat") == "xlsx":
+        return xlsx_response(
+            f"dot-{period.pk}.xlsx",
+            [("Sinh viên", PERIOD_COLS[0], sv), ("Giảng viên", PERIOD_COLS[1], gv), ("Đề tài", PERIOD_COLS[2], dt)],
+        )
+    tab = request.GET.get("tab") if request.GET.get("tab") in ("sv", "gv", "dt") else "sv"
+    rows = {"sv": sv, "gv": gv, "dt": dt}[tab]
+    cols = PERIOD_COLS[("sv", "gv", "dt").index(tab)]
+    return render(
+        request,
+        "catalog/period_detail.html",
+        {"period": period, "tab": tab, "rows": rows, "cols": cols, "counts": (len(sv), len(gv), len(dt))},
     )

@@ -104,3 +104,21 @@ Khoa quản lý tài khoản ở mục "Người dùng": tìm, lọc theo vai tr
 
 ## Xuất Excel {faculty_statistics allocation_dashboard faculty_submissions}
 Các trang có nút "Xuất Excel": Thống kê (tổng quan đăng ký, đề tài nhiều NV1, lĩnh vực, tải giảng viên, so sánh ILP và Greedy), Phân công (kết quả từng sinh viên), Bài nộp (trạng thái và % trùng), Hội đồng (bảng điểm), Người dùng.
+
+## Tiến độ đồ án và mốc báo cáo {student_progress lecturer_advisees faculty_progress}
+Sau khi có đề tài chính thức, sinh viên báo cáo tiến độ ở mục "Tiến độ đồ án": chọn mốc (hoặc "cập nhật thường"), ghi mức hoàn thành (%), đã làm được gì, kế hoạch tiếp theo, khó khăn cần hỗ trợ, kèm tệp PDF/DOCX/ZIP nếu có. Giảng viên hướng dẫn nhận email, xem ở mục "Hướng dẫn đồ án" → bấm tên sinh viên, nhận xét "Đạt" hoặc "Cần bổ sung" (bắt buộc ghi nhận xét). Khoa đặt mốc cho từng đợt ở mục "Tiến độ đồ án" của Khoa (có nút thêm 3 mốc mẫu: Đề cương, Báo cáo giữa kỳ, Bản nháp báo cáo), xem bảng tiến độ toàn khoa và xuất Excel. Mỗi mốc có trạng thái: Đạt, Chờ nhận xét, Cần bổ sung, Quá hạn, Chưa đến hạn. Hệ thống nhắc qua email khi còn 3 ngày tới hạn mà chưa báo cáo, và báo cả sinh viên lẫn giảng viên khi quá hạn (mỗi lời nhắc gửi một lần).
+
+## Bảo lưu đồ án {faculty_submissions}
+Khoa bảo lưu đồ án của sinh viên (ốm, đi nghĩa vụ, hoàn cảnh riêng…) ở trang hồ sơ đồ án của sinh viên đó, bắt buộc ghi lý do. Trong thời gian bảo lưu, sinh viên không nộp bài, không báo cáo tiến độ, không được xếp hội đồng; sinh viên nhận email. Khoa bấm "Huỷ bảo lưu" để sinh viên làm tiếp. Sinh viên đã có trong hội đồng phải được bỏ khỏi hội đồng trước khi bảo lưu.
+
+## Điểm hướng dẫn, điểm hội đồng, điểm tổng kết {student_thesis council_list}
+Khoa đặt "Trọng số điểm GVHD (%)" ở đợt (0 = chỉ tính điểm hội đồng). Khi đợt có trọng số, giảng viên hướng dẫn phải nhập điểm hướng dẫn (0–10) lúc duyệt bài. Điểm hội đồng = trung bình điểm các thành viên được chấm. Điểm tổng kết = trọng số × điểm hướng dẫn + phần còn lại × điểm hội đồng, làm tròn 0,1. Ví dụ trọng số 30%, điểm hướng dẫn 8,0, điểm hội đồng 9,0 thì điểm tổng kết 8,7. Xếp loại trong thống kê: Xuất sắc từ 9, Giỏi từ 8, Khá từ 7, Trung bình từ 5, dưới 5 không đạt.
+
+## Chi tiết đợt và thống kê sau phân công {faculty_statistics}
+Khoa bấm "Chi tiết" ở danh sách đợt (trang chủ Khoa) để xem 3 danh sách của đợt: sinh viên (số nguyện vọng, điều kiện, đề tài được xếp, tình trạng bài nộp), giảng viên (đề tài đang mở, nguyện vọng nhận được, đã đồng ý, sinh viên được xếp, chỉ tiêu), đề tài (số NV1, tổng nguyện vọng, sinh viên được xếp), xuất Excel 3 sheet. Trang Thống kê có thêm phần "Sau phân công": số bài đã duyệt, chờ duyệt, chưa nộp, bảo lưu, tỉ lệ trùng trung bình, điểm tổng kết trung bình, phân bố xếp loại và số bài từng giảng viên đã duyệt.
+
+## Đưa bài nộp vào tài liệu tham khảo, kho so trùng {reference_list}
+Bài đã được duyệt có thể được Khoa đưa vào mục Tài liệu tham khảo (nút "Đưa vào tài liệu tham khảo" ở trang bài nộp) để khoá sau tham khảo. Mọi tài liệu tham khảo có tệp PDF hoặc DOCX cũng được dùng làm kho so sánh khi kiểm tra trùng, cùng với kho toàn văn đồ án khoá trước và bài nộp của sinh viên khác. Khi bài trùng từ 30%, cả giảng viên hướng dẫn và sinh viên đều nhận email.
+
+## Phân quyền riêng từng người {user_list group_list}
+Ngoài nhóm quyền, Khoa có thể cấp quyền riêng cho một người ở trang sửa người dùng, mục "Quyền riêng (ngoài nhóm)". Quyền của một người = quyền của các nhóm chứa người đó cộng quyền riêng.

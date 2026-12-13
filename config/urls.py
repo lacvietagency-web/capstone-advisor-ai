@@ -65,6 +65,7 @@ urlpatterns = [
     path("tai-lieu/<int:pk>/sua/", cq.reference_edit, name="reference_edit"),
     path("tai-lieu/<int:pk>/tep/", cq.reference_file, name="reference_file"),
     path("khoa/danh-muc/", cq.catalog_manage, name="catalog_manage"),
+    path("khoa/dot/<int:pk>/", cq.period_detail, name="period_detail"),
     path("khoa/nguoi-dung/", aq.user_list, name="user_list"),
     path("khoa/nguoi-dung/them/", aq.user_edit, name="user_new"),
     path("khoa/nguoi-dung/<int:pk>/", aq.user_edit, name="user_edit"),

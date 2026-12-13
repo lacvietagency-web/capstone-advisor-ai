@@ -1,0 +1,17 @@
+{# Dòng thời gian mốc tiến độ. Tham số: milestones (services.milestone_rows), labels. #}
+{% load thesis_tags %}{% if milestones %}
+<ol class="th-steps">
+  {% for r in milestones %}
+    <li class="th-step th-step--{{ r.state }}">
+      <div class="at-row at-row--between">
+        <strong>{{ r.m.title }}</strong>
+        {% if r.state == "ok" %}{% include "components/status.html" with status="APPROVED" label=labels.ok %}{% elif r.state == "cho" %}{% include "components/status.html" with status="PENDING" label=labels.cho %}{% elif r.state == "sua" or r.state == "tre" %}{% include "components/status.html" with status="REJECTED" label=labels|get_label:r.state %}{% else %}{% include "components/status.html" with kind="neutral" label=labels.sap %}{% endif %}
+      </div>
+      <div class="at-meta">Hạn <span class="at-num">{{ r.m.due_at|date:"H:i d/m/Y" }}</span>{% if r.report %}<span>Đã báo cáo {{ r.report.percent }}%</span>{% endif %}</div>
+      {% if r.m.description %}<div class="at-secondary">{{ r.m.description }}</div>{% endif %}
+    </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="at-secondary at-mb-0">Khoa chưa đặt mốc tiến độ cho đợt này.</p>
+{% endif %}

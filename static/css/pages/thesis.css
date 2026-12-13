@@ -2,3 +2,13 @@
 .th-wide th, .th-wide td { white-space: nowrap; }
 .th-wide .th-main { white-space: normal; min-width: 240px; }
 .th-score { width: 110px; min-width: 90px; }
+/* Dòng thời gian mốc tiến độ */
+.th-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.th-step { position: relative; padding: 0 0 16px 24px; border-left: 2px solid var(--at-line); margin-left: 6px; }
+.th-step:last-child { padding-bottom: 0; }
+.th-step::before { content: ""; position: absolute; left: -7px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--at-surface); border: 2px solid var(--at-line-strong); }
+.th-step--ok::before { background: var(--at-success); border-color: var(--at-success); }
+.th-step--cho::before { background: var(--at-warning); border-color: var(--at-warning); }
+.th-step--sua::before, .th-step--tre::before { background: var(--at-danger); border-color: var(--at-danger); }
+.th-step .at-meta { margin-top: 2px; }
+.th-cell { text-align: center; }

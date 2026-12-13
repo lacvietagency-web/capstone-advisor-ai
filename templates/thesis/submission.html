@@ -30,14 +30,14 @@
         <div class="at-ledger">
           <div class="at-ledger-item"><div class="at-ledger-label">Trùng nguyên văn</div><div class="at-ledger-value">{{ sub.similarity|floatformat:1 }}<small>%</small></div><div class="at-ledger-note">{% include "components/sim.html" with v=sub.similarity %}</div></div>
           <div class="at-ledger-item"><div class="at-ledger-label">Diễn đạt lại</div><div class="at-ledger-value">{% if sub.paraphrase is None %}—{% else %}{{ sub.paraphrase|floatformat:1 }}<small>%</small>{% endif %}</div><div class="at-ledger-note">{% if sub.paraphrase is not None %}{% include "components/sim.html" with v=sub.paraphrase %}{% else %}Chưa bật mô hình ngữ nghĩa{% endif %}</div></div>
-          <div class="at-ledger-item"><div class="at-ledger-label">Đã so với</div><div class="at-ledger-value">{{ r.corpus }}<small> đồ án</small></div><div class="at-ledger-note">khoá trước, và {{ r.others }} bài nộp khác · bài dài {{ r.words|nghin }} từ</div></div>
+          <div class="at-ledger-item"><div class="at-ledger-label">Đã so với</div><div class="at-ledger-value">{{ r.corpus }}<small> đồ án</small></div><div class="at-ledger-note">khoá trước, và {{ r.others }} bài nộp, tài liệu tham khảo khác · bài dài {{ r.words|nghin }} từ</div></div>
         </div>
-        <p class="at-secondary at-mt-3 at-mb-0">Không tính phần Tài liệu tham khảo và các câu mẫu có ở từ 5% đồ án trở lên (lời cam đoan, mẫu bìa).</p>
+        <p class="at-secondary at-mt-3 at-mb-0">{% if r.at %}Kiểm tra lúc {{ r.at|slice:"11:16" }} {{ r.at|slice:"8:10" }}/{{ r.at|slice:"5:7" }}/{{ r.at|slice:":4" }}. {% endif %}Không tính phần Tài liệu tham khảo và các câu mẫu có ở từ 5% đồ án trở lên (lời cam đoan, mẫu bìa).</p>
 
         {% for s in r.sources %}
           <div class="at-divider"></div>
           <div class="at-row at-row--between at-row--top">
-            <div class="at-grow"><strong>{{ s.title }}</strong>{% if s.year %} <span class="at-secondary">({{ s.year }})</span>{% endif %}<br><span class="at-secondary">{% if s.kind == "submission" %}{{ s.who }}{% else %}Đồ án khoá trước{% endif %}</span></div>
+            <div class="at-grow"><strong>{{ s.title }}</strong>{% if s.year %} <span class="at-secondary">({{ s.year }})</span>{% endif %}<br><span class="at-secondary">{{ s.who|default:"Đồ án khoá trước" }}</span></div>
             {% include "components/sim.html" with v=s.percent %}
           </div>
           {% for p in s.passages %}
@@ -80,11 +80,21 @@
     </section>
 
     {% if sub.lecturer_comment %}{% include "components/note.html" with kind="neutral" title="Nhận xét của GVHD" text=sub.lecturer_comment %}{% endif %}
+    {% if sub.advisor_score is not None %}<section class="at-panel"><dl class="at-kv"><dt>Điểm hướng dẫn</dt><dd><strong class="at-num">{{ sub.advisor_score }}</strong> / 10</dd></dl></section>{% endif %}
+    {% if advisor or "bai_nop" in quyen %}<a class="btn btn-secondary" href="{% url 'thesis_overview' sub.allocation_id %}">{% include "components/icon.html" with name="list-checks" %}Tiến độ và hồ sơ đồ án</a>{% endif %}
+    {% if "tai_lieu" in quyen and sub.status == "APPROVED" %}
+      {% if in_refs %}<p class="at-secondary at-mb-0">Đã có trong <a href="{% url 'reference_list' %}">tài liệu tham khảo</a>.</p>
+      {% else %}<form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="dua-vao-tai-lieu"><button type="submit" class="btn btn-secondary">{% include "components/icon.html" with name="archive" %}Đưa vào tài liệu tham khảo</button></form>{% endif %}
+    {% endif %}
 
     {% if advisor and sub.status == "PENDING" and is_latest %}
       <form class="at-panel" method="post" data-at-busy>
         <div class="at-panel-header"><div><h2>Duyệt bài</h2></div></div>
         {% csrf_token %}
+        <div class="at-field">
+          <label class="form-label{% if weight %} at-required{% endif %}" for="diem">Điểm hướng dẫn (0–10){% if weight %}, chiếm {{ weight }}% điểm tổng kết{% endif %}</label>
+          <input class="form-control at-num" id="diem" name="diem" inputmode="decimal" style="max-width:120px">
+        </div>
         <div class="at-field">
           <label class="form-label" for="nx">Nhận xét</label>
           <textarea class="form-control" id="nx" name="comment" rows="4" maxlength="2000"></textarea>

@@ -7,6 +7,7 @@
     <h1>{{ council.name }}</h1>
     <div class="at-meta"><span>{{ me.get_role_display }}</span><span>Phòng {{ council.room }}</span><span class="at-num">{{ council.start_time|time:"H:i" }} {{ council.date|date:"d/m/Y" }}</span></div>
   </div>
+  {% if rows %}<div class="at-page-actions"><a class="btn btn-secondary" href="?xuat=xlsx">{% include "components/icon.html" with name="file-spreadsheet" %}Xuất danh sách</a></div>{% endif %}
 </header>
 {% if not council.published_at %}
   {% include "components/note.html" with kind="neutral" title="Khoa chưa gửi lịch bảo vệ" text="Thầy/cô chấm được sau khi Khoa gửi lịch." %}

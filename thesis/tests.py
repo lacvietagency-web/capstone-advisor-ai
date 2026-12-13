@@ -244,3 +244,163 @@ class ThesisFlowTests(TestCase):
         services.add_defense(c, self.allocs[2])
         why = services.publish_block_reasons(c2)
         self.assertTrue(any("trùng giờ" in w for w in why))
+
+
+@override_settings(
+    MEDIA_ROOT=TMP, RECOMMEND_SEMANTIC=False, RECOMMEND_LLM=False, THESIS_CHECK_BACKGROUND=False, PLAGIARISM_WARN=30
+)
+class ProgressScoreDeferralTests(TestCase):
+    """Tiến độ theo mốc, nhắc mốc, bảo lưu, điểm hướng dẫn + điểm tổng kết, kho tài liệu trong so trùng."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_demo", students=8, lecturers=4, topics=8, verbosity=0)
+        cls.period = RegistrationPeriod.objects.get()
+        run_allocation(cls.period, algorithm="GREEDY")
+        publish_allocations(cls.period)
+        cls.allocs = list(
+            Allocation.objects.filter(topic__isnull=False).select_related("student__user", "topic__lecturer__user")
+        )
+        cls.khoa = cls.allocs[0].student.user.__class__.objects.get(username="khoa01")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(TMP, ignore_errors=True)
+        super().tearDownClass()
+
+    def test_progress_report_review_and_milestone_states(self):
+        from .models import Milestone, ProgressReport
+
+        a = self.allocs[0]
+        self.client.force_login(self.khoa)
+        self.client.post(f"/khoa/tien-do/?dot={self.period.pk}", {"action": "mau"})
+        self.assertEqual(Milestone.objects.filter(period=self.period).count(), 3)
+        m = Milestone.objects.filter(period=self.period).first()
+        Milestone.objects.filter(pk=m.pk).update(due_at=timezone.now() - timedelta(days=1))  # mốc đầu đã quá hạn
+        self.assertEqual(services.milestone_rows(a)[0]["state"], "tre")
+        self.client.force_login(a.student.user)
+        resp = self.client.post("/tien-do/", {"milestone": m.pk, "percent": 30, "done": "Xong đề cương, ERD 12 bảng."})
+        self.assertRedirects(resp, "/tien-do/")
+        rep = ProgressReport.objects.get(allocation=a)
+        self.assertEqual(services.milestone_rows(a)[0]["state"], "cho")
+        # GV khác không nhận xét được; GVHD "cần bổ sung" phải có nhận xét
+        other = Lecturer.objects.exclude(pk=a.topic.lecturer_id).first().user
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(f"/do-an/{a.pk}/").status_code, 403)
+        self.client.force_login(a.topic.lecturer.user)
+        self.client.post(f"/do-an/{a.pk}/", {"action": "bo-sung", "report_id": rep.pk, "comment": ""})
+        rep.refresh_from_db()
+        self.assertEqual(rep.review, "PENDING")
+        self.client.post(f"/do-an/{a.pk}/", {"action": "dat", "report_id": rep.pk, "comment": "Tốt"})
+        rep.refresh_from_db()
+        self.assertEqual((rep.review, services.milestone_rows(a)[0]["state"]), ("OK", "ok"))
+        # Khoa xuất bảng tiến độ
+        self.client.force_login(self.khoa)
+        self.assertEqual(self.client.get(f"/khoa/tien-do/?dot={self.period.pk}&xuat=xlsx").status_code, 200)
+
+    def test_reminders_sent_once(self):
+        from catalog.models import AuditLog
+
+        from .models import Milestone
+
+        Milestone.objects.create(period=self.period, title="Đề cương", due_at=timezone.now() + timedelta(days=2))
+        n1 = services.remind_progress()
+        n2 = services.remind_progress()
+        self.assertGreater(n1, 0)
+        self.assertEqual(n2, 0)
+        self.assertEqual(AuditLog.objects.filter(action="nhac_moc").count(), len(self.allocs))
+
+    def test_deferral_blocks_submit_and_defense(self):
+        a = self.allocs[0]
+        self.client.force_login(self.khoa)
+        self.client.post(f"/do-an/{a.pk}/", {"action": "bao-luu", "reason": "Đi nghĩa vụ quân sự"})
+        self.assertTrue(services.is_deferred(a))
+        self.assertIn("bảo lưu", services.submit_block_reason(a))
+        Submission.objects.create(allocation=a, version=1, report="x.pdf", status="APPROVED")
+        self.assertNotIn(a, services.eligible_allocations(self.period))
+        self.client.force_login(a.topic.lecturer.user)  # GV không bảo lưu được
+        self.assertEqual(self.client.post(f"/do-an/{a.pk}/", {"action": "huy-bao-luu"}).status_code, 403)
+        self.client.force_login(self.khoa)
+        self.client.post(f"/do-an/{a.pk}/", {"action": "huy-bao-luu"})
+        self.assertFalse(services.is_deferred(a))
+        self.assertIn(a, services.eligible_allocations(self.period))
+
+    def test_advisor_score_required_and_total_score(self):
+        RegistrationPeriod.objects.filter(pk=self.period.pk).update(advisor_weight=30)
+        a = self.allocs[0]
+        sub = Submission.objects.create(allocation=a, version=1, report="x.pdf", check_status="DONE", similarity=0)
+        self.client.force_login(a.topic.lecturer.user)
+        self.client.post(f"/bai-nop/{sub.pk}/", {"action": "duyet", "comment": "", "diem": ""})
+        sub.refresh_from_db()
+        self.assertEqual(sub.status, "PENDING")  # đợt có trọng số: thiếu điểm hướng dẫn thì không duyệt
+        self.client.post(f"/bai-nop/{sub.pk}/", {"action": "duyet", "comment": "", "diem": "8"})
+        sub.refresh_from_db()
+        self.assertEqual((sub.status, str(sub.advisor_score)), ("APPROVED", "8.0"))
+        others = [lec for lec in Lecturer.objects.exclude(pk=a.topic.lecturer_id)][:3]
+        c = Council.objects.create(
+            period=self.period, name="HĐ", room="P1", date=date(2026, 12, 20), start_time=time(8)
+        )
+        for lec, role in zip(others, ("CHAIR", "SECRETARY", "REVIEWER"), strict=True):
+            m = CouncilMember.objects.create(council=c, lecturer=lec, role=role)
+        d = services.add_defense(c, a)
+        c.published_at = timezone.now()
+        c.save()
+        for m in c.members.all():
+            services.save_grade(m, d, sv_decimal("9.0"), "")
+        services.lock_council(c, self.khoa)
+        d.refresh_from_db()
+        self.assertEqual((str(d.final_score), str(d.total_score)), ("9.0", "8.7"))  # 0,3×8 + 0,7×9
+
+    def test_reference_files_used_in_check_and_promote(self):
+        from catalog.models import Reference
+
+        text = words(1500, 77)
+        ref = Reference.objects.create(title="Giáo trình mẫu", kind="BOOK", authors="X")
+        ref.file.save("gt.pdf", SimpleUploadedFile("gt.pdf", b"%PDF-1.4"), save=True)
+        a = self.allocs[0]
+        self.client.force_login(a.student.user)
+        with mock.patch.object(plagiarism, "extract_text", return_value=text):
+            self.client.post("/nop-bai/", {"report": pdf(), "source_url": "https://github.com/a/b"})
+        sub = Submission.objects.get(allocation=a)
+        self.assertGreater(sub.similarity, 90)
+        self.assertEqual(sub.check_report["sources"][0]["who"], "Tài liệu tham khảo")
+        self.assertIn("at", sub.check_report)
+        Submission.objects.filter(pk=sub.pk).update(status="APPROVED")
+        self.client.force_login(self.khoa)
+        self.client.post(f"/bai-nop/{sub.pk}/", {"action": "dua-vao-tai-lieu"})
+        self.assertTrue(Reference.objects.filter(kind="THESIS", title=a.topic.title).exists())
+        self.client.post(f"/bai-nop/{sub.pk}/", {"action": "dua-vao-tai-lieu"})  # bấm lại không tạo trùng
+        self.assertEqual(Reference.objects.filter(kind="THESIS").count(), 1)
+
+    def test_period_detail_statistics_and_own_permission(self):
+        from django.contrib.auth.models import Permission
+
+        self.client.force_login(self.khoa)
+        resp = self.client.get(f"/khoa/dot/{self.period.pk}/?tab=gv")
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp.context["rows"])
+        self.assertEqual(self.client.get(f"/khoa/dot/{self.period.pk}/?xuat=xlsx").status_code, 200)
+        stats = self.client.get(f"/khoa/thong-ke/?period_id={self.period.pk}").context["thesis"]
+        self.assertEqual(stats["n"], len(self.allocs))
+        self.assertEqual(stats["count"]["none"], len(self.allocs))
+        # quyền riêng: cấp "Bài nộp" cho một GV qua trang sửa người dùng
+        gv = self.allocs[0].topic.lecturer.user
+        p = Permission.objects.get(codename="bai_nop")
+        data = {
+            "username": gv.username,
+            "last_name": gv.last_name,
+            "first_name": gv.first_name,
+            "email": gv.email,
+            "own_perms": [p.pk],
+            "max_students": 5,
+        }
+        self.client.post(f"/khoa/nguoi-dung/{gv.pk}/", data)
+        self.client.force_login(gv.__class__.objects.get(pk=gv.pk))
+        self.assertEqual(self.client.get("/khoa/bai-nop/").status_code, 200)
+        self.assertEqual(self.client.get("/khoa/hoi-dong/").status_code, 403)
+
+
+def sv_decimal(x):
+    from decimal import Decimal
+
+    return Decimal(x)

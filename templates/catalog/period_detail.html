@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ period.name }} — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>{{ period.name }}</span></nav>
+    <h1>{{ period.name }}</h1>
+    <div class="at-meta">{% include "components/status.html" with status=period.status label=period.get_status_display %}<span class="at-num">{{ period.start_at|date:"d/m/Y" }} – {{ period.end_at|date:"d/m/Y" }}</span>{% if period.submit_deadline %}<span>Hạn nộp báo cáo <span class="at-num">{{ period.submit_deadline|date:"d/m/Y" }}</span></span>{% endif %}{% if period.advisor_weight %}<span>Điểm GVHD {{ period.advisor_weight }}%</span>{% endif %}</div>
+  </div>
+  <div class="at-page-actions">
+    <a class="btn btn-secondary" href="?xuat=xlsx">{% include "components/icon.html" with name="file-spreadsheet" %}Xuất Excel</a>
+    <a class="btn btn-secondary" href="{% url 'faculty_period_edit' period.pk %}">{% include "components/icon.html" with name="pencil" %}Sửa đợt</a>
+  </div>
+</header>
+<nav class="at-tabs" aria-label="Danh sách trong đợt">
+  <a class="at-tab{% if tab == 'sv' %} active{% endif %}" href="?tab=sv">Sinh viên <span class="at-chip-count">{{ counts.0 }}</span></a>
+  <a class="at-tab{% if tab == 'gv' %} active{% endif %}" href="?tab=gv">Giảng viên <span class="at-chip-count">{{ counts.1 }}</span></a>
+  <a class="at-tab{% if tab == 'dt' %} active{% endif %}" href="?tab=dt">Đề tài <span class="at-chip-count">{{ counts.2 }}</span></a>
+</nav>
+<div class="at-table-wrap at-panel at-panel--flush">
+  <table class="at-table th-wide">
+    <thead><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for r in rows %}<tr>{% for v in r %}<td{% if forloop.counter == 2 %} class="th-main"{% endif %}>{{ v }}</td>{% endfor %}</tr>
+      {% empty %}<tr><td colspan="{{ cols|length }}" class="at-secondary">Chưa có dữ liệu trong đợt này.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

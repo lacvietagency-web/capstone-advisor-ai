@@ -45,6 +45,9 @@ class UserForm(AtlasForm, forms.ModelForm):
     groups = forms.ModelMultipleChoiceField(
         Group.objects.none(), label="Nhóm quyền", required=False, widget=forms.CheckboxSelectMultiple
     )
+    own_perms = forms.ModelMultipleChoiceField(
+        Permission.objects.none(), label="Quyền riêng (ngoài nhóm)", required=False, widget=forms.CheckboxSelectMultiple
+    )
 
     class Meta:
         model = User
@@ -58,9 +61,12 @@ class UserForm(AtlasForm, forms.ModelForm):
         self.fields["major"].queryset = Major.objects.order_by("name")
         self.fields["groups"].queryset = Group.objects.order_by("name")
         self.fields["last_name"].required = self.fields["first_name"].required = True
-        if not editor.is_faculty_admin:  # không tự tạo tài khoản Khoa, không tự cấp nhóm quyền
+        self.fields["own_perms"].queryset = _perm_objects().order_by("id")
+        self.fields["own_perms"].label_from_instance = lambda p: CODES.get(p.codename, p.name)
+        if not editor.is_faculty_admin:  # không tự tạo tài khoản Khoa, không tự cấp quyền
             self.fields["role"].choices = [c for c in User.Role.choices if c[0] != User.Role.ADMIN]
             del self.fields["groups"]
+            del self.fields["own_perms"]
         if u.pk:
             self.fields["role"].disabled = True  # đổi vai trò làm mồ côi hồ sơ SV/GV → không cho
             del self.fields["password"]
@@ -74,6 +80,9 @@ class UserForm(AtlasForm, forms.ModelForm):
                 )
             if "groups" in self.fields:
                 self.initial["groups"] = list(u.groups.values_list("pk", flat=True))
+                self.initial["own_perms"] = list(
+                    u.user_permissions.filter(pk__in=_perm_objects()).values_list("pk", flat=True)
+                )
 
     def clean(self):
         d = super().clean()
@@ -112,6 +121,8 @@ class UserForm(AtlasForm, forms.ModelForm):
             )
         if "groups" in self.fields:
             u.groups.set(d.get("groups") or [])
+            keep = u.user_permissions.exclude(pk__in=_perm_objects())  # quyền khác (nếu có) giữ nguyên
+            u.user_permissions.set([*keep, *(d.get("own_perms") or [])])
         return u, new_password
 
 

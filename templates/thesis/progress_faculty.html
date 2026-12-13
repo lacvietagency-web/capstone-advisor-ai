@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Tiến độ đồ án — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Tiến độ đồ án</span></nav>
+    <h1>Tiến độ đồ án</h1>
+    {% if period %}<p class="at-page-desc">{{ period.name }} · {{ rows|length }} sinh viên · {{ milestones|length }} mốc</p>{% endif %}
+  </div>
+  {% if period %}<div class="at-page-actions"><a class="btn btn-secondary" href="?dot={{ period.pk }}&xuat=xlsx">{% include "components/icon.html" with name="file-spreadsheet" %}Xuất Excel</a></div>{% endif %}
+</header>
+{% if not period %}
+  {% include "components/empty.html" with title="Chưa có đợt nào công bố phân công" desc="Đặt mốc tiến độ sau khi công bố kết quả phân công." %}
+{% else %}
+<div class="at-toolbar">{% include "components/period_pick.html" %}</div>
+<div class="at-grid">
+  <div class="at-col-8">
+    <div class="at-table-wrap at-panel at-panel--flush">
+      <table class="at-table th-wide">
+        <thead><tr><th class="th-main">Sinh viên</th>{% for m in milestones %}<th class="th-cell">{{ m.title }}<br><span class="at-secondary at-num">{{ m.due_at|date:"d/m" }}</span></th>{% endfor %}<th class="th-cell">Gần nhất</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td class="th-main"><a href="{% url 'thesis_overview' r.a.pk %}"><strong>{{ r.a.student.user.get_full_name }}</strong></a> <span class="at-secondary at-num">{{ r.a.student.student_code }}</span>{% if r.deferred %} <span class="at-badge at-badge--warning">Bảo lưu</span>{% endif %}<br><span class="at-secondary">{{ r.a.topic.lecturer }}</span></td>
+              {% for c in r.cells %}<td class="th-cell">{% if c.state == "ok" %}<span class="at-badge at-badge--success">{{ labels.ok }}</span>{% elif c.state == "cho" %}<span class="at-badge at-badge--warning">{{ labels.cho }}</span>{% elif c.state == "sua" %}<span class="at-badge at-badge--danger">{{ labels.sua }}</span>{% elif c.state == "tre" %}<span class="at-badge at-badge--danger">{{ labels.tre }}</span>{% else %}<span class="at-secondary">—</span>{% endif %}</td>{% endfor %}
+              <td class="th-cell at-num">{% if r.last %}{{ r.last.percent }}% · {{ r.last.created_at|date:"d/m" }}{% else %}<span class="at-secondary">chưa có</span>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="{{ milestones|length|add:2 }}" class="at-secondary">Đợt này chưa có sinh viên được phân công chính thức.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="at-col-4 at-stack">
+    <form class="at-panel" method="post" data-at-busy>
+      <div class="at-panel-header"><div><h2>{% if edit %}Sửa mốc{% else %}Thêm mốc{% endif %}</h2></div></div>
+      {% csrf_token %}
+      {% for f in form %}{% include "components/field.html" %}{% endfor %}
+      <div class="at-form-actions">{% if edit %}<a class="btn btn-secondary" href="?dot={{ period.pk }}">Huỷ</a>{% endif %}<button type="submit" class="btn btn-primary">Lưu mốc</button></div>
+    </form>
+    <section class="at-panel">
+      <div class="at-panel-header"><div><h2>Các mốc</h2></div>
+        <form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="mau"><button type="submit" class="btn btn-secondary btn-sm">Thêm 3 mốc mẫu</button></form></div>
+      <div class="at-list">
+        {% for m in milestones %}
+          <div class="at-row at-row--between">
+            <div><strong>{{ m.title }}</strong><br><span class="at-secondary at-num">{{ m.due_at|date:"H:i d/m/Y" }}</span></div>
+            <div class="at-row"><a class="btn btn-secondary btn-sm" href="?dot={{ period.pk }}&sua={{ m.pk }}" aria-label="Sửa {{ m.title }}">{% include "components/icon.html" with name="pencil" size=14 %}</a>
+              <form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="xoa"><input type="hidden" name="pk" value="{{ m.pk }}"><button type="submit" class="btn btn-secondary btn-sm" aria-label="Xoá {{ m.title }}">{% include "components/icon.html" with name="trash-2" size=14 %}</button></form></div>
+          </div>
+        {% empty %}<p class="at-secondary at-mb-0">Chưa có mốc. Bấm "Thêm 3 mốc mẫu" hoặc tự thêm.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -22,7 +22,7 @@
             <dt>Hội đồng</dt><dd>{{ defense.council.name }}</dd>
             <dt>Phòng</dt><dd>{{ defense.council.room }}</dd>
             <dt>Thời gian</dt><dd><span class="at-num">{{ defense.start|time:"H:i" }}</span>, ngày <span class="at-num">{{ defense.council.date|date:"d/m/Y" }}</span> (thứ tự {{ defense.order }})</dd>
-            {% if defense.council.locked_at %}<dt>Điểm hội đồng</dt><dd><strong class="at-num">{{ defense.final_score }}</strong> / 10</dd>{% endif %}
+            {% if defense.council.locked_at %}<dt>Điểm hội đồng</dt><dd class="at-num">{{ defense.final_score }} / 10</dd><dt>Điểm tổng kết</dt><dd><strong class="at-num">{{ defense.total_score }}</strong> / 10</dd>{% endif %}
           </dl>
         {% else %}
           <p class="at-secondary at-mb-0">Bạn đã được xếp hội đồng. Lịch bảo vệ sẽ hiện ở đây khi Khoa gửi lịch.</p>

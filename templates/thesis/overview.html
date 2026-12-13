@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Đồ án {{ a.student.user.get_full_name }} — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a>{% if is_advisor %}<a href="{% url 'lecturer_advisees' %}">Hướng dẫn đồ án</a>{% elif is_khoa %}<a href="{% url 'faculty_submissions' %}?dot={{ a.period_id }}">Bài nộp</a>{% endif %}<span>{{ a.student.student_code }}</span></nav>
+    <h1>{{ a.student.user.get_full_name }}</h1>
+    <div class="at-meta"><span class="at-num">{{ a.student.student_code }}</span><span>{{ a.student.major }}</span><span>{{ a.period.name }}</span>{% if deferral %}{% include "components/status.html" with status="REJECTED" label="Đang bảo lưu" %}{% endif %}</div>
+    <p class="at-page-desc">{{ a.topic.title }} · GVHD {{ a.topic.lecturer.academic_title }} {{ a.topic.lecturer }}</p>
+  </div>
+</header>
+{% if deferral %}{% include "components/note.html" with kind="warning" icon="triangle-alert" title="Đồ án đang bảo lưu" text=deferral.reason %}{% endif %}
+<div class="at-grid at-mt-4">
+  <div class="at-col-7 at-stack">
+    <section class="at-panel">
+      <div class="at-panel-header"><div><h2>Báo cáo tiến độ</h2></div></div>
+      <div class="at-list">{% include "thesis/_reports.html" with review_form=is_advisor %}</div>
+    </section>
+  </div>
+  <div class="at-col-5 at-stack">
+    <section class="at-panel">
+      <div class="at-panel-header"><div><h2>Mốc tiến độ</h2></div></div>
+      {% include "thesis/_milestones.html" %}
+    </section>
+    <section class="at-panel">
+      <div class="at-panel-header"><div><h2>Bài nộp</h2></div></div>
+      <div class="at-list">
+        {% for s in subs %}
+          <a class="at-row at-row--between" href="{% url 'submission_detail' s.pk %}"><span>Lần {{ s.version }} · <span class="at-num">{{ s.created_at|date:"d/m H:i" }}</span>{% if s.check_status == "DONE" %} · trùng {{ s.similarity|floatformat:1 }}%{% endif %}</span>{% include "components/status.html" with status=s.status label=s.get_status_display %}</a>
+        {% empty %}<p class="at-secondary at-mb-0">Chưa nộp bài.</p>{% endfor %}
+      </div>
+    </section>
+    {% if defense %}
+      <section class="at-panel">
+        <div class="at-panel-header"><div><h2>Bảo vệ</h2></div></div>
+        <dl class="at-kv">
+          <dt>Hội đồng</dt><dd>{{ defense.council.name }}, phòng {{ defense.council.room }}</dd>
+          <dt>Thời gian</dt><dd class="at-num">{{ defense.start|time:"H:i" }} {{ defense.council.date|date:"d/m/Y" }}</dd>
+          {% if defense.council.locked_at %}<dt>Điểm hội đồng</dt><dd class="at-num">{{ defense.final_score }}</dd><dt>Điểm tổng kết</dt><dd class="at-num"><strong>{{ defense.total_score }}</strong></dd>{% endif %}
+        </dl>
+      </section>
+    {% endif %}
+    {% if is_khoa %}
+      <form class="at-panel" method="post" data-at-busy>
+        <div class="at-panel-header"><div><h2>Bảo lưu đồ án</h2></div></div>
+        {% csrf_token %}
+        {% if deferral %}
+          <button type="submit" name="action" value="huy-bao-luu" class="btn btn-secondary">Huỷ bảo lưu</button>
+        {% else %}
+          <div class="at-field"><label class="form-label" for="ld">Lý do</label><textarea class="form-control" id="ld" name="reason" rows="2" maxlength="1000"></textarea></div>
+          <div class="at-form-actions"><button type="submit" name="action" value="bao-luu" class="btn btn-secondary">{% include "components/icon.html" with name="archive" %}Bảo lưu</button></div>
+        {% endif %}
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -18,7 +18,11 @@ Khoa CNTT, Trường Đại học Công nghệ Đông Á (EAUT).
 - **Khoa:** bảng điều khiển, nhập Excel 2 bước (kiểm tra → xác nhận), phân công tối ưu ILP / Greedy, xếp tay pha 2,
   chốt & công bố (đợt đã công bố chỉ còn chế độ xem), thống kê có biểu đồ và bảng số liệu, rà soát đề tài trùng lặp toàn khoa,
   quản lý bài nộp, hội đồng bảo vệ (tự xếp tránh GVHD, chặn trùng giờ, gửi lịch, chốt điểm), người dùng (khoá, đặt lại mật khẩu),
-  phân quyền theo nhóm, danh mục, tài liệu tham khảo; xuất Excel ở Thống kê, Phân công, Bài nộp, Hội đồng, Người dùng.
+  phân quyền theo nhóm và quyền riêng từng người, danh mục, tài liệu tham khảo, mốc tiến độ, bảo lưu đồ án,
+  trang chi tiết đợt (sinh viên, giảng viên, đề tài); xuất Excel ở Thống kê, Phân công, Chi tiết đợt, Tiến độ, Bài nộp,
+  Lịch bảo vệ, Bảng điểm, Người dùng.
+- **Tiến độ và điểm:** SV báo cáo tiến độ theo mốc, GVHD nhận xét Đạt / Cần bổ sung, nhắc mốc qua email
+  (`python manage.py nhac_tien_do`, chạy mỗi ngày); điểm tổng kết = trọng số × điểm hướng dẫn + phần còn lại × điểm hội đồng.
 - **Kiểm tra trùng nội dung bài nộp:** lớp 1 trùng nguyên văn — cụm 8 từ + winnowing (thuật toán của MOSS), % theo số từ nằm
   trong đoạn trùng, bỏ Tài liệu tham khảo và câu mẫu có ở ≥ 5% đồ án; lớp 2 diễn đạt lại — đoạn 60 từ, Sentence-BERT, cos ≥ 0,88.
   Kho so sánh: toàn văn đồ án khoá trước (`python manage.py nap_kho_van_ban <thư mục>`, lưu ở `MEDIA_ROOT/kho-van-ban`)
@@ -93,7 +97,7 @@ capstone-advisor/
 
 ## Kiểm thử
 ```bash
-python manage.py test        # 296 ca: nghiệp vụ SV/GV/Khoa, phân quyền, AHP, ILP, nhập Excel, đề tài trùng, trợ lý ảo, giao diện
+python manage.py test        # 302 ca: nghiệp vụ SV/GV/Khoa, phân quyền, AHP, ILP, nhập Excel, đề tài trùng, trợ lý ảo, giao diện
 ruff check .                 # kiểm tra phong cách mã + độ phức tạp hàm (McCabe ≤ 10)
 ```
 Thực nghiệm cho báo cáo: xem `experiments/README.md`.

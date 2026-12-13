@@ -13,6 +13,7 @@
         <form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="dot" value="{{ period.pk }}"><input type="hidden" name="action" value="tu-xep">
           <button type="submit" class="btn btn-secondary">{% include "components/icon.html" with name="wand-sparkles" %}Tự xếp {{ waiting|length }} sinh viên</button></form>
       {% endif %}
+      {% if councils %}<a class="btn btn-secondary" href="?dot={{ period.pk }}&xuat=xlsx">{% include "components/icon.html" with name="file-spreadsheet" %}Lịch bảo vệ Excel</a>{% endif %}
       <a class="btn btn-primary" href="{% url 'council_new' %}?dot={{ period.pk }}">{% include "components/icon.html" with name="plus" %}Thêm hội đồng</a>
     </div>
   {% endif %}

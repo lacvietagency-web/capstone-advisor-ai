@@ -1,0 +1,25 @@
+{# Danh sách báo cáo tiến độ. Tham số: reports, review_form (True = GVHD nhận xét được). #}
+{% for r in reports %}
+  <article class="at-item">
+    <div class="at-row at-row--between">
+      <div><strong>{% if r.milestone %}{{ r.milestone.title }}{% else %}Cập nhật tiến độ{% endif %}</strong> · <span class="at-num">{{ r.percent }}%</span></div>
+      {% if r.review == "OK" %}{% include "components/status.html" with status="APPROVED" label=r.get_review_display %}{% elif r.review == "REVISE" %}{% include "components/status.html" with status="REJECTED" label=r.get_review_display %}{% else %}{% include "components/status.html" with status="PENDING" label=r.get_review_display %}{% endif %}
+    </div>
+    <div class="at-meta at-mt-2"><span class="at-num">{{ r.created_at|date:"H:i d/m/Y" }}</span>{% if r.file %}<a href="{% url 'progress_file' r.pk %}">Tệp kèm</a>{% endif %}</div>
+    <dl class="at-kv at-mt-2">
+      <dt>Đã làm được</dt><dd class="at-pre">{{ r.done }}</dd>
+      {% if r.next_plan %}<dt>Kế hoạch tiếp</dt><dd class="at-pre">{{ r.next_plan }}</dd>{% endif %}
+      {% if r.issues %}<dt>Khó khăn</dt><dd class="at-pre">{{ r.issues }}</dd>{% endif %}
+      {% if r.lecturer_comment %}<dt>Nhận xét GVHD</dt><dd class="at-pre">{{ r.lecturer_comment }}</dd>{% endif %}
+    </dl>
+    {% if review_form and r.review == "PENDING" %}
+      <form method="post" class="at-mt-3" data-at-busy>{% csrf_token %}<input type="hidden" name="report_id" value="{{ r.pk }}">
+        <label class="form-label" for="nx{{ r.pk }}">Nhận xét</label>
+        <textarea class="form-control" id="nx{{ r.pk }}" name="comment" rows="2" maxlength="2000"></textarea>
+        <div class="at-form-actions"><button type="submit" name="action" value="bo-sung" class="btn btn-secondary">Cần bổ sung</button><button type="submit" name="action" value="dat" class="btn btn-primary">{% include "components/icon.html" with name="check" %}Đạt</button></div>
+      </form>
+    {% endif %}
+  </article>
+{% empty %}
+  <p class="at-secondary at-mb-0">Chưa có báo cáo tiến độ nào.</p>
+{% endfor %}

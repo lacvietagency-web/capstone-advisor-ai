@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Tiến độ đồ án — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Tiến độ đồ án</span></nav>
+    <h1>Tiến độ đồ án</h1>
+    {% if alloc %}<p class="at-page-desc">{{ alloc.topic.title }} · GVHD {{ alloc.topic.lecturer.academic_title }} {{ alloc.topic.lecturer }}</p>{% endif %}
+  </div>
+</header>
+{% if not alloc %}
+  {% include "components/empty.html" with title="Chưa có đề tài chính thức" desc=blocked primary_url="/ket-qua/" primary_label="Xem kết quả phân công" %}
+{% else %}
+<div class="at-grid">
+  <div class="at-col-7 at-stack">
+    {% if form %}
+      <form class="at-panel" method="post" enctype="multipart/form-data" data-at-busy>
+        <div class="at-panel-header"><div><h2>Gửi báo cáo tiến độ</h2></div></div>
+        {% csrf_token %}
+        {% for f in form %}{% include "components/field.html" %}{% endfor %}
+        <div class="at-form-actions"><button type="submit" class="btn btn-primary">{% include "components/icon.html" with name="send" %}Gửi giảng viên</button></div>
+      </form>
+    {% elif blocked %}
+      {% include "components/note.html" with kind="neutral" title="Không gửi thêm báo cáo" text=blocked %}
+    {% endif %}
+    <section class="at-panel">
+      <div class="at-panel-header"><div><h2>Báo cáo đã gửi</h2></div></div>
+      <div class="at-list">{% include "thesis/_reports.html" %}</div>
+    </section>
+  </div>
+  <div class="at-col-5">
+    <section class="at-panel">
+      <div class="at-panel-header"><div><h2>Các mốc của đợt</h2></div></div>
+      {% include "thesis/_milestones.html" %}
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -11,7 +11,7 @@ from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from accounts.perms import require
+from accounts.perms import can, require
 from allocate.models import Allocation
 from catalog.models import AuditLog, RegistrationPeriod
 from catalog.services import int_param
@@ -19,7 +19,7 @@ from reports.excel import xlsx_response
 
 from . import services as sv
 from .forms import CouncilForm, SubmissionForm
-from .models import Council, CouncilMember, Defense, Submission
+from .models import Council, CouncilMember, Defense, Deferral, Submission
 
 
 def _published_periods():
@@ -69,6 +69,18 @@ def _submission_or_403(request, pk):
     return sub
 
 
+def _score(raw):
+    """Ô điểm 0–10 (nhận dấu phẩy): None nếu trống, "sai" nếu không hợp lệ."""
+    raw = (raw or "").strip().replace(",", ".")
+    if not raw:
+        return None
+    try:
+        v = Decimal(raw).quantize(Decimal("0.1"))
+    except InvalidOperation:
+        return "sai"
+    return v if 0 <= v <= 10 else "sai"
+
+
 def _is_advisor(user, sub):
     lec = getattr(user, "lecturer", None)
     return bool(lec and sub.allocation.topic and sub.allocation.topic.lecturer_id == lec.pk)
@@ -91,12 +103,21 @@ def submission_detail(request, pk):
                 raise PermissionDenied("Chỉ giảng viên hướng dẫn duyệt bài.")
             approve = action == "duyet"
             comment = (request.POST.get("comment") or "").strip()[:2000]
-            why = sv.review_block_reason(sub, approve, comment)
+            score = _score(request.POST.get("diem"))
+            if score == "sai":
+                messages.error(request, "Điểm hướng dẫn phải là số từ 0 đến 10.")
+                return redirect("submission_detail", pk=sub.pk)
+            why = sv.review_block_reason(sub, approve, comment, score)
             if why:
                 messages.error(request, why)
             else:
-                sv.review(sub, request.user, approve, comment)
+                sv.review(sub, request.user, approve, comment, score)
                 messages.success(request, "Đã duyệt bài." if approve else "Đã gửi yêu cầu sửa cho sinh viên.")
+        elif action == "dua-vao-tai-lieu":
+            if not can(request.user, "tai_lieu") or sub.status != Submission.Status.APPROVED:
+                raise PermissionDenied("Chỉ Khoa đưa bài đã duyệt vào tài liệu tham khảo.")
+            ref = sv.submission_to_reference(sub, request.user)
+            messages.success(request, f'Đã thêm "{ref.title}" vào tài liệu tham khảo.')
         return redirect("submission_detail", pk=sub.pk)
     sub.refresh_from_db()
     versions = sub.allocation.submissions.order_by("-version")
@@ -109,6 +130,8 @@ def submission_detail(request, pk):
             "advisor": advisor,
             "stale": sv.check_is_stale(sub),
             "is_latest": not versions.filter(version__gt=sub.version).exists(),
+            "weight": sub.allocation.period.advisor_weight,
+            "in_refs": sv.reference_of(sub),
         },
     )
 
@@ -150,7 +173,49 @@ def lecturer_advisees(request):
         .order_by("-period__start_at", "student__student_code")
     )
     rows = _rows(allocs)
+    for r in rows:
+        r["progress"] = r["alloc"].progress.order_by("-created_at").first()
+        r["late"] = sum(1 for m in sv.milestone_rows(r["alloc"]) if m["state"] == "tre")
+        r["deferred"] = sv.is_deferred(r["alloc"])
     waiting = sum(1 for r in rows if r["last"] and r["last"].status == Submission.Status.PENDING)
+    if request.GET.get("xuat") == "xlsx":
+        return xlsx_response(
+            "sinh-vien-huong-dan.xlsx",
+            [
+                (
+                    "Sinh viên hướng dẫn",
+                    [
+                        "MSSV",
+                        "Họ tên",
+                        "Đề tài",
+                        "Đợt",
+                        "% tiến độ",
+                        "Mốc quá hạn",
+                        "Số lần nộp",
+                        "Trạng thái bài",
+                        "Trùng nguyên văn (%)",
+                        "Điểm hướng dẫn",
+                        "Bảo lưu",
+                    ],
+                    [
+                        [
+                            r["alloc"].student.student_code,
+                            r["alloc"].student.user.get_full_name(),
+                            r["alloc"].topic.title,
+                            r["alloc"].period.name,
+                            r["progress"].percent if r["progress"] else None,
+                            r["late"],
+                            r["n"],
+                            r["last"].get_status_display() if r["last"] else "Chưa nộp",
+                            r["last"].similarity if r["last"] else None,
+                            r["last"].advisor_score if r["last"] else None,
+                            "Có" if r["deferred"] else "",
+                        ]
+                        for r in rows
+                    ],
+                )
+            ],
+        )
     return render(request, "thesis/advisees.html", {"rows": rows, "waiting": waiting})
 
 
@@ -159,6 +224,27 @@ def my_councils(request):
     lec = _lecturer(request)
     roles = CouncilMember.objects.filter(lecturer=lec).select_related("council__period").order_by("-council__date")
     return render(request, "thesis/my_councils.html", {"roles": roles})
+
+
+def _save_grades(request, council, me, defenses):
+    errors, saved = [], 0
+    for d in defenses:
+        raw = request.POST.get(f"diem-{d.pk}")
+        if not (raw or "").strip() or not sv.can_grade(me, d):
+            continue
+        score = _score(raw)
+        if score in (None, "sai"):
+            errors.append(f"{d.allocation.student}: điểm phải từ 0 đến 10.")
+            continue
+        sv.save_grade(me, d, score, (request.POST.get(f"nx-{d.pk}") or "").strip()[:2000])
+        saved += 1
+    for e in errors:
+        messages.error(request, e)
+    if saved:
+        AuditLog.objects.create(
+            user=request.user, action="grade", entity="Council", entity_id=council.pk, detail={"n": saved}
+        )
+        messages.success(request, f"Đã lưu điểm {saved} sinh viên.")
 
 
 @login_required
@@ -177,29 +263,31 @@ def council_grade(request, pk):
     if request.method == "POST":
         if not editable:
             messages.error(request, "Chỉ chấm sau khi Khoa gửi lịch và trước khi chốt điểm.")
-            return redirect("council_grade", pk=pk)
-        errors, saved = [], 0
-        for d in defenses:
-            raw = (request.POST.get(f"diem-{d.pk}") or "").strip().replace(",", ".")
-            if not raw or not sv.can_grade(me, d):
-                continue
-            try:
-                score = Decimal(raw).quantize(Decimal("0.1"))
-            except InvalidOperation:
-                score = None
-            if score is None or not 0 <= score <= 10:
-                errors.append(f"{d.allocation.student}: điểm phải từ 0 đến 10.")
-                continue
-            sv.save_grade(me, d, score, (request.POST.get(f"nx-{d.pk}") or "").strip()[:2000])
-            saved += 1
-        for e in errors:
-            messages.error(request, e)
-        if saved:
-            AuditLog.objects.create(
-                user=request.user, action="grade", entity="Council", entity_id=council.pk, detail={"n": saved}
-            )
-            messages.success(request, f"Đã lưu điểm {saved} sinh viên.")
+        else:
+            _save_grades(request, council, me, defenses)
         return redirect("council_grade", pk=pk)
+    if request.GET.get("xuat") == "xlsx":
+        return xlsx_response(
+            f"hoi-dong-{council.pk}.xlsx",
+            [
+                (
+                    council.name,
+                    ["TT", "Giờ", "MSSV", "Họ tên", "Đề tài", "GVHD", "Điểm của tôi", "Nhận xét"],
+                    [
+                        [
+                            d.order,
+                            d.start.strftime("%H:%M"),
+                            d.allocation.student.student_code,
+                            d.allocation.student.user.get_full_name(),
+                            d.allocation.topic.title,
+                            str(d.allocation.topic.lecturer),
+                            *next(((g.score, g.comment) for g in d.grades.all() if g.member_id == me.pk), (None, "")),
+                        ]
+                        for d in defenses
+                    ],
+                )
+            ],
+        )
     rows = []
     for d in defenses:
         mine = next((g for g in d.grades.all() if g.member_id == me.pk), None)
@@ -223,8 +311,13 @@ def faculty_submissions(request):
         else Allocation.objects.none()
     )
     rows = _rows(allocs)
+    deferred = set(Deferral.objects.filter(allocation__period=period).values_list("allocation_id", flat=True))
+    for r in rows:
+        r["deferred"] = r["alloc"].pk in deferred
     tt = request.GET.get("tt") or ""
-    if tt == "chua-nop":
+    if tt == "bao-luu":
+        rows = [r for r in rows if r["deferred"]]
+    elif tt == "chua-nop":
         rows = [r for r in rows if not r["last"]]
     elif tt in Submission.Status.values:
         rows = [r for r in rows if r["last"] and r["last"].status == tt]
@@ -297,6 +390,8 @@ def council_list(request):
     councils = (
         Council.objects.filter(period=period).prefetch_related("members__lecturer__user", "defenses") if period else []
     )
+    if period and request.GET.get("xuat") == "xlsx":
+        return _schedule_xlsx(period)
     eligible = sv.eligible_allocations(period) if period else []
     placed_ids = set(Defense.objects.filter(allocation__period=period).values_list("allocation_id", flat=True))
     waiting = [a for a in eligible if a.pk not in placed_ids]
@@ -305,6 +400,45 @@ def council_list(request):
         "thesis/council_list.html",
         {"periods": periods, "period": period, "councils": councils, "eligible": eligible, "waiting": waiting},
     )
+
+
+def _schedule_xlsx(period):
+    """Lịch bảo vệ cả đợt (in dán bảng tin): mỗi dòng một SV, kèm điểm nếu hội đồng đã chốt."""
+    rows = []
+    for c in Council.objects.filter(period=period).prefetch_related("members__lecturer__user"):
+        members = "; ".join(f"{m.get_role_display()}: {m.lecturer}" for m in c.members.all())
+        for d in c.defenses.select_related("allocation__student__user", "allocation__topic__lecturer__user"):
+            rows.append(
+                [
+                    c.name,
+                    c.room,
+                    c.date,
+                    d.start.strftime("%H:%M"),
+                    d.order,
+                    d.allocation.student.student_code,
+                    d.allocation.student.user.get_full_name(),
+                    d.allocation.topic.title,
+                    str(d.allocation.topic.lecturer),
+                    members,
+                    d.final_score,
+                    d.total_score,
+                ]
+            )
+    headers = [
+        "Hội đồng",
+        "Phòng",
+        "Ngày",
+        "Giờ",
+        "TT",
+        "MSSV",
+        "Họ tên",
+        "Đề tài",
+        "GVHD",
+        "Thành phần hội đồng",
+        "Điểm hội đồng",
+        "Điểm tổng kết",
+    ]
+    return xlsx_response("lich-bao-ve.xlsx", [("Lịch bảo vệ", headers, rows)])
 
 
 @require("hoi_dong")

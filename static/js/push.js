@@ -21,10 +21,13 @@
       : "Trình duyệt này chưa hỗ trợ thông báo đẩy.", "none");
     return;
   }
+  // service worker chưa sẵn sàng sau 4 giây (trình duyệt chặn, chế độ riêng tư) → báo, không treo "Đang kiểm tra…"
+  const ready = () => Promise.race([navigator.serviceWorker.ready,
+    new Promise((_, no) => setTimeout(() => no(new Error("sw")), 4000))]);
   const refresh = async () => {
     let sub;
     try {
-      sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+      sub = await (await ready()).pushManager.getSubscription();
     } catch (_) { // Firefox riêng tư / tắt dịch vụ đẩy: không lấy được trạng thái
       show("Trình duyệt này đang tắt dịch vụ thông báo (chế độ riêng tư hoặc bị chặn). Mở bằng cửa sổ thường hoặc trình duyệt khác.", "none");
       return;
@@ -37,7 +40,7 @@
     const perm = await Notification.requestPermission(); // gọi ngay trong lượt bấm: iPhone bắt buộc
     if (perm !== "granted") return refresh();
     try {
-      const reg = await navigator.serviceWorker.ready;
+      const reg = await ready();
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
       const r = await post(box.dataset.bat, sub.toJSON());
       if (!r.ok) throw new Error(r.status);
@@ -49,7 +52,7 @@
   });
   off.addEventListener("click", async () => {
     try {
-      const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+      const sub = await (await ready()).pushManager.getSubscription();
       if (sub) { await post(box.dataset.tat, { endpoint: sub.endpoint }); await sub.unsubscribe(); }
     } finally { refresh(); }
   });

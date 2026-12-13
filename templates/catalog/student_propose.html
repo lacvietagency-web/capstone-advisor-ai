@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Đề xuất đề tài — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Đề xuất đề tài</span></nav>
+    <h1>Đề xuất đề tài của bạn</h1>
+    <p class="at-page-desc">Gửi ý tưởng đề tài tới giảng viên bạn muốn được hướng dẫn. Đề xuất đi vào một ô nguyện vọng và được giảng viên duyệt như các nguyện vọng khác.</p>
+  </div>
+  <div class="at-page-actions"><a class="btn btn-secondary" href="{% url 'student_preferences' %}">{% include "components/icon.html" with name="bookmark" %}Nguyện vọng</a></div>
+</header>
+
+<div class="at-grid">
+  <div class="at-col-7 at-stack">
+    {% if not period %}
+      {% include "components/empty.html" with title="Chưa có đợt đăng ký đang mở" desc="Đề xuất đề tài chỉ gửi được trong thời gian Khoa mở đợt đăng ký." %}
+    {% elif blocked %}
+      {% include "components/note.html" with kind="warning" icon="triangle-alert" title="Bạn chưa đủ điều kiện đăng ký đồ án đợt này" text=blocked|join:"; " %}
+    {% elif active %}
+      <section class="at-panel">
+        <div class="at-panel-header"><div><h2>Đề xuất đang xử lý</h2></div></div>
+        <div class="at-row at-row--between at-row--top">
+          <div class="at-grow">
+            <a class="at-title-link" href="{% url 'topic_detail' active.topic.pk %}">{{ active.topic.title }}</a>
+            <div class="at-meta at-mt-2"><span>Giảng viên: <strong>{{ active.topic.lecturer.academic_title }} {{ active.topic.lecturer }}</strong></span>{% if active.pref %}<span>NV{{ active.pref.rank }}</span>{% endif %}</div>
+          </div>
+          {% if not active.pref %}
+            {% include "components/status.html" with kind="warning" label="Chưa nằm trong nguyện vọng" %}
+          {% elif active.pref.status == "ACCEPTED" %}
+            {% include "components/status.html" with status="ACCEPTED" label="Giảng viên đã đồng ý" %}
+          {% elif not active.pref.submitted %}
+            {% include "components/status.html" with kind="warning" label="Bản nháp, chưa nộp" %}
+          {% else %}
+            {% include "components/status.html" with status="PENDING" label="Chờ giảng viên duyệt" %}
+          {% endif %}
+        </div>
+        {% if active.pref.lecturer_note %}<div class="at-mt-3">{% include "components/note.html" with kind="neutral" title="Nhận xét của giảng viên" text=active.pref.lecturer_note %}</div>{% endif %}
+        {% if not active.pref or active.pref.status != "ACCEPTED" %}
+          <div class="at-form-actions">
+            {% if not active.pref or not active.pref.submitted %}<a class="btn btn-primary" href="{% url 'student_preferences' %}?topic={{ active.topic.pk }}">Vào Nguyện vọng để nộp</a>{% endif %}
+            <form method="post" data-at-busy>{% csrf_token %}
+              <input type="hidden" name="action" value="huy"><input type="hidden" name="topic_id" value="{{ active.topic.pk }}">
+              <button type="submit" class="btn btn-secondary">Rút đề xuất</button>
+            </form>
+          </div>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if form %}
+      {% if warn %}
+        <section class="at-panel">
+          <div class="at-panel-header"><div><h2>Đề xuất gần giống đề tài đã có</h2></div></div>
+          {% if warn.open %}
+            <div class="at-label">Đề tài đang mở</div>
+            <ul class="at-mt-2">{% for t, s in warn.open %}<li><a href="{% url 'topic_detail' t.pk %}">{{ t.title }}</a> ({{ t.lecturer }}) · giống <strong class="at-num">{% widthratio s 1 100 %}%</strong></li>{% endfor %}</ul>
+          {% endif %}
+          {% if warn.archived %}
+            <div class="at-label at-mt-3">Đề tài khoá trước</div>
+            <ul class="at-mt-2">{% for a, s in warn.archived %}<li>{{ a.title }} ({{ a.year }}) · giống <strong class="at-num">{% widthratio s 1 100 %}%</strong>{% if a.future_work %}<br><span class="at-secondary">Hướng phát triển khoá trước đề xuất: {{ a.future_work|truncatechars:220 }}</span>{% endif %}</li>{% endfor %}</ul>
+          {% endif %}
+          <p class="at-secondary at-mt-3 at-mb-0">Sửa mô tả để nêu rõ điểm mới, hoặc bấm "Vẫn gửi đề xuất" nếu hướng của bạn đã khác.</p>
+        </section>
+      {% endif %}
+      <form class="at-panel" method="post" data-at-busy>
+        <div class="at-panel-header"><div><h2>Đề xuất mới</h2></div></div>
+        {% csrf_token %}
+        {% for f in form %}{% include "components/field.html" %}{% endfor %}
+        <div class="at-form-actions">
+          {% if warn %}
+            <button type="submit" name="xac_nhan" value="1" class="btn btn-secondary">Vẫn gửi đề xuất</button>
+            <button type="submit" class="btn btn-primary">Kiểm tra lại</button>
+          {% else %}
+            <button type="submit" class="btn btn-primary">{% include "components/icon.html" with name="send" %}Gửi đề xuất</button>
+          {% endif %}
+        </div>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="at-col-5">
+    <section class="at-panel">
+      <div class="at-panel-header"><div><h2>Đề xuất đã gửi</h2></div></div>
+      {% if rows %}
+        <div class="at-list">
+          {% for r in rows %}
+            <div class="at-item">
+              <div class="at-row at-row--between at-row--top">
+                <a class="at-title-link at-grow" href="{% url 'topic_detail' r.topic.pk %}">{{ r.topic.title }}</a>
+                {% if r.pref %}{% include "components/status.html" with status=r.pref.status label=r.pref.get_status_display %}{% endif %}
+              </div>
+              <div class="at-meta at-mt-2"><span>{{ r.topic.lecturer }}</span>{% for fl in r.topic.fields.all %}<span class="at-tag">{{ fl.name }}</span>{% endfor %}</div>
+              {% if r.pref.reject_reason %}<div class="at-secondary at-mt-2">Lý do từ chối: {{ r.pref.reject_reason }}</div>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="at-secondary at-mb-0">Bạn chưa gửi đề xuất nào.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

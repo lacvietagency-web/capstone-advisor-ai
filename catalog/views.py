@@ -24,6 +24,7 @@ from .forms import (
     StudentSkillFormSet,
     TopicForm,
     TopicPrerequisiteFormSet,
+    TopicProposalForm,
     TopicSkillFormSet,
 )
 from .models import ArchivedTopic, AuditLog, Field, Lecturer, Preference, RegistrationPeriod, Student, Topic
@@ -42,7 +43,7 @@ from .services import (
     remaining_capacity,
     save_lecturer_profile,
 )
-from .similarity import duplicate_pairs, improvement_advice, similar_archived, similar_open_topics
+from .similarity import duplicate_pairs, improvement_advice, similar_archived, similar_open_topics, similar_to_text
 
 
 def _student(request):
@@ -131,7 +132,7 @@ def _initial_preferences(request, student, period):
     preset_topic_id = request.GET.get("topic") or request.GET.get("topic_id")
     if preset_topic_id and request.method == "GET":
         try:
-            preset_topic = Topic.objects.get(pk=preset_topic_id, status=Topic.Status.OPEN)
+            preset_topic = Topic.objects.get(Q(status=Topic.Status.OPEN) | Q(proposed_by=student), pk=preset_topic_id)
         except (Topic.DoesNotExist, ValueError):
             return initial
         if preset_topic not in initial.values():
@@ -283,6 +284,107 @@ def _submitted_preferences(student):
     )
     submitted = [{"pref": p, "rec": scores.get(p.topic_id)} for p in prefs]
     return {"period": None, "last_period": last.period, "submitted": submitted}
+
+
+@login_required
+def student_propose(request):
+    """SV tự đề xuất đề tài cho một GV (UC đề xuất đề tài).
+
+    Đề xuất = đề tài Nháp sức chứa 1 (chỉ SV đó, GV được đề xuất và Khoa thấy) + đưa vào ô nguyện vọng trống đầu tiên.
+    GV duyệt như mọi nguyện vọng (Đồng ý / Từ chối có lý do), thuật toán phân công coi như NV bình thường.
+    Mỗi lúc chỉ 1 đề xuất chưa bị từ chối; trước khi gửi, máy so độ gần nghĩa với đề tài đang mở và khoá trước."""
+    st = _student(request)
+    period = _open_period()
+    mine = list(Topic.objects.filter(proposed_by=st).select_related("lecturer__user").prefetch_related("fields"))
+    prefs = {p.topic_id: p for p in Preference.objects.filter(student=st, topic__in=mine)}
+    rows = [{"topic": t, "pref": prefs.get(t.pk)} for t in sorted(mine, key=lambda t: -t.pk)]
+    active = next((r for r in rows if not (r["pref"] and r["pref"].status == Preference.Status.REJECTED)), None)
+    blocked = period.unmet_conditions(st) if period else []
+    if request.method == "POST" and request.POST.get("action") == "huy":
+        return _withdraw_proposal(request, st, period)
+    form = TopicProposalForm(request.POST or None) if period and not blocked and not active else None
+    ctx = {"period": period, "rows": rows, "active": active, "blocked": blocked, "form": form}
+    if request.method == "POST" and form is not None and form.is_valid():
+        if not request.POST.get("xac_nhan") and getattr(settings, "RECOMMEND_SEMANTIC", True):
+            d = form.cleaned_data
+            warn = similar_to_text(
+                d["title"],
+                d["description"],
+                Topic.objects.filter(status=Topic.Status.OPEN).select_related("lecturer__user"),
+                ArchivedTopic.objects.all(),
+            )
+            if warn["open"] or warn["archived"]:  # cho SV xem trước, sửa hướng hoặc bấm "Vẫn gửi"
+                return render(request, "catalog/student_propose.html", {**ctx, "warn": warn})
+        _create_proposal(request, st, period, form)
+        return redirect("student_propose")
+    return render(request, "catalog/student_propose.html", ctx)
+
+
+def _create_proposal(request, student, period, form):
+    with transaction.atomic():
+        topic = form.save(commit=False)
+        topic.capacity, topic.status, topic.proposed_by, topic.min_gpa = 1, Topic.Status.DRAFT, student, 0
+        topic.save()
+        form.save_m2m()
+        existing = list(Preference.objects.filter(student=student, period=period))
+        rank = next((r for r in (1, 2, 3) if r not in {p.rank for p in existing}), None)
+        submitted = all(p.submitted for p in existing)  # cùng trạng thái với các NV còn lại: đã nộp hoặc nháp
+        if rank:
+            Preference.objects.create(
+                student=student,
+                period=period,
+                topic=topic,
+                rank=rank,
+                submitted=submitted,
+                submitted_at=timezone.now() if submitted else None,
+            )
+        AuditLog.objects.create(
+            user=request.user,
+            action="propose_topic",
+            entity="Topic",
+            entity_id=topic.pk,
+            detail={"title": topic.title, "lecturer_id": topic.lecturer_id, "rank": rank},
+        )
+    if rank and submitted:
+        notify(
+            topic.lecturer.user,
+            f"SV {student.user.get_full_name()} đề xuất đề tài với thầy/cô (NV{rank})",
+            f'Sinh viên {student} đề xuất đề tài "{topic.title}" và chọn thầy/cô hướng dẫn.\n'
+            "Thầy/cô vào mục Đề tài → Đăng ký để xem mô tả, độ trùng với khoá trước và Đồng ý / Từ chối.",
+        )
+        messages.success(request, f"Đã gửi đề xuất tới {topic.lecturer} — đề tài nằm ở NV{rank}, chờ giảng viên duyệt.")
+    elif rank:
+        messages.success(
+            request, f"Đã lưu đề xuất vào NV{rank} (bản nháp). Nộp chính thức ở trang Nguyện vọng để giảng viên thấy."
+        )
+    else:
+        messages.warning(
+            request, "Bạn đã đủ 3 nguyện vọng. Vào trang Nguyện vọng, thay một ô bằng đề tài vừa đề xuất rồi nộp."
+        )
+    return topic
+
+
+def _withdraw_proposal(request, student, period):
+    topic = get_object_or_404(Topic, pk=int_param(request.POST.get("topic_id")) or 0, proposed_by=student)
+    from allocate.models import Allocation
+
+    if period is None:
+        messages.error(request, "Đợt đăng ký đã đóng — không rút đề xuất được nữa.")
+    elif Preference.objects.filter(topic=topic, status=Preference.Status.ACCEPTED).exists() or (
+        Allocation.objects.filter(topic=topic).exists()
+    ):
+        messages.error(request, "Giảng viên đã đồng ý đề xuất này — muốn đổi, liên hệ giảng viên hoặc Khoa.")
+    else:
+        AuditLog.objects.create(
+            user=request.user,
+            action="withdraw_proposal",
+            entity="Topic",
+            entity_id=topic.pk,
+            detail={"title": topic.title},
+        )
+        topic.delete()
+        messages.success(request, f'Đã rút đề xuất "{topic.title}".')
+    return redirect("student_propose")
 
 
 # ---------------------------------------------------------------- giảng viên

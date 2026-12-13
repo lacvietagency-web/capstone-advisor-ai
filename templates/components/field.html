@@ -1,0 +1,15 @@
+{# Một ô form theo ATLAS: nhãn + ô + lỗi. Tham số: f (BoundField). Ô đánh dấu và danh sách đánh dấu dùng lưới at-check-grid. #}
+{% if f.is_hidden %}{{ f }}{% else %}
+<div class="at-field">
+  {% if f.widget_type == "checkbox" %}
+    <div class="at-check-grid"><label>{{ f }}{{ f.label }}</label></div>
+  {% elif f.widget_type == "checkboxselectmultiple" %}
+    <span class="form-label{% if f.field.required %} at-required{% endif %}">{{ f.label }}</span>
+    <div class="at-check-grid">{% for c in f %}<label>{{ c.tag }}{{ c.choice_label }}</label>{% endfor %}</div>
+  {% else %}
+    <label class="form-label{% if f.field.required %} at-required{% endif %}" for="{{ f.id_for_label }}">{{ f.label }}</label>
+    {{ f }}
+  {% endif %}
+  {% for e in f.errors %}<div class="at-error">{{ e }}</div>{% endfor %}
+</div>
+{% endif %}

@@ -3,7 +3,10 @@
 import re
 
 from django import forms
+from django.db.models import Q
 from django.forms import BaseInlineFormSet, inlineformset_factory
+
+from config.atlas_forms import AtlasForm
 
 from .models import (
     Field,
@@ -158,7 +161,12 @@ class PreferenceForm(forms.Form):
     def __init__(self, *args, topics=None, student=None, **kw):
         super().__init__(*args, **kw)
         self.student = student
-        qs = topics if topics is not None else Topic.objects.filter(status=Topic.Status.OPEN)
+        if topics is not None:
+            qs = topics
+        elif student is not None:  # đề tài SV tự đề xuất (Nháp) chỉ hiện trong ô chọn của chính SV đó
+            qs = Topic.objects.filter(Q(status=Topic.Status.OPEN) | Q(proposed_by=student))
+        else:
+            qs = Topic.objects.filter(status=Topic.Status.OPEN)
         if student is not None:  # chỉ hiện đề tài SV đủ điều kiện (lọc cứng) — khỏi chọn xong mới báo lỗi
             from recommend.engine import Profile, eligible
 
@@ -233,6 +241,36 @@ class TopicForm(forms.ModelForm):
                     f"Đã đồng ý {n} sinh viên cho đề tài này — sức chứa không được nhỏ hơn {n}."
                 )
         return cap
+
+
+class TopicProposalForm(AtlasForm, forms.ModelForm):
+    """SV tự đề xuất đề tài, gửi tới một giảng viên. Sức chứa 1, trạng thái Nháp — do view đặt."""
+
+    lecturer = forms.ModelChoiceField(
+        Lecturer.objects.select_related("user").order_by("user__first_name", "user__last_name"),
+        label="Giảng viên hướng dẫn mong muốn",
+        empty_label="Chọn giảng viên…",
+    )
+
+    class Meta:
+        model = Topic
+        fields = ["lecturer", "title", "description", "objectives", "technologies", "fields"]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 5}),
+            "objectives": forms.Textarea(attrs={"rows": 3}),
+            "fields": forms.CheckboxSelectMultiple,
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["lecturer"].label_from_instance = lambda lec: f"{lec.academic_title} {lec}".strip()
+        self.fields["fields"].queryset = Field.objects.order_by("name")
+
+    def clean_description(self):
+        d = self.cleaned_data["description"].strip()
+        if len(d) < 50:  # mô tả quá ngắn thì GV không đủ cơ sở duyệt, máy cũng không đo được độ trùng
+            raise forms.ValidationError("Mô tả cần ít nhất 50 ký tự: bài toán, người dùng, chức năng chính.")
+        return d
 
 
 TopicSkillFormSet = inlineformset_factory(

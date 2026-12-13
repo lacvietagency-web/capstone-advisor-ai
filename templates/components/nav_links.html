@@ -5,6 +5,7 @@
   <a class="{{ link_class }}{% if nav == 'student_profile' %} active{% endif %}" href="{% url 'student_profile' %}" title="Hồ sơ năng lực">{% include "components/icon.html" with name="user-round" %}<span>Hồ sơ năng lực</span></a>
   <a class="{{ link_class }}{% if nav == 'topic_list' or nav == 'topic_detail' %} active{% endif %}" href="{% url 'topic_list' %}" title="Đề tài">{% include "components/icon.html" with name="book-open" %}<span>Đề tài</span></a>
   <a class="{{ link_class }}{% if nav == 'student_preferences' %} active{% endif %}" href="{% url 'student_preferences' %}" title="Nguyện vọng">{% include "components/icon.html" with name="bookmark" %}<span>Nguyện vọng</span></a>
+  <a class="{{ link_class }}{% if nav == 'student_propose' %} active{% endif %}" href="{% url 'student_propose' %}" title="Đề xuất đề tài">{% include "components/icon.html" with name="file-plus-2" %}<span>Đề xuất đề tài</span></a>
   <a class="{{ link_class }}{% if nav == 'student_allocation_result' %} active{% endif %}" href="{% url 'student_allocation_result' %}" title="Kết quả">{% include "components/icon.html" with name="file-check-2" %}<span>Kết quả</span></a>
 {% elif user.is_lecturer %}
   <a class="{{ link_class }}{% if nav == 'home' %} active{% endif %}" href="{% url 'home' %}" title="Tổng quan">{% include "components/icon.html" with name="house" %}<span>Tổng quan</span></a>

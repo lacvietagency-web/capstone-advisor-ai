@@ -105,3 +105,21 @@ def duplicate_pairs(topics, threshold=DUP_THRESHOLD):
             if sim >= threshold:
                 pairs.append((topics[i], topics[j], sim))
     return sorted(pairs, key=lambda x: -x[2])
+
+
+def similar_to_text(title, description, open_topics, archived, limit=3):
+    """Đề tài SV đang đề xuất (chưa lưu) gần nghĩa với đề tài nào đang mở / khoá trước.
+    Trả {"open": [(đề tài, độ giống)], "archived": [(đề tài khoá trước, độ giống)]}, cùng ngưỡng với GV."""
+    v = SemanticModel.encode([f"{title}. {description}"])[0]
+    open_topics, archived = list(open_topics), list(archived)
+    out = {"open": [], "archived": []}
+    if open_topics:
+        sims = zip(open_topics, SemanticModel.topic_vectors(open_topics), strict=True)
+        out["open"] = sorted(((t, float(v @ tv)) for t, tv in sims if v @ tv >= DUP_THRESHOLD), key=lambda x: -x[1])
+    if archived:
+        av = SemanticModel.text_vectors([(f"arch{a.id}", _topic_text(a)) for a in archived])
+        sims = zip(archived, av, strict=True)
+        out["archived"] = sorted(
+            ((a, float(v @ x)) for a, x in sims if v @ x >= ARCHIVE_THRESHOLD), key=lambda x: -x[1]
+        )
+    return {k: v[:limit] for k, v in out.items()}

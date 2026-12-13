@@ -89,6 +89,8 @@
                       <span class="at-badge at-badge--success">{% include "components/icon.html" with name="circle-dot" size=12 %} Đang mở</span>
                     {% elif t.status == 'CLOSED' %}
                       <span class="at-badge at-badge--danger">{% include "components/icon.html" with name="circle-dot" size=12 %} Đã đóng</span>
+                    {% elif t.proposed_by_id %}
+                      <span class="at-badge at-badge--info">{% include "components/icon.html" with name="file-plus-2" size=12 %} SV đề xuất</span>
                     {% elif t.status == 'DRAFT' %}
                       <span class="at-badge at-badge--neutral">Nháp</span>
                     {% else %}
@@ -121,7 +123,9 @@
                     <span class="at-badge at-badge--success">{% include "components/icon.html" with name="circle-dot" size=12 %} Đang mở</span>
                   {% elif t.status == 'CLOSED' %}
                     <span class="at-badge at-badge--danger">{% include "components/icon.html" with name="circle-dot" size=12 %} Đã đóng</span>
-                  {% elif t.status == 'DRAFT' %}
+                  {% elif t.proposed_by_id %}
+                      <span class="at-badge at-badge--info">{% include "components/icon.html" with name="file-plus-2" size=12 %} SV đề xuất</span>
+                    {% elif t.status == 'DRAFT' %}
                     <span class="at-badge at-badge--neutral">Nháp</span>
                   {% else %}
                     {% include "components/status.html" with status=t.status label=t.get_status_display %}

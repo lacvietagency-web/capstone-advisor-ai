@@ -173,6 +173,8 @@ def check_topic_view_permission(user, topic):
         return True
     if not user or not user.is_authenticated:
         return False
+    if topic.proposed_by_id and getattr(getattr(user, "student", None), "pk", None) == topic.proposed_by_id:
+        return True  # SV xem đề tài chính mình đề xuất
     if getattr(user, "is_faculty_admin", False) or user.is_superuser:
         return True
     if getattr(user, "is_lecturer", False) and hasattr(user, "lecturer"):

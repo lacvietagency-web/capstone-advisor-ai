@@ -169,6 +169,17 @@ class Topic(models.Model):
     capacity = models.PositiveSmallIntegerField("Số sinh viên tối đa", default=1, validators=[MinValueValidator(1)])
     status = models.CharField("Trạng thái", max_length=10, choices=Status.choices, default=Status.OPEN)
     version = models.PositiveIntegerField(default=1, editable=False)
+    # đề tài SV tự đề xuất: tạo ở trạng thái Nháp (chỉ SV đó, GV được đề xuất và Khoa thấy), sức chứa 1,
+    # đi vào nguyện vọng của chính SV → GV duyệt như mọi nguyện vọng khác
+    proposed_by = models.ForeignKey(
+        "Student",
+        verbose_name="Sinh viên đề xuất",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="proposed_topics",
+    )
 
     class Meta:
         verbose_name = verbose_name_plural = "Đề tài"

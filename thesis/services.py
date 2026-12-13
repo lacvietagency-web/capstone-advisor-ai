@@ -614,7 +614,8 @@ def default_milestones(period):
     made = 0
     for title, desc, f in plan:
         if not Milestone.objects.filter(period=period, title=title).exists():
-            Milestone.objects.create(period=period, title=title, description=desc, due_at=start + span * f)
+            day = timezone.localtime(start + span * f).replace(hour=23, minute=59, second=0, microsecond=0)
+            Milestone.objects.create(period=period, title=title, description=desc, due_at=day)  # hạn = cuối ngày
             made += 1
     return made
 

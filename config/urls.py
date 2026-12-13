@@ -10,10 +10,15 @@ from allocate import views as av
 from assistant import views as asv
 from catalog import quan_ly as cq
 from catalog import views as cv
+from config import pwa
 from reports import views as rv
 
 urlpatterns = [
     path("", root),
+    path("manifest.webmanifest", pwa.manifest, name="pwa_manifest"),
+    path("sw.js", pwa.service_worker, name="pwa_sw"),
+    path("offline/", pwa.offline, name="pwa_offline"),
+    path("cai-app/", pwa.install, name="pwa_install"),
     path("trang-chu/", home, name="home"),
     path("dang-nhap/", DangNhapView.as_view(), name="login"),
     path("trinh-bay/", rv.trinh_bay, name="trinh_bay"),  # trang trình bày cho GVHD, công khai

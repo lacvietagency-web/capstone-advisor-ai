@@ -14,6 +14,14 @@
     })();
   </script>
   <link rel="icon" type="image/svg+xml" href="{% static 'brand/favicon.svg' %}">
+  {# App trên điện thoại (PWA): iPhone "Thêm vào MH chính", Android "Cài đặt ứng dụng" — xem config/pwa.py #}
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#142B4B">
+  <link rel="apple-touch-icon" href="{% static 'brand/app-180.png' %}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Đồ Án LV">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   {% include "components/vendor_css.html" %}
   <link rel="stylesheet" href="{% static 'css/atlas.css' %}?v=20261208">
   <link rel="stylesheet" href="{% static 'css/pages/auth.css' %}?v=20261208">
@@ -22,7 +30,7 @@
   <link rel="stylesheet" href="{% static 'css/pages/gv.css' %}?v=20261208">
   <link rel="stylesheet" href="{% static 'css/pages/khoa.css' %}?v=20261208">
   <link rel="stylesheet" href="{% static 'css/pages/tro-ly.css' %}?v=20261208">
-  <link rel="stylesheet" href="{% static 'css/pages/thesis.css' %}?v=20261213">
+  <link rel="stylesheet" href="{% static 'css/pages/thesis.css' %}?v=20261213c">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -86,6 +94,7 @@
                 <li><a class="dropdown-item" href="{% url 'lecturer_profile' %}">{% include "components/icon.html" with name="user-round" %}Hồ sơ giảng viên</a></li>
               {% endif %}
               <li><a class="dropdown-item" href="{% url 'password_change' %}">{% include "components/icon.html" with name="settings" %}Cài đặt</a></li>
+              <li><a class="dropdown-item" href="{% url 'pwa_install' %}">{% include "components/icon.html" with name="download" %}Cài app trên điện thoại</a></li>
               <li><hr class="dropdown-divider"></li>
               <li class="dropdown-header" id="atThemeLabel">Giao diện</li>
               <li><button type="button" class="dropdown-item" role="menuitemradio" data-at-theme="light">{% include "components/icon.html" with name="sun" %}Sáng</button></li>
@@ -136,6 +145,14 @@
 
   {% if user.is_authenticated %}{% include "assistant/_widget.html" %}{% endif %}
 
+  {# Gợi ý cài app: chỉ iPhone/iPad mở bằng trình duyệt (chưa cài), tắt rồi thì không hiện lại #}
+  <div class="at-banner th-install" id="atInstallHint" hidden>
+    {% include "components/icon.html" with name="download" %}
+    <div><strong>Cài Đồ Án LV vào màn hình chính</strong> để mở nhanh như app.</div>
+    <a class="btn btn-primary btn-sm" href="{% url 'pwa_install' %}">Xem cách cài</a>
+    <button type="button" class="btn-close" aria-label="Không hiện lại" id="atInstallHintClose"></button>
+  </div>
+
   <div class="at-toasts" aria-live="polite">
     {% for message in messages %}
       <div class="at-toast at-toast--{{ message.level_tag }}" {% if message.level_tag == 'error' or message.level_tag == 'warning' %}role="alert"{% else %}data-at-autoclose{% endif %}>
@@ -152,5 +169,19 @@
   <script src="{% static 'js/atlas.js' %}"></script>
   {% if user.is_authenticated %}<script src="{% static 'js/tro-ly.js' %}"></script>{% endif %}
   {% block extra_js %}{% endblock %}
+  <script>
+    (function () {
+      var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), app = navigator.standalone || window.matchMedia("(display-mode: standalone)").matches;
+      var hint = document.getElementById("atInstallHint"), seen = null;
+      try { seen = localStorage.getItem("dalv-install-hint"); } catch (e) {}
+      if (hint && ios && !app && !seen && location.pathname !== "/cai-app/") {
+        hint.hidden = false;
+        document.getElementById("atInstallHintClose").addEventListener("click", function () {
+          hint.hidden = true; try { localStorage.setItem("dalv-install-hint", "1"); } catch (e) {}
+        });
+      }
+    })();
+    if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); }); }
+  </script>
 </body>
 </html>

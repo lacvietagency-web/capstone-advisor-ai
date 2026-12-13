@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Cài app Đồ Án LV — Đồ Án LV{% endblock %}
+{% block canvas_class %}at-canvas--narrow{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div class="at-row">
+    <img src="{% static 'brand/app-192.png' %}" alt="" width="56" height="56" style="border-radius:14px">
+    <div><h1 class="at-mb-0">Cài app Đồ Án LV</h1><p class="at-page-desc at-mb-0">Mở nhanh từ màn hình chính, toàn màn hình như app.</p></div>
+  </div>
+</header>
+<div class="at-note at-note--success at-mb-4" id="pwaDone" hidden>{% include "components/icon.html" with name="circle-check-big" %}<div><div class="at-note-title">Bạn đang dùng app Đồ Án LV</div></div></div>
+<div class="at-stack">
+  <section class="at-panel" id="pwaIos">
+    <div class="at-panel-header"><div><h2>iPhone, iPad</h2></div></div>
+    <ol class="at-next-steps">
+      <li><span class="at-next-step-number">1</span><div>Mở trang này bằng <strong>Safari</strong>.</div></li>
+      <li><span class="at-next-step-number">2</span><div>Bấm nút <strong>Chia sẻ</strong> {% include "components/icon.html" with name="upload" label="biểu tượng Chia sẻ" %} ở thanh dưới màn hình.</div></li>
+      <li><span class="at-next-step-number">3</span><div>Kéo xuống, chọn <strong>Thêm vào MH chính</strong>, rồi bấm <strong>Thêm</strong>.</div></li>
+      <li><span class="at-next-step-number">4</span><div>Mở biểu tượng <strong>Đồ Án LV</strong> ở màn hình chính và đăng nhập.</div></li>
+    </ol>
+  </section>
+  <section class="at-panel" id="pwaAndroid">
+    <div class="at-panel-header"><div><h2>Điện thoại Android</h2></div></div>
+    <button type="button" class="btn btn-primary at-mb-4" id="pwaInstallBtn" hidden>{% include "components/icon.html" with name="download" %}Cài app ngay</button>
+    <ol class="at-next-steps">
+      <li><span class="at-next-step-number">1</span><div>Mở trang này bằng <strong>Chrome</strong>.</div></li>
+      <li><span class="at-next-step-number">2</span><div>Bấm nút menu {% include "components/icon.html" with name="more-vertical" label="ba chấm" %} góc trên bên phải.</div></li>
+      <li><span class="at-next-step-number">3</span><div>Chọn <strong>Cài đặt ứng dụng</strong> (hoặc <strong>Thêm vào màn hình chính</strong>).</div></li>
+    </ol>
+  </section>
+</div>
+<p class="at-mt-6"><a href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">{% if user.is_authenticated %}Về trang chủ{% else %}Đăng nhập{% endif %}</a></p>
+{% endblock %}
+{% block extra_js %}
+<script>
+  (function () {
+    var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var app = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (app) document.getElementById("pwaDone").hidden = false;
+    if (ios) document.getElementById("pwaAndroid").hidden = true;           // chỉ hiện hướng dẫn đúng máy
+    else if (/Android/.test(ua)) document.getElementById("pwaIos").hidden = true;
+    var btn = document.getElementById("pwaInstallBtn"), evt = null;
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); evt = e; btn.hidden = false; });
+    btn.addEventListener("click", function () { if (evt) { evt.prompt(); evt = null; btn.hidden = true; } });
+  })();
+</script>
+{% endblock %}

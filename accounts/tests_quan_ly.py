@@ -241,3 +241,21 @@ class QuanLyTests(TestCase):
         self.assertEqual(
             load_workbook(io.BytesIO(resp.content))["Các đợt"].max_row, 1 + RegistrationPeriod.objects.count()
         )
+
+    # ---------------------------------------------------------- app trên điện thoại (PWA)
+    def test_pwa_manifest_service_worker_offline_install(self):
+        import json as _json
+
+        m = self.client.get("/manifest.webmanifest")
+        data = _json.loads(m.content)
+        self.assertEqual((data["display"], data["scope"], data["short_name"]), ("standalone", "/", "Đồ Án LV"))
+        self.assertTrue(any(i.get("purpose") == "maskable" for i in data["icons"]))
+        sw = self.client.get("/sw.js")
+        self.assertEqual(sw["Content-Type"], "application/javascript")
+        self.assertEqual(sw["Service-Worker-Allowed"], "/")
+        self.assertContains(self.client.get("/offline/"), "Chưa có kết nối mạng")
+        self.assertContains(self.client.get("/cai-app/"), "Thêm vào MH chính")  # không cần đăng nhập
+        self.client.force_login(self.sv)
+        home = self.client.get("/trang-chu/")
+        self.assertContains(home, 'rel="manifest"')
+        self.assertContains(home, "apple-touch-icon")

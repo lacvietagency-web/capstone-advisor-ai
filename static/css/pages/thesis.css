@@ -12,3 +12,11 @@
 .th-step--sua::before, .th-step--tre::before { background: var(--at-danger); border-color: var(--at-danger); }
 .th-step .at-meta { margin-top: 2px; }
 .th-cell { text-align: center; }
+/* App trên điện thoại (PWA, mở từ màn hình chính): thanh trạng thái iPhone trong suốt → chừa chỗ "tai thỏ" */
+@media (display-mode: standalone) {
+  .at-topbar { height: calc(var(--at-topbar-h) + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); }
+  .at-auth, .offcanvas-header { padding-top: calc(env(safe-area-inset-top) + 8px); }
+}
+/* Khung gợi ý cài app (iPhone mở bằng Safari) — nằm ngay dưới thanh tiêu đề, không chồng nút trợ lý / thanh đáy */
+.th-install { position: fixed; left: 12px; right: 12px; top: calc(var(--at-topbar-h) + 8px); z-index: 1040; align-items: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+.th-install[hidden] { display: none; }

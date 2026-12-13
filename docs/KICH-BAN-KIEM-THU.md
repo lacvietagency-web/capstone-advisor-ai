@@ -174,6 +174,7 @@ Quy ước chung (áp dụng cho MỌI trang, vi phạm ở đâu ghi lỗi ở 
 | T32 | Mọi vai | Quên mật khẩu: nhập email, mở liên kết trong thư, đặt mật khẩu mới | Có 1 thư; đặt xong đăng nhập bằng mật khẩu mới |
 | T33 | Khoa | Sửa đợt với hạn nộp báo cáo trước ngày đóng đăng ký | Báo lỗi ở ô Hạn nộp báo cáo |
 | T34 | Mọi vai | 16 trang mới trên Chromium và Firefox, ở 390, 768, 1440 px | HTTP 200, không lỗi JavaScript, không tràn ngang cả trang |
+| T35 | GV, Khoa | GV xoá đề tài chưa ai đăng ký / đã có đăng ký / của GV khác; Khoa xoá đợt tạo nhầm / đợt đã có nguyện vọng; xuất Excel danh sách đợt | Xoá được khi chưa dùng; đã dùng thì giữ nguyên và báo chỉ đóng; đề tài GV khác 404; Excel đủ số đợt |
 
 ## 7. Ghi nhận lỗi
 

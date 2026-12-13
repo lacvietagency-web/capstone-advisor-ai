@@ -212,3 +212,32 @@ class QuanLyTests(TestCase):
         }
         resp = self.client.post(f"/khoa/dot-dang-ky/{p.pk}/sua/", data)
         self.assertIn("submit_deadline", resp.context["form"].errors)
+
+    # ---------------------------------------------------------- xoá đề tài / đợt, xuất danh sách đợt
+    def test_delete_topic_period_only_when_unused_and_period_list_export(self):
+        from catalog.models import Preference
+
+        lec = Lecturer.objects.get(user=self.gv)
+        used = Topic.objects.filter(lecturer=lec, preference__isnull=False).first()
+        free = Topic.objects.create(lecturer=lec, title="Đề tài thử xoá", description="x" * 60)
+        self.client.force_login(self.gv)
+        self.client.post(f"/de-tai/{free.pk}/sua/", {"action": "xoa"})
+        self.assertFalse(Topic.objects.filter(pk=free.pk).exists())
+        if used:
+            self.client.post(f"/de-tai/{used.pk}/sua/", {"action": "xoa"})
+            self.assertTrue(Topic.objects.filter(pk=used.pk).exists())
+        other = Topic.objects.exclude(lecturer=lec).first()  # GV khác: 404, không xoá được
+        self.assertEqual(self.client.post(f"/de-tai/{other.pk}/sua/", {"action": "xoa"}).status_code, 404)
+        self.client.force_login(self.khoa)
+        empty = RegistrationPeriod.objects.create(
+            name="Đợt tạo nhầm", start_at="2027-01-01T00:00Z", end_at="2027-02-01T00:00Z"
+        )
+        self.client.post(f"/khoa/dot-dang-ky/{empty.pk}/sua/", {"action": "xoa"})
+        self.assertFalse(RegistrationPeriod.objects.filter(pk=empty.pk).exists())
+        main = RegistrationPeriod.objects.get(pk=Preference.objects.first().period_id)
+        self.client.post(f"/khoa/dot-dang-ky/{main.pk}/sua/", {"action": "xoa"})
+        self.assertTrue(RegistrationPeriod.objects.filter(pk=main.pk).exists())
+        resp = self.client.get("/khoa/dot/xuat.xlsx")
+        self.assertEqual(
+            load_workbook(io.BytesIO(resp.content))["Các đợt"].max_row, 1 + RegistrationPeriod.objects.count()
+        )

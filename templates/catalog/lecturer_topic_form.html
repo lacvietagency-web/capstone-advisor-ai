@@ -341,6 +341,11 @@
     </button>
   </div>
 </form>
+{% if topic.pk %}
+<form method="post" class="at-mt-4" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="xoa">
+  <button type="submit" class="btn btn-secondary">{% include "components/icon.html" with name="trash-2" %}Xoá đề tài</button>
+</form>
+{% endif %}
 
 <template id="empty-skill-form-template">
   <div class="at-repeat-row at-repeat-row--wide" data-skill-row>

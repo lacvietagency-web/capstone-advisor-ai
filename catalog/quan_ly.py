@@ -312,3 +312,47 @@ def period_detail(request, pk):
         "catalog/period_detail.html",
         {"period": period, "tab": tab, "rows": rows, "cols": cols, "counts": (len(sv), len(gv), len(dt))},
     )
+
+
+@login_required
+def period_list_xlsx(request):
+    """Danh sách mọi đợt kèm số liệu chính — như "xuất danh sách đợt đồ án" của hệ thống khoá trước."""
+    if not (can(request.user, "nhap_lieu") or can(request.user, "thong_ke")):
+        raise PermissionDenied
+    from allocate.models import Allocation
+    from thesis.models import Submission
+
+    from .models import Preference, RegistrationPeriod
+
+    rows = []
+    for p in RegistrationPeriod.objects.order_by("-start_at"):
+        rows.append(
+            [
+                p.name,
+                p.get_status_display(),
+                p.start_at,
+                p.end_at,
+                p.submit_deadline,
+                p.advisor_weight,
+                Preference.objects.filter(period=p, submitted=True).values("student").distinct().count(),
+                Allocation.objects.filter(period=p, topic__isnull=False).count(),
+                Submission.objects.filter(allocation__period=p, status=Submission.Status.APPROVED)
+                .values("allocation")
+                .distinct()
+                .count(),
+                p.councils.count(),
+            ]
+        )
+    headers = [
+        "Đợt",
+        "Trạng thái",
+        "Bắt đầu",
+        "Kết thúc",
+        "Hạn nộp báo cáo",
+        "Trọng số GVHD (%)",
+        "SV nộp nguyện vọng",
+        "SV được xếp",
+        "Bài đã duyệt",
+        "Hội đồng",
+    ]
+    return xlsx_response("danh-sach-dot.xlsx", [("Các đợt", headers, rows)])

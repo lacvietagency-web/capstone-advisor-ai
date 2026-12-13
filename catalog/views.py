@@ -401,10 +401,28 @@ def lecturer_topics(request):
     return render(request, "catalog/lecturer_topics.html", {"lecturer": lec, "topics": topics})
 
 
+def _delete_topic(request, topic):
+    """GV xoá đề tài khi chưa có ai đăng ký / được xếp — có rồi thì chỉ đóng đề tài (giữ lịch sử)."""
+    from allocate.models import Allocation
+
+    if Preference.objects.filter(topic=topic).exists() or Allocation.objects.filter(topic=topic).exists():
+        messages.error(request, "Đề tài đã có sinh viên đăng ký hoặc được xếp — chuyển trạng thái Đã đóng thay vì xoá.")
+        return redirect("lecturer_topic_edit", pk=topic.pk)
+    AuditLog.objects.create(
+        user=request.user, action="delete_topic", entity="Topic", entity_id=topic.pk, detail={"title": topic.title}
+    )
+    topic.delete()
+    Recommendation.objects.filter(topic_id=topic.pk).delete()
+    messages.success(request, f'Đã xoá đề tài "{topic.title}".')
+    return redirect("lecturer_topics")
+
+
 @login_required
 def lecturer_topic_edit(request, pk=None):
     lec = _lecturer(request)
     topic = get_object_or_404(Topic, pk=pk, lecturer=lec) if pk else Topic(lecturer=lec)
+    if request.method == "POST" and request.POST.get("action") == "xoa" and topic.pk:
+        return _delete_topic(request, topic)
     form = TopicForm(request.POST or None, instance=topic)
     skills = TopicSkillFormSet(request.POST or None, instance=topic, prefix="skills")
     # Môn tiên quyết là phần tuỳ chọn của form: chỉ xử lý khi trang gửi kèm (có management form)
@@ -961,6 +979,8 @@ def faculty_period_edit(request, pk=None):
     if not can(request.user, "nhap_lieu"):
         raise PermissionDenied("Chỉ tài khoản Khoa mới mở được đợt đăng ký.")
     period = get_object_or_404(RegistrationPeriod, pk=pk) if pk else None
+    if request.method == "POST" and request.POST.get("action") == "xoa" and period:
+        return _delete_period(request, period)
     now = timezone.localtime().replace(second=0, microsecond=0)
     base = f"Đợt đăng ký ĐATN {now.year}"
     n = RegistrationPeriod.objects.filter(name__startswith=base).count()  # tên trùng đợt cũ thì danh sách đợt rối
@@ -992,6 +1012,31 @@ def faculty_period_edit(request, pk=None):
         return redirect("home")
     chua_du = _chua_du_dieu_kien(period) if period else []
     return render(request, "catalog/faculty_period_form.html", {"form": form, "period": period, "chua_du": chua_du})
+
+
+def _delete_period(request, period):
+    """Xoá đợt tạo nhầm: chỉ khi chưa có nguyện vọng, phân công, hội đồng, mốc tiến độ nào."""
+    used = (
+        Preference.objects.filter(period=period).exists()
+        or period.allocations.exists()
+        or period.councils.exists()
+        or period.milestones.exists()
+    )
+    if used:
+        messages.error(
+            request, "Đợt đã có dữ liệu (nguyện vọng, phân công, hội đồng hoặc mốc) — chỉ đóng đợt, không xoá."
+        )
+        return redirect("faculty_period_edit", pk=period.pk)
+    AuditLog.objects.create(
+        user=request.user,
+        action="delete_period",
+        entity="RegistrationPeriod",
+        entity_id=period.pk,
+        detail={"name": period.name},
+    )
+    period.delete()
+    messages.success(request, f'Đã xoá đợt "{period.name}".')
+    return redirect("home")
 
 
 def _chua_du_dieu_kien(period):

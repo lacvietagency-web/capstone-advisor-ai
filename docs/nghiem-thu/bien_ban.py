@@ -163,6 +163,7 @@ SERVER.update({
     "T31": [QL + "test_excel_exports_open_and_have_rows"],
     "T32": [QL + "test_password_reset_by_email"],
     "T33": [QL + "test_period_submit_deadline_must_follow_registration"],
+    "T35": [QL + "test_delete_topic_period_only_when_unused_and_period_list_export"],
 })
 # Use case chỉ làm qua trang quản trị: test riêng, mã "UCxx" dùng trong ma trận truy vết bên dưới
 SERVER.update({f"UC{n}": [AC + t] for n, t in (
@@ -174,8 +175,8 @@ SERVER.update({f"UC{n}": [AC + t] for n, t in (
 TRACE = {
     "UC01": "A01 A02 A03 A05 A08 A09 A10 A11 K14", "UC02": "A07", "UC03": "A06", "UC04": "S03 S04 S05 S06 S07 S08 B06",
     "UC05": "S01 S02 B01 B02 B03 B04", "UC06": "S09 S10 S11 S12 S13 A12 A13", "UC07": "S14 S15 S16 S17 S18 S19 S20",
-    "UC08": "S21 S22 S23 S24", "UC09": "L12 L13", "UC10": "L05 L06 B08", "UC11": "L04 L07",
-    "UC12": "L09 L10 L11 B07 B09", "UC13": "L01 L02 L03 L08", "UC14": "UC14 S19 S21 K11", "UC15": "K02 K03 K04 K05",
+    "UC08": "S21 S22 S23 S24", "UC09": "L12 L13", "UC10": "L05 L06 B08", "UC11": "L04 L07 T35",
+    "UC12": "L09 L10 L11 B07 B09", "UC13": "L01 L02 L03 L08", "UC14": "UC14 S19 S21 K11 T35", "UC15": "K02 K03 K04 K05",
     "UC16": "UC16 K14", "UC17": "K01 K13", "UC18": "K06 K07", "UC19": "K08 K09", "UC20": "K10 K11 K12",
     "UC21": "K13", "UC22": "UC22 B10", "UC23": "UC23 B05",
     "UC24": "T01 T02 T03 T04 T05 T06", "UC25": "T19", "UC26": "T19 T20", "UC27": "T11 T12 T34",

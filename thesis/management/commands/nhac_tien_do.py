@@ -1,5 +1,7 @@
 """Nhắc mốc tiến độ qua email — chạy mỗi ngày (cron): python manage.py nhac_tien_do"""
 
+import threading
+
 from django.core.management.base import BaseCommand
 
 from thesis.services import remind_progress
@@ -12,4 +14,9 @@ class Command(BaseCommand):
         parser.add_argument("--ngay", type=int, default=3, help="nhắc trước hạn bao nhiêu ngày (mặc định 3)")
 
     def handle(self, ngay, **opts):
-        self.stdout.write(f"Đã gửi {remind_progress(days=ngay)} thư nhắc.")
+        n = remind_progress(days=ngay)
+        # notify() gửi thư bằng luồng nền: chờ gửi xong rồi mới thoát, không thì tiến trình tắt làm mất thư
+        for t in threading.enumerate():
+            if t is not threading.current_thread() and t.daemon:
+                t.join(timeout=60)
+        self.stdout.write(f"Đã gửi {n} thư nhắc.")

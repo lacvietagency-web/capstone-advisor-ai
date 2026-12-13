@@ -34,4 +34,10 @@
     <button type="submit" class="btn btn-primary">{% if period %}Lưu thay đổi{% else %}Mở đợt{% endif %}</button>
   </div>
 </form>
+{% if period %}
+<div class="at-row at-mt-4">
+  <a class="btn btn-secondary" href="{% url 'period_detail' period.pk %}">{% include "components/icon.html" with name="list-checks" %}Chi tiết đợt</a>
+  <form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="xoa"><button type="submit" class="btn btn-secondary">{% include "components/icon.html" with name="trash-2" %}Xoá đợt</button></form>
+</div>
+{% endif %}
 {% endblock %}

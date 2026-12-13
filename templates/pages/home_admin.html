@@ -76,9 +76,12 @@
           <div>
             <h2>Các đợt đăng ký</h2>
           </div>
-          <a href="{% url 'faculty_period_new' %}" class="btn btn-primary btn-sm">
-            {% include "components/icon.html" with name="plus" size=14 %}Mở đợt mới
-          </a>
+          <div class="at-row">
+            <a href="{% url 'period_list_xlsx' %}" class="btn btn-secondary btn-sm">{% include "components/icon.html" with name="file-spreadsheet" size=14 %}Xuất Excel</a>
+            <a href="{% url 'faculty_period_new' %}" class="btn btn-primary btn-sm">
+              {% include "components/icon.html" with name="plus" size=14 %}Mở đợt mới
+            </a>
+          </div>
         </div>
 
         {% if periods %}

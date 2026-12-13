@@ -1,6 +1,6 @@
 from django.contrib import admin, messages
 
-from .models import LLMScore, Recommendation, WeightSet
+from .models import LLMScore, Recommendation, RecommendationRating, WeightSet
 
 
 @admin.register(WeightSet)
@@ -45,3 +45,10 @@ class RecommendationAdmin(admin.ModelAdmin):
 
 
 admin.site.register(LLMScore)
+
+
+@admin.register(RecommendationRating)
+class RecommendationRatingAdmin(admin.ModelAdmin):
+    list_display = ("student", "rank_shown", "topic", "stars", "score_shown", "model_version", "updated_at")
+    list_filter = ("stars", "model_version")
+    readonly_fields = ("student", "topic", "stars", "rank_shown", "score_shown", "model_version", "created_at")

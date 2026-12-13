@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from accounts.notify import notify
 from accounts.perms import can
+from recommend.danh_gia import ratings_map
 from recommend.models import Recommendation
 from recommend.services import ensure_recommendations, refresh_student, score_preferences
 
@@ -248,7 +249,11 @@ def student_preferences(request):
         .select_related("topic__lecturer__user")
         .prefetch_related("topic__skills__skill", "topic__prerequisites__course", "topic__fields")
     }
-    top5 = Recommendation.objects.filter(student=st, rank__isnull=False).select_related("topic").order_by("rank")[:5]
+    top5 = Recommendation.objects.filter(student=st, rank__isnull=False).select_related("topic").order_by("rank")
+    top5 = list(top5[:5])
+    stars = ratings_map(st)  # SV chấm 1–5 sao từng đề tài trong Top 5: nhãn thật cho RQ1
+    for r in top5:
+        r.my_stars = stars.get(r.topic_id)
     # khối "Kiểm tra điều kiện" khi SV đổi lựa chọn: đúng luật như sau khi lưu (trước đây JS ghi cứng "Phù hợp")
     # ponytail: 2 truy vấn mỗi đề tài (chỗ còn, đang giữ) — gom theo lô nếu danh mục vài trăm đề tài
     topic_checks = {
@@ -872,6 +877,7 @@ def topic_detail(request, pk=None, id=None):
         "is_student": is_student,
         "student": student,
         "recommendation": recommendation,
+        "my_stars": ratings_map(student).get(topic.pk) if recommendation and recommendation.rank else None,
         "skills": _skills_with_share(topic),
         "prerequisites": topic.prerequisites.select_related("course").all(),
         "references": related_references(topic),

@@ -8,12 +8,13 @@ import json
 import textwrap
 from urllib.parse import urlparse
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Max
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -25,7 +26,7 @@ from catalog.services import int_param
 from reports.excel import xlsx_response
 from thesis.services import thesis_stats
 
-from .models import GopY
+from .models import GopY, SusResponse
 from .services import (
     compare_algorithms,
     get_field_distribution,
@@ -33,6 +34,7 @@ from .services import (
     get_registration_stats,
     get_topic_nv1_distribution,
 )
+from .sus import SUS_QUESTIONS, SUS_SCALE, parse_answers, save_response
 
 
 def _wrap_label(title, width=18, max_lines=3):
@@ -330,3 +332,26 @@ def backups(request):
         return redirect("backups")
     last_auto = AuditLog.objects.filter(action="sao_luu", user__isnull=True).order_by("-at").first()
     return render(request, "reports/backups.html", {"files": files, "keep": sao_luu.GIU, "last_auto": last_auto})
+
+
+@login_required
+def sus_survey(request):
+    """Phiếu SUS 10 câu cho mọi tài khoản (SV, GV, Khoa). Mỗi người một phiếu, gửi lại thì ghi đè."""
+    existing = SusResponse.objects.filter(user=request.user).first()
+    answers = existing.answers if existing else []
+    error = None
+    if request.method == "POST":
+        parsed = parse_answers(request.POST)
+        if parsed is None:
+            error = "Bạn trả lời giúp đủ 10 câu (mỗi câu chọn một số từ 1 đến 5)."
+            answers = [request.POST.get(f"cau_{i}", "") for i in range(1, len(SUS_QUESTIONS) + 1)]
+        else:
+            save_response(request.user, parsed, (request.POST.get("gop_y") or "").strip())
+            messages.success(request, "Đã ghi phiếu khảo sát. Cảm ơn bạn đã dành thời gian.")
+            return redirect("sus_survey")
+    rows = [
+        {"no": i, "text": q, "value": str(answers[i - 1]) if i <= len(answers) else ""}
+        for i, q in enumerate(SUS_QUESTIONS, start=1)
+    ]
+    context = {"rows": rows, "scale": SUS_SCALE, "existing": existing, "error": error}
+    return render(request, "reports/sus.html", context)

@@ -506,3 +506,21 @@ a.at-journey-step:hover .at-journey-label { color: var(--at-brand); text-decorat
 .at-period-time { margin-top: 2px; font-size: 13px; line-height: 20px; color: var(--at-ink-muted); }
 .at-period-aside { margin: 0; padding: 0 8px 0 24px; border-left: 1px solid var(--at-line); font-size: 13px; line-height: 21px; color: var(--at-ink-muted); }
 @media (max-width: 767.98px) { .at-period { grid-template-columns: 1fr; padding: 12px 16px; } .at-period-aside { padding: 12px 8px 0 0; border-left: 0; border-top: 1px solid var(--at-line); } }
+
+/* Chấm sao đề tài trong Top 5 (nhãn thật RQ1) và phiếu SUS */
+.at-rating { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 2px 10px 6px 42px; font-size: 12px; color: var(--at-ink-muted); }
+.at-rating-stars { display: inline-flex; }
+.at-rating-star { border: 0; background: none; padding: 2px 3px; font-size: 18px; line-height: 1; color: var(--at-line-strong); cursor: pointer; min-width: 28px; min-height: 28px; }
+.at-rating-star.is-on { color: var(--at-warning, #925A31); }
+.at-rating-stars:hover .at-rating-star { color: var(--at-warning, #925A31); }
+.at-rating-star:hover ~ .at-rating-star { color: var(--at-line-strong); }
+.at-rating-star:focus-visible { outline: 2px solid var(--at-brand); outline-offset: 1px; border-radius: 4px; }
+.sus-list { list-style: decimal; padding-left: 1.4rem; margin: 0 0 16px; }
+.sus-item { padding: 10px 0; border-bottom: 1px solid var(--at-line, #DDE4EF); }
+.sus-item fieldset { border: 0; margin: 0; padding: 0; }
+.sus-question { font-size: 15px; margin-bottom: 8px; float: none; width: auto; }
+.sus-scale { display: flex; gap: 8px; flex-wrap: wrap; }
+.sus-option { display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 40px; padding: 4px 10px; border: 1px solid var(--at-line, #DDE4EF); border-radius: 6px; cursor: pointer; }
+.sus-option:has(input:checked) { border-color: var(--at-brand); background: var(--at-brand-soft); }
+.sus-ends { display: flex; justify-content: space-between; max-width: 300px; font-size: 12px; color: var(--at-ink-muted); margin-top: 4px; }
+.at-panel > .at-rating { padding: 0; justify-content: flex-start; }

@@ -509,12 +509,17 @@
                   <span class="top5-score-sub">/ 100</span>
                 </div>
               </div>
+              {% url 'student_preferences' as back_url %}
+              {% include "components/rating_stars.html" with topic_id=r.topic.id stars=r.my_stars next=back_url %}
             {% empty %}
               <div class="at-secondary top5-empty-note">
                 Chưa có gợi ý đề tài. Hoàn thiện hồ sơ để hệ thống đề xuất đề tài phù hợp.
               </div>
             {% endfor %}
           </div>
+          {% if top5 %}
+            <p class="at-secondary top5-empty-note">Chấm sao giúp đánh giá độ chính xác của gợi ý. <a href="{% url 'sus_survey' %}">Khảo sát mức dễ dùng (2 phút)</a></p>
+          {% endif %}
         </section>
 
         {# Khối Lưu ý khi nộp #}

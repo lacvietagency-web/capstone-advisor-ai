@@ -13,6 +13,7 @@ from catalog import gvhd
 from catalog import quan_ly as cq
 from catalog import views as cv
 from config import pwa
+from recommend import views as recv
 from reports import views as rv
 
 urlpatterns = [
@@ -28,6 +29,8 @@ urlpatterns = [
     path("dang-nhap/", DangNhapView.as_view(), name="login"),
     path("trinh-bay/", rv.trinh_bay, name="trinh_bay"),  # trang trình bày cho GVHD, công khai
     path("gop-y/", rv.gop_y, name="gop_y"),
+    path("khao-sat-sus/", rv.sus_survey, name="sus_survey"),
+    path("goi-y/<int:topic_id>/cham-sao/", recv.rate_topic, name="rate_recommendation"),
     path("dang-xuat/", auth_views.LogoutView.as_view(), name="logout"),
     path(
         "doi-mat-khau/",

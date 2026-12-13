@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Khảo sát mức dễ dùng — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Khảo sát mức dễ dùng</span></nav>
+    <h1>Khảo sát mức dễ dùng</h1>
+    <p class="at-page-desc">10 câu ngắn, khoảng 2 phút. Chọn một số từ 1 (hoàn toàn không đồng ý) đến 5 (hoàn toàn đồng ý). Kết quả chỉ dùng để đánh giá đồ án.</p>
+  </div>
+</header>
+{% if existing %}
+  <div class="at-note at-mb-4"><p>Bạn đã gửi phiếu lúc <span class="at-num">{{ existing.updated_at|date:"H:i d/m/Y" }}</span>. Gửi lại sẽ thay phiếu cũ.</p></div>
+{% endif %}
+{% if error %}
+  <div class="alert alert-danger at-mb-4" role="alert">{{ error }}</div>
+{% endif %}
+<form method="post" class="at-panel sus-form" data-at-busy>
+  {% csrf_token %}
+  <ol class="sus-list">
+    {% for r in rows %}
+      <li class="sus-item">
+        <fieldset>
+          <legend class="sus-question">{{ r.text }}</legend>
+          <div class="sus-scale" role="radiogroup">
+            {% for value, label in scale %}
+              {% with v=value|stringformat:"d" %}
+                <label class="sus-option" {% if label %}title="{{ label }}"{% endif %}>
+                  <input type="radio" name="cau_{{ r.no }}" value="{{ v }}" {% if r.value == v %}checked{% endif %} required>
+                  <span>{{ v }}</span>
+                </label>
+              {% endwith %}
+            {% endfor %}
+          </div>
+          <div class="sus-ends"><span>Hoàn toàn không đồng ý</span><span>Hoàn toàn đồng ý</span></div>
+        </fieldset>
+      </li>
+    {% endfor %}
+  </ol>
+  <label class="form-label" for="sus-gop-y">Góp ý thêm (không bắt buộc)</label>
+  <textarea class="form-control at-mb-4" id="sus-gop-y" name="gop_y" rows="3" maxlength="2000">{% if existing %}{{ existing.note }}{% endif %}</textarea>
+  <button class="btn btn-primary" type="submit">Gửi phiếu</button>
+</form>
+{% endblock %}

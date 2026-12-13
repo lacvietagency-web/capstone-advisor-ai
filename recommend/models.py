@@ -3,9 +3,11 @@
 - Recommendation: lưu điểm từng thành phần M1–M5 để hiển thị, giải thích và làm thực nghiệm.
 - LLMScore: bộ nhớ đệm điểm LLM tránh gọi lại API tốn kém.
 - WeightSet: lưu cấu hình trọng số AHP do Khoa thiết lập và lựa chọn áp dụng.
+- RecommendationRating: sinh viên chấm 1–5 sao từng đề tài trong Top 5, làm nhãn thật cho RQ1.
 """
 
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from catalog.models import Student, Topic
@@ -109,3 +111,28 @@ class LLMScore(models.Model):
 
     def __str__(self):
         return f"LLM {self.model} · {self.student} · {self.topic}"
+
+
+class RecommendationRating(models.Model):
+    """Sinh viên chấm mức phù hợp 1–5 sao cho một đề tài trong Top 5 gợi ý (nhãn thật cho RQ1).
+
+    Lưu kèm thứ hạng, điểm và phiên bản mô hình lúc chấm, vì gợi ý có thể được tính lại sau đó.
+    Mỗi SV chấm một đề tài một lần; chấm lại thì ghi đè số sao.
+    """
+
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="recommendation_ratings")
+    topic = models.ForeignKey(Topic, on_delete=models.CASCADE)
+    stars = models.PositiveSmallIntegerField("Số sao", validators=[MinValueValidator(1), MaxValueValidator(5)])
+    rank_shown = models.PositiveSmallIntegerField("Thứ hạng lúc chấm", null=True, blank=True)
+    score_shown = models.FloatField("Điểm phù hợp lúc chấm", null=True, blank=True)
+    model_version = models.CharField("Phiên bản mô hình", max_length=80, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("student", "topic")
+        ordering = ["student", "rank_shown"]
+        verbose_name = verbose_name_plural = "Đánh giá gợi ý (nhãn thật)"
+
+    def __str__(self):
+        return f"{self.student} · {self.topic} · {self.stars} sao"

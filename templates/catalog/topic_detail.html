@@ -343,6 +343,13 @@
             {% endif %}
           </section>
 
+          {% if is_student and recommendation and recommendation.rank %}
+            <section class="at-panel">
+              <p class="at-secondary">Đề tài này đứng thứ {{ recommendation.rank }} trong gợi ý cho bạn.</p>
+              {% include "components/rating_stars.html" with topic_id=topic.pk stars=my_stars next=request.path %}
+            </section>
+          {% endif %}
+
           {% if recommendation and recommendation.reason %}
             <section class="at-panel pg-11-panel-reasons">
               <div class="at-panel-header">

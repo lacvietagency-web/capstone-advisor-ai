@@ -10,9 +10,9 @@ GOOD_STARS = 4  # từ 4 sao trở lên coi là "phù hợp" khi tính Precision
 
 
 def parse_stars(value) -> int | None:
-    """Đọc số sao từ form; trả None nếu không phải số nguyên trong [1, 5]."""
+    """Đọc số sao từ form ("4" hoặc "sao4" từ nút sao); trả None nếu không phải số nguyên trong [1, 5]."""
     try:
-        stars = int(value)
+        stars = int(str(value).removeprefix("sao"))
     except (TypeError, ValueError):
         return None
     return stars if STARS_MIN <= stars <= STARS_MAX else None

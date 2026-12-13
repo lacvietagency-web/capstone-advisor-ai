@@ -31,7 +31,7 @@ class RateRecommendationTests(TestCase):
         self.url = reverse("rate_recommendation", args=[self.top1.topic_id])
 
     def test_sv_cham_sao_luu_kem_hang_va_diem_luc_cham(self):
-        r = self.client.post(self.url, {"sao": "4", "next": reverse("student_preferences")})
+        r = self.client.post(self.url, {"sao": "sao4", "next": reverse("student_preferences")})
         self.assertRedirects(r, reverse("student_preferences"), fetch_redirect_response=False)
         rating = RecommendationRating.objects.get(student=self.st, topic=self.top1.topic)
         self.assertEqual((rating.stars, rating.rank_shown), (4, 1))
@@ -93,7 +93,8 @@ class SummarizeTests(SimpleTestCase):
         return SimpleNamespace(student_id=student, topic_id=topic, rank_shown=rank, stars=stars)
 
     def test_parse_stars(self):
-        self.assertEqual([parse_stars(v) for v in ("1", 5, "0", "6", None, "x")], [1, 5, None, None, None, None])
+        values = ("1", 5, "sao3", "0", "6", None, "x", "sao")
+        self.assertEqual([parse_stars(v) for v in values], [1, 5, 3, None, None, None, None, None])
 
     def test_precision_va_ndcg(self):
         # SV 1: hạng 1 và 2 được ≥4 sao → Precision 2/5, NDCG = 1; SV 2: chỉ hạng 5 phù hợp → Precision 1/5

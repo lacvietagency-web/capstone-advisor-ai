@@ -1,11 +1,12 @@
-{# 5 sao để SV chấm mức phù hợp của một đề tài trong Top 5 (nhãn thật cho RQ1). Tham số: topic_id, stars (số sao đã chấm, có thể trống), next (đường dẫn quay lại). #}
+{# 5 sao để SV chấm mức phù hợp của một đề tài trong Top 5 (nhãn thật cho RQ1). Tham số: topic_id, stars (số sao đã chấm, có thể trống), next (đường dẫn quay lại).
+   Nút gửi sao="saoN" (không để value="N" trơn, tránh trùng với value của ô chọn đề tài trên cùng trang). #}
 <form method="post" action="{% url 'rate_recommendation' topic_id %}" class="at-rating">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ next }}">
   <span class="at-rating-label">{% if stars %}Bạn chấm {{ stars }}/5{% else %}Hợp với bạn không?{% endif %}</span>
   <span class="at-rating-stars" role="group" aria-label="Chấm từ 1 đến 5 sao">
     {% for i in "12345" %}
-      <button type="submit" name="sao" value="{{ i }}" class="at-rating-star{% if stars and i|add:0 <= stars %} is-on{% endif %}" title="{{ i }} sao" aria-label="{{ i }} sao">&#9733;</button>
+      <button type="submit" name="sao" value="sao{{ i }}" class="at-rating-star{% if stars and i|add:0 <= stars %} is-on{% endif %}" title="{{ i }} sao" aria-label="{{ i }} sao">&#9733;</button>
     {% endfor %}
   </span>
 </form>

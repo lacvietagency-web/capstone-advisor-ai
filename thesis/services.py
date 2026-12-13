@@ -21,6 +21,11 @@ from .models import Council, CouncilMember, Defense, Grade, Submission
 STALE_MINUTES = 15
 
 
+def diem(x):
+    """Decimal("8.5") → "8,5"."""
+    return str(x).replace(".", ",")
+
+
 def pct(x):
     """30.0 → "30%", 97.3 → "97,3%" (dấu phẩy thập phân kiểu Việt)."""
     return (
@@ -384,7 +389,7 @@ def lock_council(council, user):
         notify(
             d.allocation.student.user,
             "Đã có điểm bảo vệ đồ án",
-            f"{council.name} đã chốt điểm. Điểm hội đồng của bạn: {d.final_score}. Xem chi tiết ở mục Nộp bài.",
+            f"{council.name} đã chốt điểm. Điểm hội đồng của bạn: {diem(d.final_score)}. Xem chi tiết ở mục Nộp bài.",
         )
 
 
@@ -403,7 +408,7 @@ def home_notice(user):
             return None
         d = Defense.objects.filter(allocation=a).select_related("council").first()
         if d and d.council.locked_at:
-            text = f"Điểm bảo vệ của bạn: {d.final_score}."
+            text = f"Điểm bảo vệ của bạn: {diem(d.final_score)}."
         elif d and d.council.published_at:
             text = f"Bảo vệ lúc {d.start:%H:%M} ngày {d.council.date:%d/%m/%Y}, phòng {d.council.room}."
         else:

@@ -97,7 +97,7 @@ capstone-advisor/
 
 ## Kiểm thử
 ```bash
-python manage.py test        # 302 ca: nghiệp vụ SV/GV/Khoa, phân quyền, AHP, ILP, nhập Excel, đề tài trùng, trợ lý ảo, giao diện
+python manage.py test        # 308 ca: nghiệp vụ SV/GV/Khoa, phân quyền, đăng ký GVHD, menu, thông báo đẩy, AHP, ILP, nhập Excel, đề tài trùng, trợ lý ảo, giao diện
 ruff check .                 # kiểm tra phong cách mã + độ phức tạp hàm (McCabe ≤ 10)
 ```
 Thực nghiệm cho báo cáo: xem `experiments/README.md`.

@@ -175,6 +175,10 @@ Quy ước chung (áp dụng cho MỌI trang, vi phạm ở đâu ghi lỗi ở 
 | T33 | Khoa | Sửa đợt với hạn nộp báo cáo trước ngày đóng đăng ký | Báo lỗi ở ô Hạn nộp báo cáo |
 | T34 | Mọi vai | 16 trang mới trên Chromium và Firefox, ở 390, 768, 1440 px | HTTP 200, không lỗi JavaScript, không tràn ngang cả trang |
 | T35 | GV, Khoa | GV xoá đề tài chưa ai đăng ký / đã có đăng ký / của GV khác; Khoa xoá đợt tạo nhầm / đợt đã có nguyện vọng; xuất Excel danh sách đợt | Xoá được khi chưa dùng; đã dùng thì giữ nguyên và báo chỉ đóng; đề tài GV khác 404; Excel đủ số đợt |
+| T36 | Mọi vai | Mở /manifest.webmanifest, /sw.js, /offline/, /cai-app/ (chưa đăng nhập); trang chủ sau đăng nhập | Manifest standalone, có biểu tượng maskable; sw.js đúng kiểu và phạm vi /; trang mất mạng và trang cài app mở được; trang chủ có thẻ manifest, apple-touch-icon |
+| T37 | SV | Cài đặt → bật thông báo với địa chỉ nội bộ, địa chỉ http, địa chỉ máy chủ đẩy Apple; gửi một thông báo; máy chủ đẩy trả 410 | Hai địa chỉ đầu bị từ chối (400); địa chỉ Apple lưu được; thông báo mang đúng nội dung thư; thiết bị 410 bị xoá |
+| T38 | SV, GV, Khoa | Khoa bật "Đăng ký GVHD trước"; SV xin gv001 (2 lần) và gv002; gv001 đồng ý, gv002 từ chối thiếu lý do rồi có lý do; gv002 sửa đăng ký của gv001; SV chọn đề tài gv002; đợt thường | Mỗi GV 1 đăng ký, 1 thư; từ chối thiếu lý do không lưu; GV khác không sửa được; SV chỉ thấy và chỉ nộp được đề tài gv001; đợt thường không có mục Đăng ký GVHD |
+| T39 | Khoa, SV | SV mở trang tuỳ biến menu; Khoa đổi tên Đề tài, thứ tự 5, ẩn Đề xuất đề tài và Tổng quan; SV xem menu, mở trang đã ẩn; Về mặc định | SV 403; menu SV có "Kho đề tài" đứng đầu, không có Đề xuất đề tài, vẫn có Tổng quan; trang đã ẩn vẫn mở được; Về mặc định xoá hết |
 
 ## 7. Ghi nhận lỗi
 

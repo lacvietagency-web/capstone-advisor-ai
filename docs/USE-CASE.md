@@ -19,7 +19,7 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 
 ---
 
-## PHẦN 2: BẢNG DANH MỤC 36 USE CASE (UC01 – UC36)
+## PHẦN 2: BẢNG DANH MỤC 39 USE CASE (UC01 – UC39)
 
 | Mã UC | Tên Use Case | Tác nhân chính | Tác nhân hỗ trợ | Mức ưu tiên |
 |:---:|---|---|---|:---:|
@@ -59,10 +59,13 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 | **UC34** | Quản lý người dùng, phân quyền, danh mục | Giáo vụ Khoa | — | P1 |
 | **UC35** | Chi tiết đợt, thống kê sau phân công, xuất Excel | Giáo vụ Khoa | — | P1 |
 | **UC36** | Lấy lại mật khẩu qua email | Mọi người dùng | — | P2 |
+| **UC37** | Cài app trên điện thoại, nhận thông báo đẩy | Mọi người dùng | Máy chủ đẩy của trình duyệt | P2 |
+| **UC38** | Đăng ký giảng viên hướng dẫn trước | Sinh viên, Giảng viên | Giáo vụ Khoa | P1 |
+| **UC39** | Tuỳ biến menu | Giáo vụ Khoa | — | P2 |
 
 ---
 
-## PHẦN 3: ĐẶC TẢ CHI TIẾT TỪNG USE CASE (UC01 – UC36)
+## PHẦN 3: ĐẶC TẢ CHI TIẾT TỪNG USE CASE (UC01 – UC39)
 
 ### UC01: Đăng nhập hệ thống & Phân quyền
 - **Tác nhân:** Sinh viên, Giảng viên, Giáo vụ Khoa.
@@ -241,6 +244,24 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 - **Tác nhân:** Mọi người dùng.
 - **Mô tả:** Ở trang đăng nhập bấm Quên mật khẩu, nhập email đã lưu; hệ thống gửi liên kết đặt mật khẩu mới dùng được một lần.
 
+### UC37: Cài app trên điện thoại, nhận thông báo đẩy
+- **Tác nhân:** Mọi người dùng; hỗ trợ: máy chủ đẩy của trình duyệt (Apple, Google, Mozilla, Microsoft).
+- **Mô tả:** Cài hệ thống vào màn hình chính như một ứng dụng (iPhone: Safari → Chia sẻ → Thêm vào MH chính; Android: Chrome → Cài đặt ứng dụng), mở toàn màn hình, có trang báo mất mạng. Ở trang Cài đặt bấm Bật thông báo: mọi thông báo hệ thống gửi qua email cũng hiện trên thiết bị; có Gửi thử và Tắt trên máy này.
+- **Ràng buộc:** iPhone cần iOS 16.4 trở lên và mở từ biểu tượng app. Máy chủ chỉ nhận địa chỉ của máy chủ đẩy thật; thiết bị hết hạn tự bị xoá.
+
+### UC38: Đăng ký giảng viên hướng dẫn trước
+- **Tác nhân:** Sinh viên, Giảng viên; hỗ trợ: Giáo vụ Khoa (bật chế độ theo đợt).
+- **Tiền điều kiện:** Đợt đang mở và được Khoa bật "Sinh viên đăng ký GVHD trước khi chọn đề tài".
+- **Luồng chính:**
+  1. Sinh viên xin tối đa 3 giảng viên theo thứ tự, kèm lời nhắn; được rút đăng ký đang chờ.
+  2. Giảng viên nhận thông báo, Đồng ý hoặc Từ chối (bắt buộc ghi lý do); sinh viên nhận thông báo.
+  3. Sinh viên chọn nguyện vọng (UC07) hoặc đề xuất đề tài (UC24) chỉ với giảng viên đã đồng ý.
+  4. Cuối đợt Khoa chạy phân công (UC19) như đợt thường; đồng ý không giữ chỗ, kết quả không vượt chỉ tiêu.
+
+### UC39: Tuỳ biến menu
+- **Tác nhân:** Giáo vụ Khoa.
+- **Mô tả:** Đổi tên, đổi thứ tự, ẩn mục menu cho mọi người dùng; Về mặc định. Ẩn chỉ bỏ khỏi menu, không thu quyền; Tổng quan và Phân quyền luôn hiện.
+
 ---
 
 ## PHẦN 4: SƠ ĐỒ USE CASE BẰNG PLANTUML
@@ -322,6 +343,9 @@ rectangle "Hệ thống Capstone Advisor AI" {
         usecase "UC34: Người dùng, phân quyền, danh mục" as UC34
         usecase "UC35: Chi tiết đợt, thống kê, xuất Excel" as UC35
         usecase "UC36: Lấy lại mật khẩu qua email" as UC36
+        usecase "UC37: Cài app, thông báo đẩy" as UC37
+        usecase "UC38: Đăng ký GVHD trước" as UC38
+        usecase "UC39: Tuỳ biến menu" as UC39
     }
 }
 
@@ -394,6 +418,11 @@ Khoa --> UC32
 Khoa --> UC33
 Khoa --> UC34
 Khoa --> UC35
+SV --> UC37
+GV --> UC37
+SV --> UC38
+GV --> UC38
+Khoa --> UC39
 UC27 ..> UC28 : <<include>>
 UC28 --> AI
 UC24 --> AI
@@ -469,6 +498,9 @@ flowchart LR
             UC34(["UC34: Người dùng, phân quyền, danh mục"])
             UC35(["UC35: Chi tiết đợt, thống kê, Excel"])
             UC36(["UC36: Lấy lại mật khẩu"])
+            UC37(["UC37: Cài app, thông báo đẩy"])
+            UC38(["UC38: Đăng ký GVHD trước"])
+            UC39(["UC39: Tuỳ biến menu"])
         end
     end
 
@@ -477,9 +509,9 @@ flowchart LR
 
     %% Sinh viên liên kết
     SV ---> UC04 & UC05 & UC06 & UC07 & UC08
-    SV ---> UC24 & UC25 & UC27 & UC33 & UC36
-    GV ---> UC25 & UC29 & UC31 & UC33
-    Khoa ---> UC26 & UC30 & UC31 & UC32 & UC34 & UC35
+    SV ---> UC24 & UC25 & UC27 & UC33 & UC36 & UC37 & UC38
+    GV ---> UC25 & UC29 & UC31 & UC33 & UC37 & UC38
+    Khoa ---> UC26 & UC30 & UC31 & UC32 & UC34 & UC35 & UC39
     UC27 -.->|include| UC28
     UC28 & UC24 ---> AI
 

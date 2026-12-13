@@ -22,8 +22,13 @@
     return;
   }
   const refresh = async () => {
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.getSubscription();
+    let sub;
+    try {
+      sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    } catch (_) { // Firefox riêng tư / tắt dịch vụ đẩy: không lấy được trạng thái
+      show("Trình duyệt này đang tắt dịch vụ thông báo (chế độ riêng tư hoặc bị chặn). Mở bằng cửa sổ thường hoặc trình duyệt khác.", "none");
+      return;
+    }
     if (Notification.permission === "denied") show("Bạn đã chặn thông báo. Mở Cài đặt của máy → Thông báo → Đồ Án LV để cho phép lại.", "none");
     else if (sub) { await post(box.dataset.bat, sub.toJSON()); show("Máy này đang nhận thông báo: GV duyệt, nhắc hạn mốc, lịch bảo vệ, kết quả.", "on"); }
     else show("Máy này chưa nhận thông báo. Bấm Bật để nhận ngay khi có việc mới, không cần mở email.", "off");
@@ -43,9 +48,10 @@
     refresh();
   });
   off.addEventListener("click", async () => {
-    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
-    if (sub) { await post(box.dataset.tat, { endpoint: sub.endpoint }); await sub.unsubscribe(); }
-    refresh();
+    try {
+      const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+      if (sub) { await post(box.dataset.tat, { endpoint: sub.endpoint }); await sub.unsubscribe(); }
+    } finally { refresh(); }
   });
   test.addEventListener("click", async () => {
     const r = await (await post(box.dataset.thu)).json();

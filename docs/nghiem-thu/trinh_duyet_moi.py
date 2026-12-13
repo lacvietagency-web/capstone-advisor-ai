@@ -19,11 +19,11 @@ BROWSERS = (sys.argv[3] if len(sys.argv) > 3 else "chromium,firefox").split(",")
 OUT.mkdir(parents=True, exist_ok=True)
 SIZES = {"dien-thoai": (390, 844), "may-tinh-bang": (768, 1024), "may-tinh": (1440, 900)}
 PAGES = {
-    None: ["/quen-mat-khau/"],
-    "sv002": ["/de-xuat-de-tai/", "/tien-do/", "/nop-bai/", "/tai-lieu/"],
-    "gv001": ["/huong-dan/", "/hoi-dong-cua-toi/"],
+    None: ["/quen-mat-khau/", "/cai-app/", "/offline/"],
+    "sv002": ["/de-xuat-de-tai/", "/tien-do/", "/nop-bai/", "/tai-lieu/", "/dang-ky-gvhd/", "/doi-mat-khau/"],
+    "gv001": ["/huong-dan/", "/hoi-dong-cua-toi/", "/gv/sv-xin-huong-dan/"],
     "khoa01": ["/khoa/bai-nop/", "/khoa/tien-do/", "/khoa/hoi-dong/", "/khoa/dot/7/", "/khoa/nguoi-dung/",
-               "/khoa/phan-quyen/", "/khoa/danh-muc/", "/khoa/thong-ke/", "/tai-lieu/them/"],
+               "/khoa/phan-quyen/", "/khoa/phan-quyen/menu/", "/khoa/danh-muc/", "/khoa/thong-ke/", "/tai-lieu/them/"],
 }
 results = []
 

@@ -129,6 +129,7 @@ PL = "thesis.tests.PlagiarismEngineTests."
 TF = "thesis.tests.ThesisFlowTests."
 TP = "thesis.tests.ProgressScoreDeferralTests."
 QL = "accounts.tests_quan_ly.QuanLyTests."
+GH = "catalog.tests_gvhd.AdvisorFirstTests."
 SERVER.update({
     "T01": [PP + "test_proposal_creates_private_topic_in_first_free_rank"],
     "T02": [PP + "test_short_description_rejected"],
@@ -164,6 +165,10 @@ SERVER.update({
     "T32": [QL + "test_password_reset_by_email"],
     "T33": [QL + "test_period_submit_deadline_must_follow_registration"],
     "T35": [QL + "test_delete_topic_period_only_when_unused_and_period_list_export"],
+    "T36": [QL + "test_pwa_manifest_service_worker_offline_install"],
+    "T37": [QL + "test_push_bat_gui_va_xoa_thiet_bi_het_han"],
+    "T38": [GH + "test_xin_gvhd_dong_y_moi_chon_duoc_de_tai_cua_gv_do", GH + "test_dot_thuong_khong_hien_muc_gvhd"],
+    "T39": [GH + "test_khoa_tuy_bien_menu_doi_ten_an_sap_xep"],
 })
 # Use case chỉ làm qua trang quản trị: test riêng, mã "UCxx" dùng trong ma trận truy vết bên dưới
 SERVER.update({f"UC{n}": [AC + t] for n, t in (
@@ -182,6 +187,7 @@ TRACE = {
     "UC24": "T01 T02 T03 T04 T05 T06", "UC25": "T19", "UC26": "T19 T20", "UC27": "T11 T12 T34",
     "UC28": "T07 T08 T09 T10 T22", "UC29": "T13 T14 T15", "UC30": "T16 T17", "UC31": "T16 T18", "UC32": "T21",
     "UC33": "T22 T30", "UC34": "T24 T25 T26 T27 T28 T29", "UC35": "T23 T31", "UC36": "T32",
+    "UC37": "T36 T37", "UC38": "T38", "UC39": "T39",
 }
 # Ca chỉ kiểm được trên trình duyệt → mã trong ket-qua.json của browser_checks.py
 BROWSER = {"A03": ["A03"], "A04": ["A04"], "A14": ["A14"], "K10": ["K10"], "K13": ["K13"], "U01": ["U01", "G1"],

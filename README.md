@@ -8,13 +8,21 @@ Khoa CNTT, Trường Đại học Công nghệ Đông Á (EAUT).
 - **Sinh viên:** hồ sơ năng lực (kỹ năng, lĩnh vực quan tâm, giới thiệu, liên hệ), Top 5 đề tài gợi ý kèm điểm thành phần
   (M1 kỹ năng, M3 lĩnh vực, M4 gần nghĩa, M5 LLM) và lý do,
   danh sách đề tài chia tab đủ / chưa đủ điều kiện, đăng ký 3 nguyện vọng (lưu nháp → nộp chính thức → rút về nháp trước hạn),
-  xem kết quả phân công chính thức.
+  tự đề xuất đề tài cho giảng viên (máy cảnh báo trước nếu giống đề tài đang mở hoặc khoá trước), xem kết quả phân công
+  chính thức, nộp báo cáo / slide / mã nguồn theo phiên bản, xem kết quả kiểm tra trùng, lịch bảo vệ và điểm hội đồng.
 - **Giảng viên:** đăng / sửa đề tài (mã tự sinh, mục tiêu, công nghệ, kỹ năng yêu cầu, môn tiên quyết, sức chứa),
   bảng sinh viên chờ duyệt, ngăn kéo phân tích từng sinh viên, đồng ý (kèm nhận xét) hoặc từ chối (bắt buộc lý do), hồ sơ giảng viên;
   cảnh báo đề tài gần trùng với giảng viên khác và gợi ý hướng cải tiến khi giống đề tài khoá trước
-  (dùng cả hướng phát triển mà chính khoá trước đề xuất).
+  (dùng cả hướng phát triển mà chính khoá trước đề xuất); duyệt bài nộp của sinh viên mình hướng dẫn
+  (bài trùng từ 30% phải ghi lý do khi duyệt), chấm điểm trong hội đồng.
 - **Khoa:** bảng điều khiển, nhập Excel 2 bước (kiểm tra → xác nhận), phân công tối ưu ILP / Greedy, xếp tay pha 2,
-  chốt & công bố (đợt đã công bố chỉ còn chế độ xem), thống kê có biểu đồ và bảng số liệu, rà soát đề tài trùng lặp toàn khoa.
+  chốt & công bố (đợt đã công bố chỉ còn chế độ xem), thống kê có biểu đồ và bảng số liệu, rà soát đề tài trùng lặp toàn khoa,
+  quản lý bài nộp, hội đồng bảo vệ (tự xếp tránh GVHD, chặn trùng giờ, gửi lịch, chốt điểm), người dùng (khoá, đặt lại mật khẩu),
+  phân quyền theo nhóm, danh mục, tài liệu tham khảo; xuất Excel ở Thống kê, Phân công, Bài nộp, Hội đồng, Người dùng.
+- **Kiểm tra trùng nội dung bài nộp:** lớp 1 trùng nguyên văn — cụm 8 từ + winnowing (thuật toán của MOSS), % theo số từ nằm
+  trong đoạn trùng, bỏ Tài liệu tham khảo và câu mẫu có ở ≥ 5% đồ án; lớp 2 diễn đạt lại — đoạn 60 từ, Sentence-BERT, cos ≥ 0,88.
+  Kho so sánh: toàn văn đồ án khoá trước (`python manage.py nap_kho_van_ban <thư mục>`, lưu ở `MEDIA_ROOT/kho-van-ban`)
+  và bài nộp của sinh viên khác.
 - **Trợ lý ảo (chatbot RAG, mọi vai):** trả lời theo dữ liệu thật của hệ thống — hướng dẫn quy trình, đề tài đang mở
   (điều kiện, số chỗ, số người chọn NV1), giảng viên, kho đề tài khoá trước kèm hướng phát triển, dữ liệu của chính người hỏi —
   có trích nguồn (thẻ bấm mở đúng trang). Tìm kiếm lai Sentence-BERT + từ khoá (khớp cả khi gõ không dấu).
@@ -67,7 +75,8 @@ capstone-advisor/
 │   ├── llm.py         Gọi LLM theo rubric, bộ nhớ đệm, trộn thứ tự chống thiên lệch vị trí
 │   └── ahp.py         Tính vector trọng số và tỷ số nhất quán CR
 ├── allocate/          Phân công: mô hình ILP (PuLP/CBC), Greedy đối chứng, chỉ số chất lượng, pha 2 xếp tay, công bố
-├── reports/           Thống kê cho Khoa (biểu đồ + bảng số liệu)
+├── reports/           Thống kê cho Khoa (biểu đồ + bảng số liệu), excel.py (xuất Excel dùng chung)
+├── thesis/            Sau phân công: nộp bài, GVHD duyệt, kiểm tra trùng (plagiarism.py), hội đồng, chấm và chốt điểm
 ├── assistant/         Trợ lý ảo: chat.py (truy hồi lai, ngữ cảnh theo vai, gọi LLM, máy kiểm sau trả lời),
 │                      kb/ (hướng dẫn quy trình — mỗi mục "##" là một đoạn tri thức), nhật ký ChatLog
 ├── templates/         Giao diện: base.html (khung chung), components/ (thành phần dùng lại), trang theo ứng dụng
@@ -84,7 +93,7 @@ capstone-advisor/
 
 ## Kiểm thử
 ```bash
-python manage.py test        # 267 ca: nghiệp vụ SV/GV/Khoa, phân quyền, AHP, ILP, nhập Excel, đề tài trùng, trợ lý ảo, giao diện
+python manage.py test        # 296 ca: nghiệp vụ SV/GV/Khoa, phân quyền, AHP, ILP, nhập Excel, đề tài trùng, trợ lý ảo, giao diện
 ruff check .                 # kiểm tra phong cách mã + độ phức tạp hàm (McCabe ≤ 10)
 ```
 Thực nghiệm cho báo cáo: xem `experiments/README.md`.

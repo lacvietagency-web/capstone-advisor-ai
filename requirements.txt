@@ -6,6 +6,7 @@ mysqlclient>=2.2 ; platform_system != "Windows"   # MySQL; trên Windows nếu c
 sentence-transformers>=3.0
 torch>=2.2   # bản CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu
 openpyxl>=3.1
+pypdf>=5   # rút chữ báo cáo PDF để kiểm tra trùng nội dung bài nộp
 defusedxml>=0.7   # openpyxl tự dùng để chặn XML bomb khi đọc tệp Excel tải lên
 ruff>=0.6   # kiểm tra & định dạng code (chỉ cần khi phát triển)
 scipy

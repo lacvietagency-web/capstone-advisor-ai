@@ -108,6 +108,7 @@ TEMPLATES = [
                 "catalog.context.current_period",
                 "catalog.context.assets",
                 "accounts.perms.context",
+                "accounts.menu.context",
             ],
         },
     },

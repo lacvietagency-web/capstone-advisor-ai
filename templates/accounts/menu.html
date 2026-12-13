@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Tuỳ biến menu — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><a href="{% url 'group_list' %}">Phân quyền</a><span>Tuỳ biến menu</span></nav>
+    <h1>Tuỳ biến menu</h1>
+    <p class="at-page-desc">Đổi tên, sắp xếp (số nhỏ đứng trước), ẩn mục menu. Ẩn chỉ bỏ khỏi menu, không thu quyền; ai thấy mục nào vẫn theo vai trò và nhóm quyền.</p>
+  </div>
+  <div class="at-page-actions">
+    <form method="post" data-at-busy>{% csrf_token %}<button class="btn btn-secondary" name="action" value="mac_dinh" type="submit">Về mặc định</button></form>
+  </div>
+</header>
+<form method="post" data-at-busy>
+  {% csrf_token %}
+  <div class="at-table-wrap at-panel at-panel--flush at-mb-4">
+    <table class="at-table">
+      <thead><tr><th>Mục</th><th>Dành cho</th><th>Tên hiển thị</th><th>Thứ tự</th><th class="text-center">Ẩn</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td>{% include "components/icon.html" with name=r.it.icon %} {{ r.it.label }}{% if r.changed %} <span class="at-badge at-badge--info">Đã sửa</span>{% endif %}</td>
+            <td class="at-secondary">{{ r.it.who }}</td>
+            <td><input class="form-control form-control-sm" name="label-{{ r.it.key }}" value="{{ r.label }}" maxlength="60" aria-label="Tên hiển thị của {{ r.it.label }}"></td>
+            <td><input class="form-control form-control-sm at-num" type="number" name="order-{{ r.it.key }}" value="{{ r.order }}" min="-999" max="999" style="width:6rem" aria-label="Thứ tự của {{ r.it.label }}"></td>
+            <td class="text-center">{% if r.locked %}<span class="at-secondary">luôn hiện</span>{% else %}<input class="form-check-input" type="checkbox" name="an-{{ r.it.key }}"{% if r.hidden %} checked{% endif %} aria-label="Ẩn {{ r.it.label }}">{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="at-form-actions"><a class="btn btn-secondary" href="{% url 'group_list' %}">Huỷ</a><button class="btn btn-primary" type="submit">Lưu menu</button></div>
+</form>
+{% endblock %}

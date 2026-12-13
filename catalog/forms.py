@@ -159,7 +159,7 @@ class PreferenceForm(forms.Form):
     nv2 = forms.ModelChoiceField(Topic.objects.none(), label="Nguyện vọng 2", required=False, empty_label=PICK)
     nv3 = forms.ModelChoiceField(Topic.objects.none(), label="Nguyện vọng 3", required=False, empty_label=PICK)
 
-    def __init__(self, *args, topics=None, student=None, **kw):
+    def __init__(self, *args, topics=None, student=None, lecturers=None, **kw):
         super().__init__(*args, **kw)
         self.student = student
         if topics is not None:
@@ -168,6 +168,8 @@ class PreferenceForm(forms.Form):
             qs = Topic.objects.filter(Q(status=Topic.Status.OPEN) | Q(proposed_by=student))
         else:
             qs = Topic.objects.filter(status=Topic.Status.OPEN)
+        if lecturers is not None:  # đợt "Đăng ký GVHD trước": chỉ đề tài của GV đã đồng ý nhận SV
+            qs = qs.filter(lecturer_id__in=lecturers)
         if student is not None:  # chỉ hiện đề tài SV đủ điều kiện (lọc cứng) — khỏi chọn xong mới báo lỗi
             from recommend.engine import Profile, eligible
 
@@ -262,9 +264,11 @@ class TopicProposalForm(AtlasForm, forms.ModelForm):
             "fields": forms.CheckboxSelectMultiple,
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, lecturers=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["lecturer"].label_from_instance = lambda lec: f"{lec.academic_title} {lec}".strip()
+        if lecturers is not None:  # đợt "Đăng ký GVHD trước": chỉ đề xuất với GV đã đồng ý nhận
+            self.fields["lecturer"].queryset = self.fields["lecturer"].queryset.filter(pk__in=lecturers)
         self.fields["fields"].queryset = Field.objects.order_by("name")
 
     def clean_description(self):
@@ -359,6 +363,7 @@ class RegistrationPeriodForm(forms.ModelForm):
             "min_gpa",
             "max_failed_courses",
             "require_tuition_paid",
+            "advisor_first",
             "submit_deadline",
             "advisor_weight",
         ]

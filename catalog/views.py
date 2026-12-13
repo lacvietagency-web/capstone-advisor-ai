@@ -28,7 +28,17 @@ from .forms import (
     TopicProposalForm,
     TopicSkillFormSet,
 )
-from .models import ArchivedTopic, AuditLog, Field, Lecturer, Preference, RegistrationPeriod, Student, Topic
+from .models import (
+    ArchivedTopic,
+    AuditLog,
+    Field,
+    Lecturer,
+    Preference,
+    RegistrationPeriod,
+    Student,
+    Topic,
+    accepted_lecturer_ids,
+)
 from .quan_ly import related_references
 from .services import (
     annotate_topics_nv1,
@@ -219,7 +229,10 @@ def student_preferences(request):
         AuditLog.objects.create(user=request.user, action="withdraw_preferences", entity="Preference", entity_id=st.pk)
         messages.success(request, f"Đã rút {n} nguyện vọng về bản nháp — sửa xong nhớ nộp lại trước khi đợt đóng.")
         return redirect("student_preferences")
-    form = PreferenceForm(request.POST or None, initial=_initial_preferences(request, st, period), student=st)
+    lecturers = accepted_lecturer_ids(st, period)
+    form = PreferenceForm(
+        request.POST or None, initial=_initial_preferences(request, st, period), student=st, lecturers=lecturers
+    )
     if request.method == "POST" and form.is_valid():
         submit = action != "draft"
         _save_preferences(request, st, period, form, submit)
@@ -241,7 +254,14 @@ def student_preferences(request):
     topic_checks = {
         tid: _checklist(st, r.topic, remaining_capacity(r.topic, period), period) for tid, r in scores.items()
     }
-    context = {"period": period, "form": form, "top5": top5, "scores": scores, "topic_checks": topic_checks}
+    context = {
+        "period": period,
+        "form": form,
+        "top5": top5,
+        "scores": scores,
+        "topic_checks": topic_checks,
+        "advisor_gate": None if lecturers is None else len(lecturers),
+    }
     return render(request, "catalog/student_preferences.html", {**context, **_preference_rows(st, period, scores)})
 
 
@@ -304,7 +324,12 @@ def student_propose(request):
     blocked = period.unmet_conditions(st) if period else []
     if request.method == "POST" and request.POST.get("action") == "huy":
         return _withdraw_proposal(request, st, period)
-    form = TopicProposalForm(request.POST or None) if period and not blocked and not active else None
+    lecturers = accepted_lecturer_ids(st, period)
+    if lecturers is not None and not lecturers:  # đợt "Đăng ký GVHD trước" mà chưa GV nào nhận
+        blocked = blocked + ["Đợt này cần được giảng viên đồng ý hướng dẫn trước (mục Đăng ký GVHD)"]
+    form = (
+        TopicProposalForm(request.POST or None, lecturers=lecturers) if period and not blocked and not active else None
+    )
     ctx = {"period": period, "rows": rows, "active": active, "blocked": blocked, "form": form}
     if request.method == "POST" and form is not None and form.is_valid():
         if not request.POST.get("xac_nhan") and getattr(settings, "RECOMMEND_SEMANTIC", True):

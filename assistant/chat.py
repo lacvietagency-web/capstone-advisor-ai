@@ -169,9 +169,11 @@ ROLE_PAGES = {
         "student_propose",
         "student_progress",
         "student_thesis",
+        "student_advisors",
         "reference_list",
         "topic_list",
         "password_change",
+        "pwa_install",
     },
     "LECTURER": {
         "home",
@@ -181,9 +183,11 @@ ROLE_PAGES = {
         "lecturer_profile",
         "lecturer_advisees",
         "my_councils",
+        "lecturer_advisor_requests",
         "reference_list",
         "topic_list",
         "password_change",
+        "pwa_install",
     },
     "ADMIN": {
         "home",
@@ -199,9 +203,11 @@ ROLE_PAGES = {
         "catalog_manage",
         "user_list",
         "group_list",
+        "menu_manage",
         "reference_list",
         "topic_list",
         "password_change",
+        "pwa_install",
     },
 }
 

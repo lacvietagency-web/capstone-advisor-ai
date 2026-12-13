@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}SV xin hướng dẫn — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>SV xin hướng dẫn</span></nav>
+    <h1>Sinh viên xin hướng dẫn</h1>
+    {% if period %}<p class="at-page-desc">{{ period }} · đã đồng ý <span class="at-num">{{ accepted_n }}</span> sinh viên, chỉ tiêu <span class="at-num">{{ lecturer.max_students }}</span>. Phân công cuối đợt không vượt chỉ tiêu.</p>{% endif %}
+  </div>
+</header>
+{% if not period or not period.advisor_first and not pending and not decided %}
+  {% include "components/empty.html" with title="Đợt hiện tại không dùng đăng ký GVHD trước" desc="Sinh viên chọn thẳng đề tài của thầy/cô; thầy/cô duyệt ở mục Đề tài của tôi." %}
+{% else %}
+<section class="at-panel at-mb-4">
+  <div class="at-panel-header"><div><h2>Chờ thầy/cô trả lời</h2></div></div>
+  {% for r in pending %}
+    <div class="at-row at-row--between at-row--top{% if not forloop.first %} at-mt-4{% endif %}">
+      <div class="at-grow">
+        <strong>{{ r.student.user.get_full_name }}</strong> <span class="at-secondary at-num">{{ r.student.student_code }}</span> · NV{{ r.rank }}
+        <div class="at-secondary">{{ r.student.major }} · GPA <span class="at-num">{{ r.student.gpa|floatformat:2 }}</span></div>
+        {% if r.message %}<div class="at-mt-1">“{{ r.message }}”</div>{% endif %}
+        {% if r.student.about %}<div class="at-secondary at-mt-1">{{ r.student.about|truncatechars:240 }}</div>{% endif %}
+      </div>
+      <div class="at-stack">
+        <form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}"><button class="btn btn-primary btn-sm" name="action" value="dong_y" type="submit">{% include "components/icon.html" with name="check" %}Đồng ý</button></form>
+        <details>
+          <summary class="btn btn-secondary btn-sm">Từ chối</summary>
+          <form method="post" class="at-mt-2" data-at-busy>{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}">
+            <label class="form-label at-required" for="ly-do-{{ r.pk }}">Lý do</label>
+            <textarea class="form-control" id="ly-do-{{ r.pk }}" name="reason" rows="2" required></textarea>
+            <button class="btn btn-secondary btn-sm at-mt-2" name="action" value="tu_choi" type="submit">Gửi từ chối</button>
+          </form>
+        </details>
+      </div>
+    </div>
+  {% empty %}
+    <p class="at-secondary at-mb-0">Không có đăng ký nào đang chờ.</p>
+  {% endfor %}
+</section>
+{% if decided %}
+<div class="at-table-wrap at-panel at-panel--flush">
+  <table class="at-table">
+    <thead><tr><th>Sinh viên</th><th>NV</th><th>Trạng thái</th><th>Lý do từ chối</th></tr></thead>
+    <tbody>
+      {% for r in decided %}
+        <tr>
+          <td><strong>{{ r.student.user.get_full_name }}</strong><br><span class="at-secondary at-num">{{ r.student.student_code }}</span></td>
+          <td class="at-num">{{ r.rank }}</td>
+          <td>{% include "components/status.html" with status=r.status label=r.get_status_display %}</td>
+          <td>{{ r.reject_reason }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

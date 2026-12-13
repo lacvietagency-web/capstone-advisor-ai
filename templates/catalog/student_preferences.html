@@ -20,6 +20,7 @@
     </div>
   </header>
 
+  {% if advisor_gate is not None %}<div class="at-mb-4">{% if advisor_gate %}{% include "components/note.html" with kind="neutral" icon="user-check" title="Đợt này đăng ký GVHD trước" text="Danh sách chỉ có đề tài của giảng viên đã đồng ý hướng dẫn bạn. Muốn thêm giảng viên, vào mục Đăng ký GVHD." %}{% else %}{% include "components/note.html" with kind="warning" icon="user-check" title="Bạn cần được giảng viên nhận hướng dẫn trước" text="Đợt này xin giảng viên hướng dẫn trước, giảng viên đồng ý thì mới chọn được đề tài của giảng viên đó. Vào mục Đăng ký GVHD để gửi đăng ký." %}{% endif %}</div>{% endif %}
   {# Thẻ đợt đăng ký tích hợp thông báo trạng thái #}
   <div class="period-status-card">
     <div class="period-left">

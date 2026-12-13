@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký GVHD — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Đăng ký GVHD</span></nav>
+    <h1>Đăng ký giảng viên hướng dẫn</h1>
+    <p class="at-page-desc">Đợt này bạn xin giảng viên hướng dẫn trước (tối đa 3 người). Giảng viên đồng ý thì bạn chọn nguyện vọng trong các đề tài của giảng viên đó hoặc đề xuất đề tài riêng.</p>
+  </div>
+  {% if accepted %}<div class="at-page-actions"><a class="btn btn-primary" href="{% url 'student_preferences' %}">{% include "components/icon.html" with name="bookmark" %}Chọn nguyện vọng</a></div>{% endif %}
+</header>
+{% if off %}
+  {% url 'student_preferences' as u %}{% include "components/empty.html" with title="Đợt hiện tại không cần đăng ký GVHD trước" desc="Bạn chọn thẳng đề tài ở mục Nguyện vọng; chọn đề tài là chọn luôn giảng viên." primary_url=u primary_label="Nguyện vọng" %}
+{% else %}
+<div class="at-grid">
+  <div class="at-col-7 at-stack">
+    {% if blocked %}{% include "components/note.html" with kind="warning" icon="triangle-alert" title="Bạn chưa đủ điều kiện đăng ký đồ án đợt này" text=blocked|join:"; " %}{% endif %}
+    <section class="at-panel">
+      <div class="at-panel-header"><div><h2>Giảng viên bạn đã đăng ký</h2></div></div>
+      {% for r in reqs %}
+        <div class="at-row at-row--between at-row--top{% if not forloop.first %} at-mt-3{% endif %}">
+          <div class="at-grow">
+            <strong>NV{{ r.rank }}. {{ r.lecturer.academic_title }} {{ r.lecturer }}</strong>
+            {% if r.message %}<div class="at-secondary at-mt-1">Lời nhắn: {{ r.message }}</div>{% endif %}
+            {% if r.status == "REJECTED" and r.reject_reason %}<div class="at-error">Lý do: {{ r.reject_reason }}</div>{% endif %}
+          </div>
+          <div class="at-row">
+            {% include "components/status.html" with status=r.status label=r.get_status_display %}
+            {% if r.status == "PENDING" %}<form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="rut"><input type="hidden" name="id" value="{{ r.pk }}"><button class="btn btn-secondary btn-sm" type="submit">Rút</button></form>{% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <p class="at-secondary at-mb-0">Bạn chưa đăng ký giảng viên nào.</p>
+      {% endfor %}
+    </section>
+    {% if can_add %}
+    <form class="at-panel" method="post" data-at-busy>
+      <div class="at-panel-header"><div><h2>Đăng ký thêm giảng viên</h2></div></div>
+      {% csrf_token %}
+      <div class="at-field">
+        <label class="form-label at-required" for="gv">Giảng viên</label>
+        <select class="form-select" id="gv" name="lecturer" required>
+          <option value="">Chọn giảng viên…</option>
+          {% for l in lecturers %}<option value="{{ l.pk }}">{{ l.academic_title }} {{ l }} · đã nhận {{ l.nhan }}/{{ l.max_students }}{% if l.fields.all %} · {{ l.fields.all|join:", " }}{% endif %}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="at-field">
+        <label class="form-label" for="msg">Lời nhắn cho giảng viên</label>
+        <textarea class="form-control" id="msg" name="message" rows="3" maxlength="1000"></textarea>
+      </div>
+      <div class="at-form-actions"><button class="btn btn-primary" type="submit">Gửi đăng ký</button></div>
+    </form>
+    {% endif %}
+  </div>
+  <div class="at-col-5">
+    {% include "components/note.html" with kind="neutral" title="Đồng ý không phải là giữ chỗ" text="Cuối đợt Khoa chạy phân công tối ưu: mỗi bạn được xếp đúng một đề tài, không giảng viên nào vượt chỉ tiêu. Được nhiều giảng viên đồng ý thì bạn có nhiều đề tài để chọn hơn." %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

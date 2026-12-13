@@ -7,7 +7,7 @@
     <h1>Phân quyền</h1>
     <p class="at-page-desc">Tài khoản Khoa có mọi quyền. Tạo nhóm quyền để giao thêm việc cho giảng viên hoặc cán bộ, ví dụ thư ký hội đồng, giáo vụ.</p>
   </div>
-  <div class="at-page-actions"><a class="btn btn-primary" href="{% url 'group_new' %}">{% include "components/icon.html" with name="plus" %}Thêm nhóm quyền</a></div>
+  <div class="at-page-actions"><a class="btn btn-secondary" href="{% url 'menu_manage' %}">{% include "components/icon.html" with name="list" %}Tuỳ biến menu</a><a class="btn btn-primary" href="{% url 'group_new' %}">{% include "components/icon.html" with name="plus" %}Thêm nhóm quyền</a></div>
 </header>
 {% if rows %}
   <div class="at-list">

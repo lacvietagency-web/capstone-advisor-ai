@@ -122,3 +122,12 @@ Bài đã được duyệt có thể được Khoa đưa vào mục Tài liệu 
 
 ## Phân quyền riêng từng người {user_list group_list}
 Ngoài nhóm quyền, Khoa có thể cấp quyền riêng cho một người ở trang sửa người dùng, mục "Quyền riêng (ngoài nhóm)". Quyền của một người = quyền của các nhóm chứa người đó cộng quyền riêng.
+
+## Đăng ký giảng viên hướng dẫn trước {student_advisors lecturer_advisor_requests student_preferences}
+Khoa bật theo từng đợt ở form đợt, mục "Quy trình đăng ký": "Sinh viên đăng ký GVHD trước khi chọn đề tài". Đợt bật chế độ này thì sinh viên vào mục "Đăng ký GVHD", xin tối đa 3 giảng viên theo thứ tự, kèm lời nhắn; được rút đăng ký đang chờ. Giảng viên nhận email, vào mục "SV xin hướng dẫn" để Đồng ý hoặc Từ chối (bắt buộc ghi lý do). Giảng viên đồng ý thì sinh viên mới chọn được nguyện vọng trong các đề tài của giảng viên đó, hoặc đề xuất đề tài riêng với giảng viên đó. Đồng ý không phải giữ chỗ: cuối đợt Khoa vẫn chạy phân công tối ưu, mỗi sinh viên một đề tài, không giảng viên nào vượt chỉ tiêu; được nhiều giảng viên đồng ý thì có nhiều đề tài để chọn hơn. Đợt không bật chế độ này thì sinh viên chọn thẳng đề tài như bình thường.
+
+## Tuỳ biến menu {menu_manage group_list}
+Tài khoản Khoa vào "Phân quyền" → "Tuỳ biến menu" để đổi tên mục menu, đổi thứ tự (số nhỏ đứng trước) và ẩn mục. Ẩn chỉ bỏ khỏi menu, không thu quyền; ai thấy mục nào vẫn theo vai trò và nhóm quyền. Mục Tổng quan và Phân quyền luôn hiện. Nút "Về mặc định" bỏ mọi thay đổi.
+
+## Thông báo đẩy về điện thoại {password_change pwa_install}
+Ngoài email, hệ thống báo thẳng về điện thoại (GV duyệt, nhắc hạn mốc, lịch bảo vệ, kết quả…). Cách bật: vào "Cài đặt" → "Bật thông báo" → cho phép. iPhone: cần iOS 16.4 trở lên, phải cài app vào màn hình chính (Safari → Chia sẻ → Thêm vào MH chính) rồi mở từ biểu tượng app mới bật được. Android và máy tính: bật ngay trên Chrome, Edge, Firefox. Nút "Gửi thử" để kiểm tra, "Tắt trên máy này" để thôi nhận.

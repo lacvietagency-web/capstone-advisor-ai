@@ -259,6 +259,8 @@ class RegistrationPeriod(models.Model):
     advisor_weight = models.PositiveSmallIntegerField(
         "Trọng số điểm GVHD (%)", default=0, validators=[MaxValueValidator(100)]
     )
+    # quy trình kiểu trường: SV xin GVHD trước, GV đồng ý → SV mới chọn đề tài của GV đó; phân công vẫn chạy ILP
+    advisor_first = models.BooleanField("Sinh viên đăng ký GVHD trước khi chọn đề tài", default=False)
 
     class Meta:
         verbose_name = verbose_name_plural = "Đợt đăng ký"
@@ -323,6 +325,42 @@ class Preference(models.Model):
 
     def __str__(self):
         return f"{self.student} · NV{self.rank}: {self.topic}"
+
+
+class AdvisorRequest(models.Model):
+    """Đợt "Đăng ký GVHD trước": SV xin tối đa 3 GV (xếp thứ tự). GV đồng ý = SV được chọn đề tài / đề xuất đề tài
+    với GV đó. Đồng ý không giữ chỗ: phân công ILP cuối đợt vẫn không vượt chỉ tiêu của GV."""
+
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="advisor_requests")
+    lecturer = models.ForeignKey(Lecturer, on_delete=models.CASCADE, related_name="advisor_requests")
+    period = models.ForeignKey(RegistrationPeriod, on_delete=models.CASCADE, related_name="advisor_requests")
+    rank = models.PositiveSmallIntegerField("Thứ tự", validators=[MinValueValidator(1), MaxValueValidator(3)])
+    message = models.TextField("Lời nhắn cho giảng viên", blank=True)
+    status = models.CharField("Trạng thái", max_length=10, choices=Preference.Status.choices, default="PENDING")
+    reject_reason = models.TextField("Lý do từ chối", blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = verbose_name_plural = "Đăng ký GVHD"
+        constraints = [
+            models.UniqueConstraint(fields=["student", "period", "lecturer"], name="uniq_advisor_request"),
+            models.UniqueConstraint(fields=["student", "period", "rank"], name="uniq_advisor_request_rank"),
+        ]
+
+    def __str__(self):
+        return f"{self.student} → {self.lecturer} (NV{self.rank})"
+
+
+def accepted_lecturer_ids(student, period):
+    """None = đợt không yêu cầu đăng ký GVHD trước; ngược lại: id các GV đã đồng ý nhận SV (có thể rỗng)."""
+    if period is None or not period.advisor_first:
+        return None
+    return set(
+        AdvisorRequest.objects.filter(student=student, period=period, status="ACCEPTED").values_list(
+            "lecturer_id", flat=True
+        )
+    )
 
 
 class ArchivedTopic(models.Model):

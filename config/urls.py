@@ -4,10 +4,12 @@ from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from django.views.generic import TemplateView
 
+from accounts import menu
 from accounts import quan_ly as aq
 from accounts.views import CaiDatView, DangNhapView, home, root
 from allocate import views as av
 from assistant import views as asv
+from catalog import gvhd
 from catalog import quan_ly as cq
 from catalog import views as cv
 from config import pwa
@@ -42,6 +44,8 @@ urlpatterns = [
     path("ho-so/", cv.student_profile, name="student_profile"),
     path("nguyen-vong/", cv.student_preferences, name="student_preferences"),
     path("de-xuat-de-tai/", cv.student_propose, name="student_propose"),
+    path("dang-ky-gvhd/", gvhd.student_advisors, name="student_advisors"),
+    path("gv/sv-xin-huong-dan/", gvhd.lecturer_advisor_requests, name="lecturer_advisor_requests"),
     path("ket-qua/", av.student_allocation_result, name="student_allocation_result"),
     path("de-tai/", cv.lecturer_topics, name="lecturer_topics"),
     path("de-tai/them/", cv.lecturer_topic_edit, name="lecturer_topic_new"),
@@ -80,6 +84,7 @@ urlpatterns = [
     path("khoa/nguoi-dung/<int:pk>/", aq.user_edit, name="user_edit"),
     path("khoa/phan-quyen/", aq.group_list, name="group_list"),
     path("khoa/phan-quyen/them/", aq.group_edit, name="group_new"),
+    path("khoa/phan-quyen/menu/", menu.menu_manage, name="menu_manage"),
     path("khoa/phan-quyen/<int:pk>/", aq.group_edit, name="group_edit"),
     # quên mật khẩu: gửi liên kết đặt lại qua email (Django có sẵn)
     path(

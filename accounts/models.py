@@ -58,3 +58,19 @@ class PushSubscription(models.Model):
 
     def __str__(self):
         return f"{self.user} · {self.user_agent[:40]}"
+
+
+class MenuOverride(models.Model):
+    """Khoa tuỳ biến một mục menu (trang Phân quyền → Tuỳ biến menu): đổi tên, thứ tự, ẩn. Không có dòng = mặc định.
+    Ẩn chỉ bỏ khỏi menu, KHÔNG thu quyền: quyền vẫn do vai trò và Nhóm quyền quyết định."""
+
+    key = models.CharField(max_length=40, unique=True)
+    label = models.CharField("Tên hiển thị", max_length=60, blank=True)
+    order = models.SmallIntegerField("Thứ tự", null=True, blank=True)
+    hidden = models.BooleanField("Ẩn", default=False)
+
+    class Meta:
+        verbose_name = verbose_name_plural = "Tuỳ biến menu"
+
+    def __str__(self):
+        return self.key

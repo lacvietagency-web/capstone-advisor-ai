@@ -13,7 +13,7 @@ from django.utils import timezone
 from accounts.notify import notify
 from accounts.perms import can
 from allocate.models import Allocation
-from catalog.models import AuditLog, RegistrationPeriod
+from catalog.models import AdvisorRequest, AuditLog, RegistrationPeriod
 
 from . import plagiarism
 from .models import Council, CouncilMember, Defense, Deferral, Grade, Milestone, ProgressReport, Submission
@@ -478,7 +478,7 @@ def _student_notice(st):
 
     a = current_allocation(st)
     if not a:
-        return None
+        return _advisor_notice_student(st)
     card = {"title": "Đồ án của bạn", "url": reverse("student_thesis"), "label": "Nộp bài, bảo vệ"}
     if is_deferred(a):
         return {**card, "text": f"Đồ án đang bảo lưu: {a.deferral.reason}"}
@@ -500,6 +500,28 @@ def _student_notice(st):
     if a.period.submit_deadline:
         text += f" Hạn nộp {timezone.localtime(a.period.submit_deadline):%H:%M %d/%m/%Y}."
     return {**card, "text": text}
+
+
+def _advisor_notice_student(st):
+    """Đợt "Đăng ký GVHD trước" đang nhận đăng ký mà SV chưa được GV nào đồng ý → nhắc ở trang chủ."""
+    from django.urls import reverse
+
+    period = (
+        RegistrationPeriod.objects.filter(status=RegistrationPeriod.Status.OPEN, advisor_first=True)
+        .order_by("-start_at")
+        .first()
+    )
+    if not period or not period.is_accepting:
+        return None
+    if AdvisorRequest.objects.filter(student=st, period=period, status="ACCEPTED").exists():
+        return None
+    waiting = AdvisorRequest.objects.filter(student=st, period=period, status="PENDING").count()
+    text = (
+        f"Bạn đã xin {waiting} giảng viên, đang chờ trả lời."
+        if waiting
+        else "Đợt này cần xin giảng viên hướng dẫn trước khi chọn đề tài."
+    )
+    return {"title": "Đăng ký GVHD", "text": text, "url": reverse("student_advisors"), "label": "Đăng ký GVHD"}
 
 
 def _lecturer_notice(lec):
@@ -525,6 +547,17 @@ def _lecturer_notice(lec):
         + ([f"{progress} báo cáo tiến độ chờ nhận xét"] if progress else [])
         + ([f"{to_grade} hội đồng đang chấm"] if to_grade else [])
     )
+    asks = AdvisorRequest.objects.filter(
+        lecturer=lec, status="PENDING", period__status=RegistrationPeriod.Status.OPEN
+    ).count()
+    if asks and not parts:
+        return {
+            "title": "Việc cần làm",
+            "text": f"{asks} sinh viên xin thầy/cô hướng dẫn.",
+            "url": reverse("lecturer_advisor_requests"),
+            "label": "Trả lời",
+        }
+    parts += [f"{asks} sinh viên xin hướng dẫn"] if asks else []
     if not parts:
         return None
     url = reverse("lecturer_advisees") if waiting or progress else reverse("my_councils")

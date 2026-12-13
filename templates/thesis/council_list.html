@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Hội đồng bảo vệ — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Hội đồng bảo vệ</span></nav>
+    <h1>Hội đồng bảo vệ</h1>
+    {% if period %}<p class="at-page-desc">{{ period.name }} · {{ eligible|length }} sinh viên đủ điều kiện bảo vệ (bài đã được GVHD duyệt), {{ waiting|length }} chưa có hội đồng</p>{% endif %}
+  </div>
+  {% if period %}
+    <div class="at-page-actions">
+      {% if waiting and councils %}
+        <form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="dot" value="{{ period.pk }}"><input type="hidden" name="action" value="tu-xep">
+          <button type="submit" class="btn btn-secondary">{% include "components/icon.html" with name="wand-sparkles" %}Tự xếp {{ waiting|length }} sinh viên</button></form>
+      {% endif %}
+      <a class="btn btn-primary" href="{% url 'council_new' %}?dot={{ period.pk }}">{% include "components/icon.html" with name="plus" %}Thêm hội đồng</a>
+    </div>
+  {% endif %}
+</header>
+{% if not period %}
+  {% include "components/empty.html" with title="Chưa có đợt nào công bố phân công" desc="Hội đồng được lập sau khi công bố phân công và GVHD duyệt bài." %}
+{% else %}
+  <div class="at-toolbar">{% include "components/period_pick.html" %}</div>
+  {% if councils %}
+    <div class="at-list">
+      {% for c in councils %}
+        <a class="at-item" href="{% url 'council_detail' c.pk %}">
+          <div class="at-row at-row--between">
+            <strong>{{ c.name }}</strong>
+            {% if c.locked_at %}{% include "components/status.html" with status="PUBLISHED" label="Đã chốt điểm" %}{% elif c.published_at %}{% include "components/status.html" with status="OPEN" label="Đã gửi lịch" %}{% else %}{% include "components/status.html" with kind="neutral" label="Nháp" %}{% endif %}
+          </div>
+          <div class="at-meta at-mt-2">
+            <span>Phòng {{ c.room }}</span><span class="at-num">{{ c.start_time|time:"H:i" }} {{ c.date|date:"d/m/Y" }}</span>
+            <span>{{ c.defenses.all|length }} sinh viên</span><span>{{ c.members.all|length }} thành viên</span>
+          </div>
+          <div class="at-secondary at-mt-2">{% for m in c.members.all %}{{ m.get_role_display }}: {{ m.lecturer }}{% if not forloop.last %} · {% endif %}{% endfor %}</div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% url 'council_new' as new_url %}
+    {% include "components/empty.html" with title="Chưa có hội đồng nào trong đợt này" desc="Thêm hội đồng, rồi bấm Tự xếp để chia sinh viên đủ điều kiện vào các hội đồng." primary_url=new_url primary_label="Thêm hội đồng" %}
+  {% endif %}
+{% endif %}
+{% endblock %}

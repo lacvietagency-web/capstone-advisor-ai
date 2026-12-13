@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Hướng dẫn đồ án — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Hướng dẫn đồ án</span></nav>
+    <h1>Sinh viên tôi hướng dẫn</h1>
+    <p class="at-page-desc">{{ rows|length }} sinh viên có phân công chính thức{% if waiting %} · <strong>{{ waiting }} bài chờ duyệt</strong>{% endif %}</p>
+  </div>
+</header>
+{% if rows %}
+  <div class="at-table-wrap at-panel at-panel--flush">
+    <table class="at-table">
+      <thead><tr><th>Sinh viên</th><th>Đề tài</th><th class="text-center">Lần nộp</th><th>Trạng thái</th><th>Trùng</th><th></th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td><strong>{{ r.alloc.student.user.get_full_name }}</strong><br><span class="at-secondary at-num">{{ r.alloc.student.student_code }}</span></td>
+            <td>{{ r.alloc.topic.title }}<br><span class="at-secondary">{{ r.alloc.period.name }}</span></td>
+            <td class="at-num text-center">{{ r.n }}</td>
+            <td>{% if r.last %}{% include "components/status.html" with status=r.last.status label=r.last.get_status_display %}{% else %}<span class="at-badge">Chưa nộp</span>{% endif %}</td>
+            <td>{% if r.last.check_status == "DONE" %}{% include "components/sim.html" with v=r.last.similarity %}{% elif r.last %}<span class="at-secondary">{{ r.last.get_check_status_display }}</span>{% endif %}</td>
+            <td class="text-end">{% if r.last %}<a class="btn btn-secondary btn-sm" href="{% url 'submission_detail' r.last.pk %}">{% if r.last.status == "PENDING" %}Xem và duyệt{% else %}Xem{% endif %}</a>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {% include "components/empty.html" with title="Chưa có sinh viên được phân công chính thức" desc="Danh sách hiện sau khi Khoa công bố kết quả phân công." %}
+{% endif %}
+{% endblock %}

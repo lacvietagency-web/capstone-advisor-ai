@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Nộp bài đồ án — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Nộp bài</span></nav>
+    <h1>Nộp bài đồ án</h1>
+    {% if alloc %}<p class="at-page-desc">{{ alloc.topic.title }} · GVHD {{ alloc.topic.lecturer.academic_title }} {{ alloc.topic.lecturer }}</p>{% endif %}
+  </div>
+</header>
+
+{% if not alloc %}
+  {% include "components/empty.html" with title="Chưa có đề tài chính thức" desc=blocked primary_url="/ket-qua/" primary_label="Xem kết quả phân công" %}
+{% else %}
+<div class="at-grid">
+  <div class="at-col-7 at-stack">
+    {% if defense %}
+      <section class="at-panel">
+        <div class="at-panel-header"><div><h2>Bảo vệ đồ án</h2></div>{% if defense.council.locked_at %}{% include "components/status.html" with status="PUBLISHED" label="Đã có điểm" %}{% endif %}</div>
+        {% if defense.council.published_at %}
+          <dl class="at-kv">
+            <dt>Hội đồng</dt><dd>{{ defense.council.name }}</dd>
+            <dt>Phòng</dt><dd>{{ defense.council.room }}</dd>
+            <dt>Thời gian</dt><dd><span class="at-num">{{ defense.start|time:"H:i" }}</span>, ngày <span class="at-num">{{ defense.council.date|date:"d/m/Y" }}</span> (thứ tự {{ defense.order }})</dd>
+            {% if defense.council.locked_at %}<dt>Điểm hội đồng</dt><dd><strong class="at-num">{{ defense.final_score }}</strong> / 10</dd>{% endif %}
+          </dl>
+        {% else %}
+          <p class="at-secondary at-mb-0">Bạn đã được xếp hội đồng. Lịch bảo vệ sẽ hiện ở đây khi Khoa gửi lịch.</p>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if form %}
+      <form class="at-panel" method="post" enctype="multipart/form-data" data-at-busy>
+        <div class="at-panel-header"><div><h2>{% if subs %}Nộp lại (lần {{ subs|length|add:1 }}){% else %}Nộp báo cáo{% endif %}</h2></div>
+          {% if alloc.period.submit_deadline %}<p>Hạn nộp <span class="at-num">{{ alloc.period.submit_deadline|date:"H:i d/m/Y" }}</span></p>{% endif %}</div>
+        {% csrf_token %}
+        {% for e in form.non_field_errors %}<div class="at-error at-mb-2">{{ e }}</div>{% endfor %}
+        {% for f in form %}{% include "components/field.html" %}{% endfor %}
+        <div class="at-form-actions"><button type="submit" class="btn btn-primary">{% include "components/icon.html" with name="cloud-upload" %}Nộp bài</button></div>
+      </form>
+    {% elif blocked %}
+      {% include "components/note.html" with kind="neutral" title="Không nộp thêm được" text=blocked %}
+    {% endif %}
+  </div>
+
+  <div class="at-col-5">
+    <section class="at-panel">
+      <div class="at-panel-header"><div><h2>Các lần nộp</h2></div></div>
+      {% if subs %}
+        <div class="at-list">
+          {% for s in subs %}
+            <a class="at-item" href="{% url 'submission_detail' s.pk %}">
+              <div class="at-row at-row--between">
+                <strong>Lần {{ s.version }}</strong>
+                {% include "components/status.html" with status=s.status label=s.get_status_display %}
+              </div>
+              <div class="at-meta at-mt-2">
+                <span class="at-num">{{ s.created_at|date:"H:i d/m/Y" }}</span>
+                {% if s.check_status == "DONE" %}{% include "components/sim.html" with v=s.similarity label="Trùng" %}{% else %}<span>{{ s.get_check_status_display }}</span>{% endif %}
+              </div>
+              {% if s.lecturer_comment %}<div class="at-secondary at-mt-2 at-clamp-3">GVHD: {{ s.lecturer_comment }}</div>{% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="at-secondary at-mb-0">Bạn chưa nộp lần nào.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

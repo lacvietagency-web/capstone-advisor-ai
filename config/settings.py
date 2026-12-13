@@ -78,6 +78,7 @@ INSTALLED_APPS = [
     "allocate",
     "reports",
     "assistant",
+    "thesis",
 ]
 
 MIDDLEWARE = [
@@ -106,6 +107,7 @@ TEMPLATES = [
                 "recommend.context.ahp",
                 "catalog.context.current_period",
                 "catalog.context.assets",
+                "accounts.perms.context",
             ],
         },
     },
@@ -184,6 +186,14 @@ LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "login"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]  # CSS/JS dùng chung của giao diện
+
+# Tệp tải lên (bài nộp, tài liệu tham khảo, kho văn bản khoá trước). KHÔNG phục vụ công khai qua MEDIA_URL:
+# mọi tệp đi qua view có kiểm tra quyền.
+MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", BASE_DIR / "media"))
+# Kiểm tra trùng nội dung bài nộp: % trùng từ ngưỡng này trở lên thì báo GVHD và GV phải ghi lý do khi duyệt
+PLAGIARISM_WARN = float(os.getenv("PLAGIARISM_WARN", "30"))
+# Kiểm tra trùng chạy nền sau khi SV nộp (vài chục giây); test đặt False để chạy ngay
+THESIS_CHECK_BACKGROUND = os.getenv("THESIS_CHECK_BACKGROUND", "1") == "1"
 
 # LLM chấm điểm (M5) — đổi nhà cung cấp chỉ bằng biến môi trường: groq | gemini | ollama | fake
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")

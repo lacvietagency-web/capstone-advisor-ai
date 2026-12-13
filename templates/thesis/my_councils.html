@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Hội đồng của tôi — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Hội đồng của tôi</span></nav>
+    <h1>Hội đồng bảo vệ của tôi</h1>
+  </div>
+</header>
+{% if roles %}
+  <div class="at-list">
+    {% for m in roles %}{% with c=m.council %}
+      <a class="at-item" href="{% url 'council_grade' c.pk %}">
+        <div class="at-row at-row--between">
+          <strong>{{ c.name }}</strong>
+          {% if c.locked_at %}{% include "components/status.html" with status="PUBLISHED" label="Đã chốt điểm" %}{% elif c.published_at %}{% include "components/status.html" with status="OPEN" label="Đang chấm" %}{% else %}{% include "components/status.html" with kind="neutral" label="Chưa gửi lịch" %}{% endif %}
+        </div>
+        <div class="at-meta at-mt-2"><span>{{ m.get_role_display }}</span><span>Phòng {{ c.room }}</span><span class="at-num">{{ c.start_time|time:"H:i" }} {{ c.date|date:"d/m/Y" }}</span><span>{{ c.period.name }}</span></div>
+      </a>
+    {% endwith %}{% endfor %}
+  </div>
+{% else %}
+  {% include "components/empty.html" with title="Thầy/cô chưa có trong hội đồng nào" desc="Khoa lập hội đồng sau khi sinh viên được duyệt bài." %}
+{% endif %}
+{% endblock %}

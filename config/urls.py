@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import path
+from django.urls import include, path
 from django.views.generic import TemplateView
 
 from accounts.views import CaiDatView, DangNhapView, home, root
@@ -56,6 +56,7 @@ urlpatterns = [
     path("danh-sach-de-tai/", cv.topic_list, name="topic_list"),
     path("danh-sach-de-tai/<int:pk>/", cv.topic_detail, name="topic_detail"),
     path("tro-ly/hoi/", asv.ask, name="assistant_ask"),
+    path("", include("thesis.urls")),
     path("quan-tri/", admin.site.urls),
 ]
 

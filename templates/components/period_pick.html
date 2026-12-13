@@ -1,0 +1,9 @@
+{# Ô chọn đợt (đợt đã công bố). Tham số: periods, period. Giữ các tham số lọc khác qua extra (chuỗi HTML input ẩn). #}
+{% if periods|length > 1 %}
+<form method="get" class="at-filter">
+  <label class="form-label" for="dot">Đợt</label>
+  <select class="form-select" id="dot" name="dot" onchange="this.form.submit()">
+    {% for p in periods %}<option value="{{ p.pk }}"{% if p.pk == period.pk %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+  </select>
+</form>
+{% endif %}

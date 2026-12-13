@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Bài nộp đồ án — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Bài nộp</span></nav>
+    <h1>Bài nộp đồ án</h1>
+    {% if period %}<p class="at-page-desc">{{ period.name }}{% if period.submit_deadline %} · hạn nộp <span class="at-num">{{ period.submit_deadline|date:"H:i d/m/Y" }}</span>{% endif %}</p>{% endif %}
+  </div>
+  {% if period %}<div class="at-page-actions"><a class="btn btn-secondary" href="?dot={{ period.pk }}&tt={{ tt }}&xuat=xlsx">{% include "components/icon.html" with name="file-spreadsheet" %}Xuất Excel</a></div>{% endif %}
+</header>
+{% if not period %}
+  {% include "components/empty.html" with title="Chưa có đợt nào công bố phân công" desc="Sinh viên nộp bài sau khi Khoa công bố kết quả phân công." %}
+{% else %}
+  <div class="at-toolbar">
+    {% include "components/period_pick.html" %}
+    <div class="at-chips">
+      <a class="at-chip{% if not tt %} active{% endif %}" href="?dot={{ period.pk }}">Tất cả</a>
+      <a class="at-chip{% if tt == 'chua-nop' %} active{% endif %}" href="?dot={{ period.pk }}&tt=chua-nop">Chưa nộp</a>
+      <a class="at-chip{% if tt == 'PENDING' %} active{% endif %}" href="?dot={{ period.pk }}&tt=PENDING">Chờ duyệt</a>
+      <a class="at-chip{% if tt == 'REJECTED' %} active{% endif %}" href="?dot={{ period.pk }}&tt=REJECTED">Yêu cầu sửa</a>
+      <a class="at-chip{% if tt == 'APPROVED' %} active{% endif %}" href="?dot={{ period.pk }}&tt=APPROVED">Đã duyệt</a>
+      <a class="at-chip{% if tt == 'canh-bao' %} active{% endif %}" href="?dot={{ period.pk }}&tt=canh-bao">Trùng từ {{ warn|floatformat:0 }}%</a>
+    </div>
+  </div>
+  <div class="at-table-wrap at-panel at-panel--flush">
+    <table class="at-table">
+      <thead><tr><th>Sinh viên</th><th>Đề tài, GVHD</th><th class="text-center">Lần</th><th>Trạng thái</th><th>Trùng nguyên văn</th><th>Diễn đạt lại</th><th></th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td><strong>{{ r.alloc.student.user.get_full_name }}</strong><br><span class="at-secondary at-num">{{ r.alloc.student.student_code }}</span></td>
+            <td>{{ r.alloc.topic.title }}<br><span class="at-secondary">{{ r.alloc.topic.lecturer }}</span></td>
+            <td class="at-num text-center">{{ r.n }}</td>
+            <td>{% if r.last %}{% include "components/status.html" with status=r.last.status label=r.last.get_status_display %}{% else %}<span class="at-badge">Chưa nộp</span>{% endif %}</td>
+            <td>{% if r.last.check_status == "DONE" %}{% include "components/sim.html" with v=r.last.similarity %}{% elif r.last %}<span class="at-secondary">{{ r.last.get_check_status_display }}</span>{% endif %}</td>
+            <td>{% if r.last.check_status == "DONE" and r.last.paraphrase is not None %}{% include "components/sim.html" with v=r.last.paraphrase %}{% endif %}</td>
+            <td class="text-end">{% if r.last %}<a class="btn btn-secondary btn-sm" href="{% url 'submission_detail' r.last.pk %}">Xem</a>{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="at-secondary">Không có sinh viên nào khớp bộ lọc.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

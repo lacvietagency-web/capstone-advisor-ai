@@ -1,0 +1,2 @@
+{% load thesis_tags %}{# Nhãn % trùng. Tham số: v (số %), label (chữ đứng trước, tuỳ chọn). #}
+{% if v is None %}<span class="at-badge">Chưa có</span>{% else %}<span class="at-badge at-badge--{{ v|muc_trung }}">{% if label %}{{ label }} {% endif %}<span class="at-num">{{ v|floatformat:1 }}%</span></span>{% endif %}

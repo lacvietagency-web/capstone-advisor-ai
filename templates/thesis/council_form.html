@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{% if council %}Sửa {{ council.name }}{% else %}Thêm hội đồng{% endif %} — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><a href="{% url 'council_list' %}">Hội đồng</a><span>{% if council %}Sửa{% else %}Thêm mới{% endif %}</span></nav>
+    <h1>{% if council %}Sửa {{ council.name }}{% else %}Thêm hội đồng{% endif %}</h1>
+    {% if period and not council %}<p class="at-page-desc">{{ period.name }}</p>{% endif %}
+  </div>
+</header>
+<form class="at-panel" method="post" data-at-busy>
+  {% csrf_token %}
+  {% if period and not council %}<input type="hidden" name="dot" value="{{ period.pk }}">{% endif %}
+  {% for e in form.non_field_errors %}<div class="at-error at-mb-2">{{ e }}</div>{% endfor %}
+  <div class="at-grid">
+    <div class="at-col-6">
+      <div class="at-panel-header"><div><h2>Thông tin</h2></div></div>
+      {% for f in form %}{% if f.name in "name room date start_time minutes_per_student" %}{% include "components/field.html" %}{% endif %}{% endfor %}
+    </div>
+    <div class="at-col-6">
+      <div class="at-panel-header"><div><h2>Thành phần</h2></div></div>
+      {% include "components/field.html" with f=form.chair %}
+      {% include "components/field.html" with f=form.secretary %}
+      {% include "components/field.html" with f=form.reviewer %}
+      {% include "components/field.html" with f=form.others %}
+    </div>
+  </div>
+  <div class="at-form-actions">
+    <a class="btn btn-secondary" href="{% if council %}{% url 'council_detail' council.pk %}{% else %}{% url 'council_list' %}{% endif %}">Huỷ</a>
+    <button type="submit" class="btn btn-primary">Lưu hội đồng</button>
+  </div>
+</form>
+{% endblock %}

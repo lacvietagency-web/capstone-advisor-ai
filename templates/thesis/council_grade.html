@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Chấm điểm — {{ council.name }} — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><a href="{% url 'my_councils' %}">Hội đồng của tôi</a><span>{{ council.name }}</span></nav>
+    <h1>{{ council.name }}</h1>
+    <div class="at-meta"><span>{{ me.get_role_display }}</span><span>Phòng {{ council.room }}</span><span class="at-num">{{ council.start_time|time:"H:i" }} {{ council.date|date:"d/m/Y" }}</span></div>
+  </div>
+</header>
+{% if not council.published_at %}
+  {% include "components/note.html" with kind="neutral" title="Khoa chưa gửi lịch bảo vệ" text="Thầy/cô chấm được sau khi Khoa gửi lịch." %}
+{% elif council.locked_at %}
+  {% include "components/note.html" with kind="success" icon="circle-check-big" title="Hội đồng đã chốt điểm" text="Điểm bên dưới chỉ xem." %}
+{% endif %}
+<form method="post" class="at-mt-4" data-at-busy>
+  {% csrf_token %}
+  <div class="at-table-wrap at-panel at-panel--flush">
+    <table class="at-table">
+      <thead><tr><th>TT</th><th>Giờ</th><th>Sinh viên, đề tài</th><th>Bài nộp</th><th style="width:110px">Điểm (0–10)</th><th>Nhận xét</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="at-num">{{ r.d.order }}</td>
+            <td class="at-num">{{ r.d.start|time:"H:i" }}</td>
+            <td><strong>{{ r.d.allocation.student.user.get_full_name }}</strong> <span class="at-secondary at-num">{{ r.d.allocation.student.student_code }}</span><br>{{ r.d.allocation.topic.title }}<br><span class="at-secondary">GVHD {{ r.d.allocation.topic.lecturer }}</span></td>
+            <td>{% if r.sub %}<a href="{% url 'submission_detail' r.sub.pk %}">Lần {{ r.sub.version }}</a><br>{% include "components/sim.html" with v=r.sub.similarity label="Trùng" %}{% endif %}</td>
+            {% if r.can %}
+              <td><input class="form-control at-num" name="diem-{{ r.d.pk }}" inputmode="decimal" aria-label="Điểm {{ r.d.allocation.student }}" value="{{ r.mine.score|default_if_none:'' }}"{% if not editable %} disabled{% endif %}></td>
+              <td><input class="form-control" name="nx-{{ r.d.pk }}" aria-label="Nhận xét {{ r.d.allocation.student }}" value="{{ r.mine.comment|default:'' }}" maxlength="2000"{% if not editable %} disabled{% endif %}></td>
+            {% else %}
+              <td colspan="2"><span class="at-secondary">GVHD của sinh viên, không chấm</span></td>
+            {% endif %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="at-secondary">Hội đồng chưa có sinh viên.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if editable and rows %}<div class="at-form-actions"><button type="submit" class="btn btn-primary">{% include "components/icon.html" with name="save" %}Lưu điểm</button></div>{% endif %}
+</form>
+{% endblock %}

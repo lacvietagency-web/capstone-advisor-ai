@@ -12,6 +12,20 @@ class User(AbstractUser):
 
     role = models.CharField("Vai trò", max_length=10, choices=Role.choices, default=Role.STUDENT)
 
+    class Meta:
+        # Quyền chức năng: Khoa có tất cả; Khoa cấp thêm cho GV/cán bộ qua Nhóm quyền (trang Phân quyền)
+        permissions = [
+            ("phan_cong", "Chạy và công bố phân công"),
+            ("nhap_lieu", "Mở đợt, nhập dữ liệu Excel"),
+            ("thong_ke", "Xem thống kê, rà soát trùng, xuất báo cáo"),
+            ("bai_nop", "Xem mọi bài nộp và báo cáo kiểm tra trùng"),
+            ("hoi_dong", "Quản lý hội đồng bảo vệ, chốt điểm"),
+            ("tai_lieu", "Quản lý mọi tài liệu tham khảo"),
+            ("danh_muc", "Quản lý danh mục lĩnh vực, kỹ năng, chuyên ngành, môn học"),
+            ("nguoi_dung", "Quản lý người dùng, đặt lại mật khẩu"),
+            ("phan_quyen", "Phân quyền"),
+        ]
+
     def get_full_name(self):
         """Tên kiểu Việt: Họ đệm + Tên (Django mặc định ghép ngược kiểu Tây)."""
         return f"{self.last_name} {self.first_name}".strip()

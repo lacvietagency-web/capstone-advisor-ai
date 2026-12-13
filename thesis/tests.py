@@ -1,0 +1,246 @@
+"""Nộp bài, kiểm tra trùng, GVHD duyệt, hội đồng, chấm và chốt điểm."""
+
+import random
+import shutil
+import tempfile
+from datetime import date, time, timedelta
+from unittest import mock
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+from django.utils import timezone
+
+from allocate.models import Allocation
+from allocate.services import publish_allocations, run_allocation
+from catalog.models import Lecturer, RegistrationPeriod
+
+from . import plagiarism, services
+from .models import Council, CouncilMember, Defense, Submission
+
+VOCAB = [a + b for a in "bcdghklmnpqrstvx" for b in ("a", "e", "i", "o", "u", "an", "en", "inh", "ong", "uat")]
+
+
+def words(n, seed):
+    rnd = random.Random(seed)
+    return " ".join(rnd.choice(VOCAB) for _ in range(n))
+
+
+TMP = tempfile.mkdtemp(prefix="dalv-media-")
+
+
+@override_settings(MEDIA_ROOT=TMP, RECOMMEND_SEMANTIC=False)
+class PlagiarismEngineTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.common = "em xin cam đoan đây là công trình nghiên cứu của riêng em dưới sự hướng dẫn của thầy"
+        cls.docs = [f"{cls.common}. {words(3000, s)}" for s in range(3)]
+        plagiarism.build_corpus([(t, {"title": f"Đồ án {i}", "year": 2024}) for i, t in enumerate(cls.docs)])
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(TMP, ignore_errors=True)
+        super().tearDownClass()
+
+    def test_copied_passage_found_with_source_and_percent(self):
+        copied = " ".join(self.docs[1].split()[500:800])
+        text = f"{self.common}. {words(700, 99)} {copied} {words(1000, 98)}"
+        res = plagiarism.check(text)
+        self.assertAlmostEqual(res["similarity"], 300 / 2000 * 100, delta=1.5)
+        top = res["report"]["sources"][0]
+        self.assertEqual(top["title"], "Đồ án 1")
+        self.assertTrue(top["passages"][0]["src"])
+        self.assertEqual(len(res["report"]["sources"]), 1)  # câu cam đoan có ở mọi đồ án → không tính
+
+    def test_original_text_scores_zero_and_references_ignored(self):
+        refs = " ".join(self.docs[0].split()[100:600])
+        res = plagiarism.check(f"{words(2000, 7)}\nTÀI LIỆU THAM KHẢO\n{refs}")
+        self.assertEqual(res["similarity"], 0)
+
+    def test_other_submissions_are_compared(self):
+        mine = words(1500, 11)
+        other = words(400, 12) + " " + " ".join(mine.split()[200:600]) + " " + words(400, 13)
+        res = plagiarism.check(mine, others=[({"title": "Bài SV khác", "who": "x"}, other)])
+        self.assertEqual(res["report"]["sources"][0]["kind"], "submission")
+        self.assertGreater(res["similarity"], 20)
+
+    def test_scanned_pdf_rejected(self):
+        with self.assertRaises(ValueError):
+            plagiarism.check("vài chữ")
+
+
+def pdf(name="bao-cao.pdf"):
+    return SimpleUploadedFile(name, b"%PDF-1.4 test", content_type="application/pdf")
+
+
+@override_settings(
+    MEDIA_ROOT=TMP, RECOMMEND_SEMANTIC=False, RECOMMEND_LLM=False, THESIS_CHECK_BACKGROUND=False, PLAGIARISM_WARN=30
+)
+class ThesisFlowTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_demo", students=8, lecturers=4, topics=8, verbosity=0)
+        cls.period = RegistrationPeriod.objects.get()
+        run_allocation(cls.period, algorithm="GREEDY")
+        publish_allocations(cls.period)
+        cls.allocs = list(
+            Allocation.objects.filter(topic__isnull=False).select_related("student__user", "topic__lecturer__user")
+        )
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(TMP, ignore_errors=True)
+        super().tearDownClass()
+
+    def login(self, user):
+        self.client.force_login(user)
+
+    def submit(self, alloc, seed=1):
+        self.login(alloc.student.user)
+        with mock.patch.object(plagiarism, "extract_text", return_value=words(2000, seed)):
+            return self.client.post(
+                "/nop-bai/", {"report": pdf(), "source_url": "https://github.com/sv/doan", "note": "Em nộp bài"}
+            )
+
+    def test_submit_check_review_and_permissions(self):
+        a, b = self.allocs[0], self.allocs[1]
+        self.assertRedirects(self.submit(a), "/nop-bai/")
+        sub = Submission.objects.get(allocation=a)
+        self.assertEqual((sub.version, sub.check_status, sub.similarity), (1, "DONE", 0))
+        # SV khác không xem được, GVHD xem được
+        self.login(b.student.user)
+        self.assertEqual(self.client.get(f"/bai-nop/{sub.pk}/").status_code, 403)
+        self.assertEqual(self.client.get(f"/bai-nop/{sub.pk}/tep/bao-cao/").status_code, 403)
+        self.login(a.topic.lecturer.user)
+        self.assertEqual(self.client.get(f"/bai-nop/{sub.pk}/").status_code, 200)
+        # yêu cầu sửa phải có nhận xét
+        self.client.post(f"/bai-nop/{sub.pk}/", {"action": "yeu-cau-sua", "comment": ""})
+        sub.refresh_from_db()
+        self.assertEqual(sub.status, "PENDING")
+        self.client.post(f"/bai-nop/{sub.pk}/", {"action": "yeu-cau-sua", "comment": "Bổ sung chương kiểm thử"})
+        sub.refresh_from_db()
+        self.assertEqual(sub.status, "REJECTED")
+        # nộp lại → lần 2, GV duyệt → không nộp thêm được
+        self.submit(a, seed=2)
+        sub2 = Submission.objects.get(allocation=a, version=2)
+        self.login(a.topic.lecturer.user)
+        self.client.post(f"/bai-nop/{sub2.pk}/", {"action": "duyet", "comment": ""})
+        sub2.refresh_from_db()
+        self.assertEqual(sub2.status, "APPROVED")
+        self.login(a.student.user)
+        self.assertIsNone(self.client.get("/nop-bai/").context["form"])
+        # GV không hướng dẫn SV này: không xem, không duyệt được
+        self.login(Lecturer.objects.exclude(pk=a.topic.lecturer_id).first().user)
+        self.assertEqual(self.client.post(f"/bai-nop/{sub2.pk}/", {"action": "duyet"}).status_code, 403)
+
+    def test_copy_between_students_flagged_and_needs_reason(self):
+        a, b = self.allocs[0], self.allocs[1]
+        self.submit(a, seed=5)
+        self.login(b.student.user)
+        with mock.patch.object(plagiarism, "extract_text", return_value=words(2000, 5)):  # chép y nguyên bài của a
+            self.client.post("/nop-bai/", {"report": pdf(), "source_url": "https://github.com/x/y"})
+        sub = Submission.objects.get(allocation=b)
+        self.assertGreaterEqual(sub.similarity, 99)
+        self.login(b.topic.lecturer.user)
+        self.client.post(f"/bai-nop/{sub.pk}/", {"action": "duyet", "comment": ""})
+        sub.refresh_from_db()
+        self.assertEqual(sub.status, "PENDING")  # trùng >= 30% phải ghi lý do
+
+    def test_validation_deadline_and_no_allocation(self):
+        a = self.allocs[0]
+        self.login(a.student.user)
+        resp = self.client.post(
+            "/nop-bai/", {"report": SimpleUploadedFile("x.pdf", b"not a pdf"), "source_url": "https://g.com/a"}
+        )
+        self.assertFalse(Submission.objects.exists())
+        self.assertTrue(resp.context["form"].errors)
+        resp = self.client.post("/nop-bai/", {"report": pdf()})  # thiếu mã nguồn
+        self.assertFalse(Submission.objects.exists())
+        RegistrationPeriod.objects.update(submit_deadline=timezone.now() - timedelta(hours=1))
+        self.assertIn("quá hạn", self.client.get("/nop-bai/").context["blocked"])
+        unassigned = Allocation.objects.filter(topic__isnull=True).first()
+        if unassigned:
+            self.login(unassigned.student.user)
+            self.assertIsNone(self.client.get("/nop-bai/").context["alloc"])
+
+    def _approve_all(self):
+        for a in self.allocs:
+            Submission.objects.create(
+                allocation=a, version=1, report="x.pdf", status="APPROVED", check_status="DONE", similarity=0
+            )
+
+    def test_council_auto_assign_publish_grade_lock(self):
+        self._approve_all()
+        lecs = list(Lecturer.objects.all()[:4])
+        khoa = self.allocs[0].student.user.__class__.objects.get(username="khoa01")
+        self.login(khoa)
+        for n, (c1, c2, c3) in enumerate([(0, 1, 2), (1, 2, 3)], start=1):
+            resp = self.client.post(
+                f"/khoa/hoi-dong/them/?dot={self.period.pk}",
+                {
+                    "name": f"HĐ {n}",
+                    "room": f"P20{n}",
+                    "date": "2026-12-20",
+                    "start_time": "07:30" if n == 1 else "13:30",
+                    "minutes_per_student": 30,
+                    "chair": lecs[c1].pk,
+                    "secretary": lecs[c2].pk,
+                    "reviewer": lecs[c3].pk,
+                },
+            )
+            if resp.status_code != 302:
+                self.fail(resp.context["form"].errors)
+        placed, failed = services.auto_assign(self.period)
+        self.assertEqual(placed + len(failed), len(self.allocs))
+        for d in Defense.objects.select_related("allocation__topic", "council"):  # không xếp vào HĐ có GVHD của SV
+            self.assertFalse(d.council.members.filter(lecturer_id=d.allocation.topic.lecturer_id).exists())
+        c = Council.objects.filter(defenses__isnull=False).distinct().first()
+        self.client.post(f"/khoa/hoi-dong/{c.pk}/", {"action": "gui-lich"})
+        c.refresh_from_db()
+        self.assertIsNotNone(c.published_at)
+        # chưa chấm đủ → không chốt
+        self.client.post(f"/khoa/hoi-dong/{c.pk}/", {"action": "chot-diem"})
+        c.refresh_from_db()
+        self.assertIsNone(c.locked_at)
+        for i, m in enumerate(c.members.select_related("lecturer__user")):
+            self.login(m.lecturer.user)
+            data = {f"diem-{d.pk}": f"{7 + i},5" for d in c.defenses.all()}
+            self.client.post(f"/hoi-dong-cua-toi/{c.pk}/", data)
+        self.login(khoa)
+        self.client.post(f"/khoa/hoi-dong/{c.pk}/", {"action": "chot-diem"})
+        c.refresh_from_db()
+        self.assertIsNotNone(c.locked_at)
+        d = c.defenses.first()
+        self.assertEqual(str(d.final_score), "8.5")  # (7,5 + 8,5 + 9,5) / 3
+        self.login(d.allocation.student.user)
+        self.assertEqual(self.client.get("/nop-bai/").context["defense"].final_score, d.final_score)
+        resp = self.client.get(f"/khoa/hoi-dong/{c.pk}/?xuat=xlsx")
+        self.assertEqual(resp.status_code, 403)  # SV không có quyền hội đồng
+        self.login(khoa)
+        self.assertEqual(
+            self.client.get(f"/khoa/hoi-dong/{c.pk}/?xuat=xlsx")["Content-Type"][:28], "application/vnd.openxmlforma"
+        )
+
+    def test_advisor_cannot_sit_with_own_student_and_time_clash(self):
+        self._approve_all()
+        a = self.allocs[0]
+        adv = a.topic.lecturer
+        others = [lec for lec in Lecturer.objects.exclude(pk=adv.pk)][:2]
+        c = Council.objects.create(
+            period=self.period, name="HĐ A", room="P1", date=date(2026, 12, 20), start_time=time(7, 30)
+        )
+        CouncilMember.objects.create(council=c, lecturer=adv, role="CHAIR")
+        CouncilMember.objects.create(council=c, lecturer=others[0], role="SECRETARY")
+        CouncilMember.objects.create(council=c, lecturer=others[1], role="REVIEWER")
+        self.assertIn("GVHD", services.assign_block_reason(c, a))
+        c2 = Council.objects.create(
+            period=self.period, name="HĐ B", room="P2", date=date(2026, 12, 20), start_time=time(8, 0)
+        )
+        CouncilMember.objects.create(council=c2, lecturer=adv, role="CHAIR")
+        CouncilMember.objects.create(council=c2, lecturer=others[0], role="SECRETARY")
+        CouncilMember.objects.create(council=c2, lecturer=others[1], role="REVIEWER")
+        services.add_defense(c, self.allocs[1])  # HĐ A kéo dài 7:30–8:30, HĐ B bắt đầu 8:00, cùng 3 giảng viên
+        services.add_defense(c, self.allocs[2])
+        why = services.publish_block_reasons(c2)
+        self.assertTrue(any("trùng giờ" in w for w in why))

@@ -22,3 +22,6 @@ docs/nghiem-thu/trien-khai-8099.sh
 *.jsonl
 *.rar
 *.zip
+
+# Tệp tải lên (bài nộp SV, tài liệu, kho văn bản khoá trước) — dữ liệu, không phải mã nguồn
+media/

@@ -253,6 +253,8 @@ class RegistrationPeriod(models.Model):
     # trống = không xét
     max_failed_courses = models.PositiveSmallIntegerField("Số môn nợ tối đa", null=True, blank=True)
     require_tuition_paid = models.BooleanField("Phải hoàn thành học phí", default=False)
+    # sau khi công bố phân công: hạn SV nộp báo cáo đồ án; trống = không giới hạn
+    submit_deadline = models.DateTimeField("Hạn nộp báo cáo đồ án", null=True, blank=True)
 
     class Meta:
         verbose_name = verbose_name_plural = "Đợt đăng ký"
@@ -337,6 +339,35 @@ class ArchivedTopic(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.year})"
+
+
+class Reference(models.Model):
+    """Tài liệu tham khảo dùng chung: sách, bài báo, trang web, đồ án mẫu. Khoa và GV thêm, mọi người xem."""
+
+    class Kind(models.TextChoices):
+        BOOK = "BOOK", "Sách, giáo trình"
+        PAPER = "PAPER", "Bài báo khoa học"
+        WEB = "WEB", "Trang web, tài liệu kỹ thuật"
+        THESIS = "THESIS", "Đồ án, luận văn mẫu"
+        OTHER = "OTHER", "Khác"
+
+    title = models.CharField("Tên tài liệu", max_length=255)
+    authors = models.CharField("Tác giả", max_length=255, blank=True)
+    year = models.PositiveSmallIntegerField("Năm", null=True, blank=True)
+    kind = models.CharField("Loại", max_length=10, choices=Kind.choices, default=Kind.BOOK)
+    url = models.URLField("Liên kết", blank=True)
+    file = models.FileField("Tệp đính kèm", upload_to="tai-lieu/", max_length=200, blank=True)
+    fields = models.ManyToManyField(Field, verbose_name="Lĩnh vực", blank=True)
+    note = models.TextField("Tóm tắt, ghi chú", blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = verbose_name_plural = "Tài liệu tham khảo"
+
+    def __str__(self):
+        return self.title
 
 
 class AuditLog(models.Model):

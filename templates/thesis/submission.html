@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Bài nộp lần {{ sub.version }} — {{ sub.student }} — Đồ Án LV{% endblock %}
+{% block extra_head %}{% if sub.check_status == "RUNNING" and not stale %}<meta http-equiv="refresh" content="8">{% endif %}{% endblock %}
+{% block content %}
+{% with a=sub.allocation r=sub.check_report %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a>
+      {% if user.is_student %}<a href="{% url 'student_thesis' %}">Nộp bài</a>{% elif advisor %}<a href="{% url 'lecturer_advisees' %}">Hướng dẫn đồ án</a>{% elif "bai_nop" in quyen %}<a href="{% url 'faculty_submissions' %}?dot={{ a.period_id }}">Bài nộp</a>{% endif %}
+      <span>Lần {{ sub.version }}</span></nav>
+    <h1>{{ a.topic.title }}</h1>
+    <div class="at-meta"><span>{{ a.student.student_code }} · <strong>{{ a.student.user.get_full_name }}</strong></span><span>GVHD {{ a.topic.lecturer }}</span><span>Nộp lần {{ sub.version }} lúc <span class="at-num">{{ sub.created_at|date:"H:i d/m/Y" }}</span></span></div>
+  </div>
+  <div class="at-page-actions">{% include "components/status.html" with status=sub.status label=sub.get_status_display %}</div>
+</header>
+
+<div class="at-grid">
+  <div class="at-col-8 at-stack">
+    <section class="at-panel">
+      <div class="at-panel-header"><div><h2>Kiểm tra trùng nội dung</h2></div>
+        {% if sub.check_status != "RUNNING" or stale %}
+          <form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="kiem-tra-lai"><button class="btn btn-secondary btn-sm" type="submit">{% include "components/icon.html" with name="refresh-cw" size=14 %}Kiểm tra lại</button></form>
+        {% endif %}
+      </div>
+      {% if sub.check_status == "RUNNING" and not stale %}
+        <div class="at-row"><span class="at-spinner" aria-hidden="true"></span><span>Đang so với kho đồ án khoá trước và bài nộp khác, trang tự cập nhật khi xong.</span></div>
+      {% elif sub.check_status == "ERROR" %}
+        {% include "components/note.html" with kind="danger" icon="triangle-alert" title="Không kiểm tra được" text=r.error %}
+      {% elif sub.check_status == "DONE" %}
+        <div class="at-ledger">
+          <div class="at-ledger-item"><div class="at-ledger-label">Trùng nguyên văn</div><div class="at-ledger-value">{{ sub.similarity|floatformat:1 }}<small>%</small></div><div class="at-ledger-note">{% include "components/sim.html" with v=sub.similarity %}</div></div>
+          <div class="at-ledger-item"><div class="at-ledger-label">Diễn đạt lại</div><div class="at-ledger-value">{% if sub.paraphrase is None %}—{% else %}{{ sub.paraphrase|floatformat:1 }}<small>%</small>{% endif %}</div><div class="at-ledger-note">{% if sub.paraphrase is not None %}{% include "components/sim.html" with v=sub.paraphrase %}{% else %}Chưa bật mô hình ngữ nghĩa{% endif %}</div></div>
+          <div class="at-ledger-item"><div class="at-ledger-label">Đã so với</div><div class="at-ledger-value">{{ r.corpus }}<small> đồ án</small></div><div class="at-ledger-note">khoá trước, và {{ r.others }} bài nộp khác · bài dài {{ r.words }} từ</div></div>
+        </div>
+        <p class="at-secondary at-mt-3 at-mb-0">Không tính phần Tài liệu tham khảo và các câu mẫu có ở từ 5% đồ án trở lên (lời cam đoan, mẫu bìa).</p>
+
+        {% for s in r.sources %}
+          <div class="at-divider"></div>
+          <div class="at-row at-row--between at-row--top">
+            <div class="at-grow"><strong>{{ s.title }}</strong>{% if s.year %} <span class="at-secondary">({{ s.year }})</span>{% endif %}<br><span class="at-secondary">{% if s.kind == "submission" %}{{ s.who }}{% else %}Đồ án khoá trước{% endif %}</span></div>
+            {% include "components/sim.html" with v=s.percent %}
+          </div>
+          {% for p in s.passages %}
+            <div class="at-grid at-mt-3">
+              <div class="at-col-6 at-inset"><div class="at-label">Bài nộp</div><div class="at-mt-2">{{ p.sub }}</div></div>
+              <div class="at-col-6 at-inset"><div class="at-label">Nguồn</div><div class="at-mt-2">{{ p.src|default:"(không định vị được đoạn nguồn)" }}</div></div>
+            </div>
+          {% endfor %}
+        {% empty %}
+          <div class="at-mt-3">{% include "components/note.html" with kind="success" icon="circle-check-big" title="Không thấy đoạn chép nguyên văn" text="Không có đoạn nào trùng từ khoảng 23 từ liên tiếp trở lên với kho so sánh." %}</div>
+        {% endfor %}
+
+        {% if r.paraphrase %}
+          <div class="at-divider"></div>
+          <h3 class="h3">Đoạn diễn đạt lại (gần nghĩa)</h3>
+          {% for p in r.paraphrase %}
+            <div class="at-row at-row--between at-mt-3"><span class="at-secondary">{{ p.title }}</span><span class="at-badge">giống {% widthratio p.score 1 100 %}%</span></div>
+            <div class="at-grid at-mt-2">
+              <div class="at-col-6 at-inset">{{ p.sub }}</div>
+              <div class="at-col-6 at-inset">{{ p.src|truncatechars:420 }}</div>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% else %}
+        <p class="at-secondary at-mb-0">{{ sub.get_check_status_display }}.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="at-col-4 at-stack">
+    <section class="at-panel">
+      <div class="at-panel-header"><div><h2>Tệp đã nộp</h2></div></div>
+      <div class="at-list">
+        <a class="btn btn-secondary" href="{% url 'submission_file' sub.pk 'bao-cao' %}" target="_blank" rel="noopener">{% include "components/icon.html" with name="file-text" %}Báo cáo PDF</a>
+        {% if sub.slides %}<a class="btn btn-secondary" href="{% url 'submission_file' sub.pk 'slide' %}">{% include "components/icon.html" with name="file-down" %}Slide</a>{% endif %}
+        {% if sub.source %}<a class="btn btn-secondary" href="{% url 'submission_file' sub.pk 'ma-nguon' %}">{% include "components/icon.html" with name="download" %}Mã nguồn .zip</a>{% endif %}
+        {% if sub.source_url %}<a class="btn btn-secondary" href="{{ sub.source_url }}" target="_blank" rel="noopener noreferrer">{% include "components/icon.html" with name="external-link" %}Kho mã nguồn</a>{% endif %}
+      </div>
+      {% if sub.note %}<div class="at-mt-3">{% include "components/note.html" with kind="neutral" title="Ghi chú của sinh viên" text=sub.note %}</div>{% endif %}
+    </section>
+
+    {% if sub.lecturer_comment %}{% include "components/note.html" with kind="neutral" title="Nhận xét của GVHD" text=sub.lecturer_comment %}{% endif %}
+
+    {% if advisor and sub.status == "PENDING" and is_latest %}
+      <form class="at-panel" method="post" data-at-busy>
+        <div class="at-panel-header"><div><h2>Duyệt bài</h2></div></div>
+        {% csrf_token %}
+        <div class="at-field">
+          <label class="form-label" for="nx">Nhận xét</label>
+          <textarea class="form-control" id="nx" name="comment" rows="4" maxlength="2000"></textarea>
+        </div>
+        <div class="at-form-actions">
+          <button type="submit" name="action" value="yeu-cau-sua" class="btn btn-secondary">Yêu cầu sửa</button>
+          <button type="submit" name="action" value="duyet" class="btn btn-primary">{% include "components/icon.html" with name="check" %}Duyệt bài</button>
+        </div>
+      </form>
+    {% endif %}
+
+    {% if versions|length > 1 %}
+      <section class="at-panel">
+        <div class="at-panel-header"><div><h2>Các lần nộp</h2></div></div>
+        <div class="at-list">
+          {% for v in versions %}
+            <a class="at-row at-row--between" href="{% url 'submission_detail' v.pk %}"{% if v.pk == sub.pk %} aria-current="page"{% endif %}>
+              <span>Lần {{ v.version }} · <span class="at-num">{{ v.created_at|date:"d/m H:i" }}</span></span>
+              {% include "components/status.html" with status=v.status label=v.get_status_display %}
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

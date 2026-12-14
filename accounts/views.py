@@ -157,6 +157,8 @@ def home(request):
     """
     user = request.user
     vua_dang_nhap = request.session.pop("vua_dang_nhap", False)  # đặt ở accounts.apps khi đăng nhập
+    if user.is_system_admin:  # trang chủ của Quản trị hệ thống
+        return redirect("system_overview")
     if user.is_faculty_admin:
         return render(
             request,

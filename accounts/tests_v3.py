@@ -476,8 +476,9 @@ class V37CoreTests(TestCase):
             r.context and (r.context["skill_formset"].errors, r.context["skill_formset"].non_form_errors()),
         )
         self.assertFalse(Recommendation.objects.exists())  # gợi ý cũ bị xoá để tính lại
+        # Quản trị kỹ thuật: chỉ Quản trị hệ thống, Khoa bị đưa về trang đăng nhập
         self.client.login(username="khoa01", password="123456")
-        self.assertEqual(self.client.get("/quan-tri/").status_code, 200)
+        self.assertEqual(self.client.get("/quan-tri/").status_code, 302)
 
 
 @override_settings(RECOMMEND_SEMANTIC=False, RECOMMEND_LLM=False)

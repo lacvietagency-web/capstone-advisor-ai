@@ -1,0 +1,18 @@
+{# Bảng nhật ký dùng chung cho Tổng quan hệ thống và trang Nhật ký hoạt động. Tham số: rows (he_thong._rows). #}
+<div class="at-table-wrap">
+  <table class="at-table at-table--cards">
+    <thead><tr><th>Thời điểm</th><th>Người làm</th><th>Việc</th><th>Đối tượng</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td class="at-num" data-label="Thời điểm">{{ r.at|date:"H:i d/m/Y" }}</td>
+          <td data-label="Người làm">{{ r.who }}</td>
+          <td data-label="Việc">{{ r.action }}</td>
+          <td class="at-secondary" data-label="Đối tượng">{{ r.entity }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="at-secondary">Chưa có dòng nhật ký nào.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

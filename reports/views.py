@@ -19,7 +19,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from accounts.perms import can
+from accounts.perms import can, require_system_admin
 from allocate.models import Allocation
 from catalog.models import AuditLog, Preference, RegistrationPeriod, Topic
 from catalog.services import int_param
@@ -304,17 +304,15 @@ def gop_y(request):
     return JsonResponse({"ok": True, "so": g.pk, "luc": timezone.localtime(g.created_at).strftime("%H:%M %d/%m/%Y")})
 
 
-@login_required
+@require_system_admin
 def backups(request):
-    """Khoa: xem / tải bản sao lưu, sao lưu ngay. Chỉ tài khoản Khoa (bản sao có mật khẩu đã băm của mọi người)."""
+    """Quản trị hệ thống: xem / tải bản sao lưu, sao lưu ngay (bản sao có mật khẩu đã băm của mọi người)."""
     from django.contrib import messages
     from django.http import FileResponse, Http404
     from django.shortcuts import redirect
 
     from . import sao_luu
 
-    if not request.user.is_faculty_admin:
-        raise PermissionDenied("Chỉ tài khoản Khoa xem được bản sao lưu.")
     files = sao_luu.list_backups()
     name = request.GET.get("tai")
     if name:

@@ -195,7 +195,8 @@ class Command(BaseCommand):
             o["seed"] + 1
         )  # riêng cho các trường V3.5 → dữ liệu cũ (và kết quả phân công) không đổi
         self._reset()
-        # tài khoản Khoa demo (khớp gợi ý ở trang đăng nhập); admin superuser vẫn giữ nguyên
+        # tài khoản Khoa demo (khớp gợi ý ở trang đăng nhập); admin (Quản trị hệ thống, superuser) vẫn giữ nguyên.
+        # Khoa không là superuser: trang Quản trị kỹ thuật (/quan-tri/) chỉ dành cho Quản trị hệ thống
         kh, _ = User.objects.update_or_create(
             username="khoa01",
             defaults=dict(
@@ -203,8 +204,8 @@ class Command(BaseCommand):
                 last_name="Cán bộ",
                 first_name="Khoa",
                 is_active=True,
-                is_staff=True,
-                is_superuser=True,
+                is_staff=False,
+                is_superuser=False,
             ),
         )
         kh.set_password("123456")
@@ -232,7 +233,7 @@ class Command(BaseCommand):
         )
 
     def _reset(self):
-        User.objects.filter(is_superuser=False).delete()
+        User.objects.filter(is_superuser=False).exclude(role=User.Role.SYSADMIN).delete()
         for model in BUSINESS_MODELS:
             model.objects.all().delete()
 

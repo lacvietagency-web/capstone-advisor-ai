@@ -15,6 +15,7 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 | **2** | **Giảng viên (Lecturer)** | Người dùng (Human) | Quản lý hồ sơ chuyên môn và chỉ tiêu hướng dẫn; đề xuất và cập nhật đề tài tốt nghiệp (kỹ năng yêu cầu, môn tiên quyết, sức chứa); theo dõi danh sách sinh viên đăng ký; duyệt (Đồng ý / Từ chối) nguyện vọng của sinh viên. |
 | **3** | **Giáo vụ Khoa (Faculty Admin)** | Người dùng (Human) | Quản lý các đợt đăng ký đồ án; nhập liệu hàng loạt danh mục từ file Excel; kiểm duyệt đề tài toàn khoa; cấu hình bộ trọng số đánh giá AHP; thực thi chạy phân công tự động (ILP/Greedy); điều phối Pha 2 cho sinh viên chưa xếp; chốt và công bố kết quả; xem báo cáo thống kê và audit log. |
 | **4** | **Hệ thống AI & Bộ giải Tối ưu (AI & Solver Engine)** | Tác nhân hệ thống (Internal System) | Chạy ngầm thực thi các thuật toán lõi: Lọc cứng BR1; tính toán điểm gợi ý $M_1–M_4$; tạo vector nhúng MiniLM; mô hình hóa và giải bài toán Quy hoạch nguyên tuyến tính (ILP PuLP/CBC); tính toán 7 chỉ số metrics phân công; tự động gợi ý đề tài còn chỗ ở Pha 2. |
+| **6** | **Quản trị hệ thống (System Admin)** | Người dùng (Human) | Chỉ lo phần hệ thống, không vào phần chuyên môn (phân công, điểm, bài nộp): tạo, sửa, khoá tài khoản Khoa; xem tổng quan hệ thống (số tài khoản theo vai, lần sao lưu gần nhất); tra cứu nhật ký hoạt động (UC22); sao lưu dữ liệu (UC42); mở trang Quản trị kỹ thuật. Thêm từ 14/12/2026. |
 | **5** | **Dịch vụ LLM ngoài (External LLM Provider)** | Dịch vụ ngoài (External Service) | Cung cấp giao diện API tương thích OpenAI (Groq / Gemini / Ollama) để thực hiện đánh giá chuyên sâu đề tài theo Rubric 100 điểm ($M_5$) và sinh lời nhận xét định tính minh bạch cho sinh viên. |
 
 ---
@@ -44,7 +45,7 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 | **UC19** | Điều phối thủ công & Gợi ý vét chỗ (Pha 2) | Giáo vụ Khoa | Hệ thống AI (Solver Pha 2) | P0 |
 | **UC20** | Chốt bảng phân công & Công bố kết quả | Giáo vụ Khoa | — | P0 |
 | **UC21** | Xem báo cáo so sánh thuật toán & Tải GV | Giáo vụ Khoa | Hệ thống AI | P1 |
-| **UC22** | Tra cứu nhật ký kiểm toán (Audit Log) | Giáo vụ Khoa | — | P2 |
+| **UC22** | Tra cứu nhật ký kiểm toán (Audit Log) | Quản trị hệ thống | — | P2 |
 | **UC23** | Cấu hình trọng số đánh giá đa tiêu chí AHP | Giáo vụ Khoa | Hệ thống AI (AHP Engine) | P1 |
 | **UC24** | Sinh viên tự đề xuất đề tài | Sinh viên | Giảng viên, Hệ thống AI (đo độ trùng) | P1 |
 | **UC25** | Báo cáo tiến độ theo mốc và nhận xét | Sinh viên, Giảng viên hướng dẫn | — | P1 |
@@ -64,7 +65,7 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 | **UC39** | Tuỳ biến menu | Giáo vụ Khoa | — | P2 |
 | **UC40** | Cảnh báo sớm sinh viên có nguy cơ trễ đồ án | Giảng viên, Giáo vụ Khoa, Sinh viên | Hệ thống (lịch hằng ngày) | P1 |
 | **UC41** | AI chấm sơ bộ bài nộp, gợi ý nhận xét | Giảng viên | LLM Provider | P1 |
-| **UC42** | Sao lưu và khôi phục dữ liệu | Giáo vụ Khoa | Hệ thống (lịch hằng đêm) | P1 |
+| **UC42** | Sao lưu và khôi phục dữ liệu | Quản trị hệ thống | Hệ thống (lịch hằng đêm) | P1 |
 
 ---
 
@@ -187,7 +188,7 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 - **Mô tả:** Hệ thống chạy song song thuật toán ILP và Greedy trên cùng đợt (chạy mô phỏng, không ghi đè DB) để đối sánh trực tiếp các chỉ số: % được xếp, % NV1, thứ hạng TB, tải hướng dẫn của từng giảng viên (số SV được gán / chỉ tiêu).
 
 ### UC22: Tra cứu nhật ký kiểm toán (Audit Log)
-- **Tác nhân:** Giáo vụ Khoa.
+- **Tác nhân:** Quản trị hệ thống (trang Nhật ký hoạt động: lọc theo người, loại việc, khoảng ngày; xuất Excel).
 - **Mô tả:** Tra cứu lịch sử thao tác của toàn bộ người dùng trong hệ thống (ai duyệt nguyện vọng, ai chạy phân công, ai sửa điểm, địa chỉ IP và mốc thời gian).
 
 ### UC23: Cấu hình trọng số đánh giá đa tiêu chí AHP
@@ -275,8 +276,8 @@ Hệ thống **Capstone Advisor AI** tương tác với **5 tác nhân** (bao g�
 - **Mô tả:** Sau khi kiểm tra trùng xong, hệ thống kiểm tra hình thức (số trang, độ dài, số chương, Kết luận, số tài liệu tham khảo, tỉ lệ trùng) và gửi bài (đã che tên, MSSV, tên GVHD) cho AI chấm 5 tiêu chí có trọng số; điểm tổng do hệ thống tính. GV xem điểm gợi ý, nhận xét từng tiêu chí, điểm mạnh, việc cần sửa, bấm "Dùng nhận xét AI gợi ý" để điền vào ô nhận xét rồi tự sửa. Sinh viên không thấy phần này. Điểm chính thức vẫn do GV nhập.
 
 ### UC42: Sao lưu và khôi phục dữ liệu
-- **Tác nhân:** Giáo vụ Khoa; hỗ trợ: lịch chạy hằng đêm.
-- **Mô tả:** Mỗi đêm sao lưu CSDL (chép an toàn khi hệ thống đang chạy, kiểm tra toàn vẹn trước khi nén), Chủ nhật sao lưu thêm tệp tải lên; giữ 14 bản mỗi loại. Khoa xem danh sách, tải về, bấm Sao lưu ngay. Khôi phục bằng lệnh khoi_phuc khi đã tắt máy chủ web; bản đang dùng được giữ lại trước khi ghi đè.
+- **Tác nhân:** Quản trị hệ thống; hỗ trợ: lịch chạy hằng đêm.
+- **Mô tả:** Mỗi đêm sao lưu CSDL (chép an toàn khi hệ thống đang chạy, kiểm tra toàn vẹn trước khi nén), Chủ nhật sao lưu thêm tệp tải lên; giữ 14 bản mỗi loại. Quản trị hệ thống xem danh sách, tải về, bấm Sao lưu ngay. Khôi phục bằng lệnh khoi_phuc khi đã tắt máy chủ web; bản đang dùng được giữ lại trước khi ghi đè.
 
 ---
 
@@ -297,6 +298,7 @@ title SƠ ĐỒ USE CASE TỔNG THỂ — CAPSTONE ADVISOR AI
 actor "Sinh viên" as SV << Human >>
 actor "Giảng viên" as GV << Human >>
 actor "Giáo vụ Khoa" as Khoa << Human >>
+actor "Quản trị hệ thống" as QT << Human >>
 actor "AI & Solver Engine" as AI << System >>
 actor "External LLM Provider" as LLM << Service >>
 
@@ -402,7 +404,7 @@ Khoa --> UC18
 Khoa --> UC19
 Khoa --> UC20
 Khoa --> UC21
-Khoa --> UC22
+QT --> UC22
 Khoa --> UC23
 
 ' Liên kết Tác nhân Hệ thống AI
@@ -445,7 +447,7 @@ Khoa --> UC39
 GV --> UC40
 Khoa --> UC40
 GV --> UC41
-Khoa --> UC42
+QT --> UC42
 UC41 --> AI
 UC27 ..> UC28 : <<include>>
 UC28 --> AI
@@ -465,6 +467,7 @@ flowchart LR
         SV["Sinh viên (Student)"]
         GV["Giảng viên (Lecturer)"]
         Khoa["Giáo vụ Khoa (Faculty Admin)"]
+        QT["Quản trị hệ thống (System Admin)"]
     end
 
     subgraph SystemActors["TÁC NHÂN HỆ THỐNG / DỊCH VỤ NGOÀI"]
@@ -538,7 +541,8 @@ flowchart LR
     SV ---> UC04 & UC05 & UC06 & UC07 & UC08
     SV ---> UC24 & UC25 & UC27 & UC33 & UC36 & UC37 & UC38
     GV ---> UC25 & UC29 & UC31 & UC33 & UC37 & UC38 & UC40 & UC41
-    Khoa ---> UC26 & UC30 & UC31 & UC32 & UC34 & UC35 & UC39 & UC40 & UC42
+    Khoa ---> UC26 & UC30 & UC31 & UC32 & UC34 & UC35 & UC39 & UC40
+    QT ---> UC22 & UC42
     UC41 ---> AI
     UC27 -.->|include| UC28
     UC28 & UC24 ---> AI
@@ -547,7 +551,7 @@ flowchart LR
     GV ---> UC09 & UC10 & UC11 & UC12 & UC13
 
     %% Giáo vụ Khoa liên kết
-    Khoa ---> UC14 & UC15 & UC16 & UC17 & UC18 & UC19 & UC20 & UC21 & UC22 & UC23
+    Khoa ---> UC14 & UC15 & UC16 & UC17 & UC18 & UC19 & UC20 & UC21 & UC23
 
     %% Tác nhân hệ thống AI liên kết
     AI -.->|Tính M1-M4| UC05

@@ -35,9 +35,14 @@ class RoleAccessTests(TestCase):
         self.assertIn("n_accepted", resp.context)
 
     def test_admin_home(self):
+        # createsuperuser tạo Quản trị hệ thống: trang chủ là Tổng quan hệ thống, vào được Quản trị kỹ thuật
         self.client.login(username="admin", password="admin123")
-        self.assertContains(self.client.get("/trang-chu/"), "Bảng điều khiển Khoa")
+        self.assertRedirects(self.client.get("/trang-chu/"), "/he-thong/")
+        self.assertContains(self.client.get("/he-thong/"), "Tổng quan hệ thống")
         self.assertEqual(self.client.get("/quan-tri/catalog/topic/").status_code, 200)
+        # Khoa vẫn có Bảng điều khiển Khoa
+        self.client.login(username="khoa01", password="123456")
+        self.assertContains(self.client.get("/trang-chu/"), "Bảng điều khiển Khoa")
 
     def test_vietnamese_name_order(self):
         u = User(first_name="Thành", last_name="Trịnh Hoàng")

@@ -188,10 +188,15 @@ class SaoLuuTests(TransactionTestCase):
         con = sqlite3.connect(target)
         self.assertGreater(con.execute("select count(*) from accounts_user").fetchone()[0], 0)
         con.close()
-        # trang Khoa: SV 403; Khoa sao lưu ngay, tải về; tên lạ 404
-        self.client.force_login(User.objects.filter(role=User.Role.STUDENT).first())
-        self.assertEqual(self.client.get("/khoa/sao-luu/").status_code, 403)
-        self.client.login(username="khoa01", password="123456")
-        self.client.post("/khoa/sao-luu/")
-        self.assertEqual(self.client.get("/khoa/sao-luu/?tai=" + db["name"])["Content-Type"], "application/gzip")
-        self.assertEqual(self.client.get("/khoa/sao-luu/?tai=../../db.sqlite3").status_code, 404)
+        # trang Quản trị hệ thống: SV, Khoa 403; Quản trị hệ thống sao lưu ngay, tải về; tên lạ 404
+        for u in (User.objects.filter(role=User.Role.STUDENT).first(), User.objects.get(username="khoa01")):
+            self.client.force_login(u)
+            self.assertEqual(self.client.get("/he-thong/sao-luu/").status_code, 403)
+        self.client.force_login(User.objects.create_superuser("quantri", "qt@truong.edu.vn", "123456"))
+        self.client.post("/he-thong/sao-luu/")
+        self.assertEqual(self.client.get("/he-thong/sao-luu/?tai=" + db["name"])["Content-Type"], "application/gzip")
+        self.assertEqual(self.client.get("/he-thong/sao-luu/?tai=../../db.sqlite3").status_code, 404)
+        # đường dẫn cũ chuyển sang đường dẫn mới, giữ tham số
+        self.assertRedirects(
+            self.client.get("/khoa/sao-luu/?tai=x"), "/he-thong/sao-luu/?tai=x", fetch_redirect_response=False
+        )

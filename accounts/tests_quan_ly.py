@@ -179,10 +179,11 @@ class QuanLyTests(TestCase):
         period = RegistrationPeriod.objects.get()
         run_allocation(period, algorithm="GREEDY")
         self.client.force_login(self.khoa)
+        sv_gv = User.objects.filter(role__in=["STUDENT", "LECTURER"]).count()  # trang Người dùng của Khoa: chỉ SV, GV
         for url, sheet, min_rows in (
             (f"/khoa/phan-cong/?period_id={period.pk}&xuat=xlsx", "Phân công", Student.objects.count()),
             (f"/khoa/thong-ke/?period_id={period.pk}&xuat=xlsx", "Tổng quan", 6),
-            ("/khoa/nguoi-dung/?xuat=xlsx", "Người dùng", User.objects.count()),
+            ("/khoa/nguoi-dung/?xuat=xlsx", "Người dùng", sv_gv),
         ):
             resp = self.client.get(url)
             self.assertEqual(resp.status_code, 200, url)

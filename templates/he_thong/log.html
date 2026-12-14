@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Nhật ký hoạt động — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Nhật ký hoạt động</span></nav>
+    <h1>Nhật ký hoạt động</h1>
+  </div>
+  <div class="at-page-actions">
+    <a class="btn btn-secondary" href="?{{ querystring }}{% if querystring %}&{% endif %}xuat=xlsx">{% include "components/icon.html" with name="file-spreadsheet" %}Xuất Excel</a>
+  </div>
+</header>
+<form method="get" class="at-toolbar">
+  <div class="at-filter"><label class="form-label" for="nguoi">Người làm</label>
+    <select class="form-select" id="nguoi" name="nguoi"><option value="">Tất cả</option><option value="he-thong"{% if f.nguoi == "he-thong" %} selected{% endif %}>Hệ thống</option>{% for p in people %}<option value="{{ p.pk }}"{% if f.nguoi == p.pk|stringformat:"d" %} selected{% endif %}>{{ p.get_full_name|default:p.username }} ({{ p.username }})</option>{% endfor %}</select></div>
+  <div class="at-filter"><label class="form-label" for="viec">Việc</label>
+    <select class="form-select" id="viec" name="viec"><option value="">Tất cả</option>{% for c, l in actions %}<option value="{{ c }}"{% if f.viec == c %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="at-filter"><label class="form-label" for="tu">Từ ngày</label><input class="form-control" id="tu" name="tu" type="date" value="{{ f.tu }}"></div>
+  <div class="at-filter"><label class="form-label" for="den">Đến ngày</label><input class="form-control" id="den" name="den" type="date" value="{{ f.den }}"></div>
+  <button type="submit" class="btn btn-secondary">{% include "components/icon.html" with name="filter" %}Lọc</button>
+</form>
+<div class="at-panel at-panel--flush">
+  {% include "he_thong/_log_table.html" %}
+  {% include "components/pagination.html" with unit="dòng" %}
+</div>
+{% endblock %}

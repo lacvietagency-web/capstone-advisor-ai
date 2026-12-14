@@ -1,6 +1,7 @@
 """Quản lý người dùng (thêm, sửa, khoá, đặt lại mật khẩu, xoá) và phân quyền theo Nhóm quyền."""
 
 import secrets
+from typing import NamedTuple
 
 from django import forms
 from django.contrib import messages
@@ -17,7 +18,7 @@ from config.atlas_forms import AtlasForm
 from reports.excel import xlsx_response
 
 from .models import User
-from .perms import CODES, require
+from .perms import CODES, require, require_system_admin
 
 # quyền chỉ Khoa giữ, không cấp qua nhóm (cấp được thì người nhận tự nâng quyền cho mình)
 KHOA_ONLY = {"phan_quyen"}
@@ -28,10 +29,48 @@ def random_password(n=10):
     return "".join(secrets.choice(ALPHABET) for _ in range(n))
 
 
-def _guard_target(editor, target):
-    """Người có quyền Người dùng nhưng không phải Khoa không được đụng tới tài khoản Khoa / quản trị."""
-    if target is not None and (target.is_faculty_admin or target.is_superuser) and not editor.is_faculty_admin:
-        raise PermissionDenied("Chỉ tài khoản Khoa mới sửa được tài khoản Khoa.")
+class Scope(NamedTuple):
+    """Phạm vi một trang quản lý tài khoản: vai được xem / tạo / sửa và tên các đường dẫn."""
+
+    roles: tuple
+    list_url: str
+    new_url: str
+    edit_url: str
+    title: str
+    add_label: str
+    xlsx: str
+    faculty: bool  # trang của Khoa (có Nhóm quyền, Nhập Excel)
+
+
+FACULTY_SCOPE = Scope(
+    (User.Role.STUDENT, User.Role.LECTURER),
+    "user_list",
+    "user_new",
+    "user_edit",
+    "Người dùng",
+    "Thêm người dùng",
+    "nguoi-dung.xlsx",
+    True,
+)
+SYSTEM_SCOPE = Scope(
+    (User.Role.ADMIN, User.Role.SYSADMIN),
+    "system_accounts",
+    "system_account_new",
+    "system_account_edit",
+    "Tài khoản Khoa",
+    "Thêm tài khoản",
+    "tai-khoan-khoa.xlsx",
+    False,
+)
+
+
+def _guard_target(scope, target):
+    """Khoa (và người có quyền Người dùng) chỉ đụng tới Sinh viên, Giảng viên; tài khoản Khoa, Quản trị hệ thống do
+    Quản trị hệ thống quản lý."""
+    if target is None:
+        return
+    if target.role not in scope.roles or (target.is_superuser and User.Role.SYSADMIN not in scope.roles):
+        raise PermissionDenied("Trang này không sửa được tài khoản Khoa hay Quản trị hệ thống.")
 
 
 class UserForm(AtlasForm, forms.ModelForm):
@@ -54,17 +93,18 @@ class UserForm(AtlasForm, forms.ModelForm):
         fields = ["role", "username", "last_name", "first_name", "email"]
         labels = {"last_name": "Họ và tên đệm", "first_name": "Tên", "username": "Tên đăng nhập"}
 
-    def __init__(self, *args, editor, **kwargs):
+    def __init__(self, *args, editor, scope=FACULTY_SCOPE, **kwargs):
         super().__init__(*args, **kwargs)
         self.editor = editor
+        self.scope = scope
         u = self.instance
         self.fields["major"].queryset = Major.objects.order_by("name")
         self.fields["groups"].queryset = Group.objects.order_by("name")
         self.fields["last_name"].required = self.fields["first_name"].required = True
         self.fields["own_perms"].queryset = _perm_objects().order_by("id")
         self.fields["own_perms"].label_from_instance = lambda p: CODES.get(p.codename, p.name)
-        if not editor.is_faculty_admin:  # không tự tạo tài khoản Khoa, không tự cấp quyền
-            self.fields["role"].choices = [c for c in User.Role.choices if c[0] != User.Role.ADMIN]
+        self.fields["role"].choices = [c for c in User.Role.choices if c[0] in scope.roles]
+        if not (scope.faculty and editor.is_faculty_admin):  # chỉ Khoa cấp Nhóm quyền, không ai tự cấp quyền
             del self.fields["groups"]
             del self.fields["own_perms"]
         if u.pk:
@@ -102,6 +142,8 @@ class UserForm(AtlasForm, forms.ModelForm):
         u = super().save(commit=False)
         d = self.cleaned_data
         new_password = None
+        if u.role in (User.Role.ADMIN, User.Role.SYSADMIN):  # chỉ Quản trị hệ thống vào trang Quản trị kỹ thuật
+            u.is_staff = u.is_superuser = u.role == User.Role.SYSADMIN
         if not u.pk:
             new_password = d.get("password") or random_password()
             u.set_password(new_password)
@@ -128,7 +170,21 @@ class UserForm(AtlasForm, forms.ModelForm):
 
 @require("nguoi_dung")
 def user_list(request):
-    qs = User.objects.select_related("student", "lecturer").prefetch_related("groups").order_by("role", "username")
+    return _user_list(request, FACULTY_SCOPE)
+
+
+@require_system_admin
+def system_accounts(request):
+    return _user_list(request, SYSTEM_SCOPE)
+
+
+def _user_list(request, scope):
+    qs = (
+        User.objects.filter(role__in=scope.roles)
+        .select_related("student", "lecturer")
+        .prefetch_related("groups")
+        .order_by("role", "username")
+    )
     q = (request.GET.get("q") or "").strip()
     if q:
         qs = qs.filter(
@@ -139,7 +195,7 @@ def user_list(request):
             | Q(student__student_code__icontains=q)
         )
     role = request.GET.get("vai-tro") or ""
-    if role in User.Role.values:
+    if role in scope.roles:
         qs = qs.filter(role=role)
     tt = request.GET.get("tt") or ""
     if tt == "khoa":
@@ -148,10 +204,10 @@ def user_list(request):
         qs = qs.filter(is_active=True)
     if request.GET.get("xuat") == "xlsx":
         return xlsx_response(
-            "nguoi-dung.xlsx",
+            scope.xlsx,
             [
                 (
-                    "Người dùng",
+                    scope.title,
                     [
                         "Tên đăng nhập",
                         "Họ tên",
@@ -183,8 +239,9 @@ def user_list(request):
     page = Paginator(qs, 25).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
-    n_by_role = dict(User.objects.values_list("role").annotate(n=Count("id")))
-    counts = [(label, n_by_role.get(v, 0)) for v, label in User.Role.choices]
+    n_by_role = dict(User.objects.filter(role__in=scope.roles).values_list("role").annotate(n=Count("id")))
+    roles = [(v, label) for v, label in User.Role.choices if v in scope.roles]
+    counts = [(label, n_by_role.get(v, 0)) for v, label in roles]
     return render(
         request,
         "accounts/users.html",
@@ -193,20 +250,30 @@ def user_list(request):
             "q": q,
             "role": role,
             "tt": tt,
-            "roles": User.Role.choices,
+            "roles": roles,
             "counts": counts,
             "querystring": params.urlencode(),
+            "scope": scope,
         },
     )
 
 
 @require("nguoi_dung")
 def user_edit(request, pk=None):
+    return _user_edit(request, pk, FACULTY_SCOPE)
+
+
+@require_system_admin
+def system_account_edit(request, pk=None):
+    return _user_edit(request, pk, SYSTEM_SCOPE)
+
+
+def _user_edit(request, pk, scope):
     target = get_object_or_404(User, pk=pk) if pk else None
-    _guard_target(request.user, target)
+    _guard_target(scope, target)
     if request.method == "POST" and target and request.POST.get("action"):
-        return _user_action(request, target)
-    form = UserForm(request.POST or None, instance=target, editor=request.user)
+        return _user_action(request, target, scope)
+    form = UserForm(request.POST or None, instance=target, editor=request.user, scope=scope)
     if request.method == "POST" and form.is_valid():
         u, pw = form.save()
         AuditLog.objects.create(
@@ -220,8 +287,8 @@ def user_edit(request, pk=None):
             messages.success(request, f"Đã tạo tài khoản {u.username}. Mật khẩu ban đầu: {pw} (chỉ hiện một lần).")
         else:
             messages.success(request, f"Đã lưu tài khoản {u.username}.")
-        return redirect("user_edit", pk=u.pk)
-    return render(request, "accounts/user_form.html", {"form": form, "target": target})
+        return redirect(scope.edit_url, pk=u.pk)
+    return render(request, "accounts/user_form.html", {"form": form, "target": target, "scope": scope})
 
 
 def _has_data(u):
@@ -233,9 +300,9 @@ def _has_data(u):
     return False
 
 
-def _user_action(request, u):
+def _user_action(request, u, scope):
     action = request.POST["action"]
-    back = redirect("user_edit", pk=u.pk)
+    back = redirect(scope.edit_url, pk=u.pk)
     if u == request.user and action in ("khoa", "xoa"):
         messages.error(request, "Không khoá hoặc xoá chính tài khoản đang đăng nhập.")
         return back
@@ -257,7 +324,7 @@ def _user_action(request, u):
         )
         u.delete()
         messages.success(request, f"Đã xoá tài khoản {u.username}.")
-        return redirect("user_list")
+        return redirect(scope.list_url)
     else:
         return back
     AuditLog.objects.create(user=request.user, action=f"user_{action}", entity="User", entity_id=u.pk)
@@ -289,11 +356,8 @@ class GroupForm(AtlasForm, forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["perms"].queryset = _perm_objects().order_by("id")
         self.fields["perms"].label_from_instance = lambda p: CODES.get(p.codename, p.name)
-        self.fields["members"].queryset = (
-            User.objects.exclude(role=User.Role.STUDENT)
-            .filter(is_superuser=False)
-            .exclude(role=User.Role.ADMIN)
-            .order_by("first_name")
+        self.fields["members"].queryset = User.objects.filter(role=User.Role.LECTURER, is_superuser=False).order_by(
+            "first_name"
         )
         self.fields["members"].label_from_instance = lambda u: f"{u.get_full_name() or u.username} ({u.username})"
         if self.instance.pk:

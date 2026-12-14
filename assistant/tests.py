@@ -123,8 +123,9 @@ class AssistantTests(TestCase):
         from django.urls import reverse
 
         User.objects.create_user("k", password="x", role=User.Role.ADMIN)
+        User.objects.create_user("qt", password="x", role=User.Role.SYSADMIN)
         User.objects.filter(username="gv").update(password=User.objects.get(username="sv1").password)
-        for name, role in (("sv1", "STUDENT"), ("gv", "LECTURER"), ("k", "ADMIN")):
+        for name, role in (("sv1", "STUDENT"), ("gv", "LECTURER"), ("k", "ADMIN"), ("qt", "SYSADMIN")):
             self.client.login(username=name, password="x")
             for page in chat.ROLE_PAGES[role]:
                 self.assertEqual(self.client.get(reverse(page)).status_code, 200, (role, page))

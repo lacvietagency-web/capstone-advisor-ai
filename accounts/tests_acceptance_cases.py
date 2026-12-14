@@ -28,6 +28,8 @@ class AcceptanceCases(TestCase):
         cls.topic = Topic.objects.filter(status=Topic.Status.OPEN).order_by("pk").first()
         cls.owner = cls.topic.lecturer
         cls.other = Lecturer.objects.exclude(pk=cls.owner.pk).order_by("pk").first()
+        # trang Quản trị kỹ thuật (/quan-tri/) chỉ dành cho Quản trị hệ thống
+        User.objects.create_superuser("quantri", "qt@truong.edu.vn", "123456")
 
     def login(self, username):
         self.client.login(username=username, password="123456")
@@ -88,7 +90,13 @@ class AcceptanceCases(TestCase):
         self.assertNotContains(r, f"/nguyen-vong/?topic={closed.pk}")
 
     def test_k14_admin_site_only_for_faculty(self):
-        for username, ok in (("sv001", False), (self.owner.user.username, False), ("khoa01", True)):
+        """Trang Quản trị kỹ thuật: chỉ Quản trị hệ thống (Khoa thôi là superuser)."""
+        for username, ok in (
+            ("sv001", False),
+            (self.owner.user.username, False),
+            ("khoa01", False),
+            ("quantri", True),
+        ):
             self.client.logout()
             self.login(username)
             code = self.client.get("/quan-tri/").status_code
@@ -232,7 +240,7 @@ class AcceptanceCases(TestCase):
         return self.client.post(url, data)
 
     def test_uc14_faculty_moves_period_through_states_in_admin(self):
-        self.login("khoa01")
+        self.login("quantri")  # Quản trị kỹ thuật: chỉ Quản trị hệ thống
         url = f"/quan-tri/catalog/registrationperiod/{self.period.pk}/change/"
         for status in ("CLOSED", "OPEN"):
             r = self._admin_save(url, status=status)
@@ -241,7 +249,7 @@ class AcceptanceCases(TestCase):
             self.assertEqual(self.period.status, status)
 
     def test_uc16_faculty_adjusts_capacity_and_closes_topic_in_admin(self):
-        self.login("khoa01")
+        self.login("quantri")  # Quản trị kỹ thuật: chỉ Quản trị hệ thống
         r = self._admin_save(f"/quan-tri/catalog/topic/{self.topic.pk}/change/", capacity=3, status="CLOSED")
         self.assertEqual(r.status_code, 302, r.context and r.context["adminform"].form.errors)
         self.topic.refresh_from_db()
@@ -252,7 +260,7 @@ class AcceptanceCases(TestCase):
     def test_uc22_audit_log_searchable_and_read_only(self):
         run_allocation(self.period, algorithm="GREEDY")
         log = AuditLog.objects.latest("pk")
-        self.login("khoa01")
+        self.login("quantri")  # Quản trị kỹ thuật: chỉ Quản trị hệ thống
         r = self.client.get("/quan-tri/catalog/auditlog/")
         self.assertContains(r, log.action)
         r = self.client.get(f"/quan-tri/catalog/auditlog/{log.pk}/change/")
@@ -266,7 +274,7 @@ class AcceptanceCases(TestCase):
         w = {"skill": 0.42, "field": 0.12, "semantic": 0.23, "llm": 0.23}
         a = WeightSet.objects.create(name="A", weights=w, matrix=[[1] * 5] * 5, cr=0.0, is_active=True)
         b = WeightSet.objects.create(name="B", weights=w, matrix=[[1] * 5] * 5, cr=0.05)
-        self.login("khoa01")
+        self.login("quantri")  # Quản trị kỹ thuật: chỉ Quản trị hệ thống
         url = "/quan-tri/recommend/weightset/"
         self.client.post(url, {"action": "activate_weight_set", "_selected_action": [b.pk]})
         a.refresh_from_db()

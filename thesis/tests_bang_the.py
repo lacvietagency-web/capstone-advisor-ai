@@ -135,8 +135,9 @@ class CardTableTests(TestCase):
 
     def test_backups(self):
         fake = [{"name": "csdl-20261214.sqlite3.gz", "size": 2048, "at": timezone.now()}]
+        qt = get_user_model().objects.create_superuser("quantri", "qt@truong.edu.vn", "123456")
         with mock.patch("reports.sao_luu.list_backups", return_value=fake):
-            self.check(self.khoa, "/khoa/sao-luu/")
+            self.check(qt, "/he-thong/sao-luu/")  # trang Sao lưu thuộc Quản trị hệ thống
 
 
 class PhoneCssTests(TestCase):

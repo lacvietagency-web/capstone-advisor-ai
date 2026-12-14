@@ -1,5 +1,13 @@
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, UserManager
 from django.db import models
+
+
+class SystemUserManager(UserManager):
+    """createsuperuser tạo tài khoản Quản trị hệ thống (không phải Sinh viên mặc định)."""
+
+    def create_superuser(self, username, email=None, password=None, **extra_fields):
+        extra_fields.setdefault("role", User.Role.SYSADMIN)
+        return super().create_superuser(username, email, password, **extra_fields)
 
 
 class User(AbstractUser):
@@ -9,8 +17,11 @@ class User(AbstractUser):
         STUDENT = "STUDENT", "Sinh viên"
         LECTURER = "LECTURER", "Giảng viên"
         ADMIN = "ADMIN", "Khoa"
+        SYSADMIN = "SYSADMIN", "Quản trị hệ thống"
 
     role = models.CharField("Vai trò", max_length=10, choices=Role.choices, default=Role.STUDENT)
+
+    objects = SystemUserManager()
 
     class Meta:
         # Quyền chức năng: Khoa có tất cả; Khoa cấp thêm cho GV/cán bộ qua Nhóm quyền (trang Phân quyền)
@@ -40,7 +51,12 @@ class User(AbstractUser):
 
     @property
     def is_faculty_admin(self):
-        return self.role == self.Role.ADMIN or self.is_superuser
+        return self.role == self.Role.ADMIN
+
+    @property
+    def is_system_admin(self):
+        """Quản trị hệ thống: tài khoản, nhật ký, sao lưu. Không vào phần chuyên môn (phân công, điểm, bài nộp)."""
+        return self.role == self.Role.SYSADMIN
 
 
 class PushSubscription(models.Model):

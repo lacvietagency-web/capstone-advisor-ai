@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}{% if target %}{{ target.username }}{% else %}Thêm người dùng{% endif %} — Đồ Án LV{% endblock %}
+{% block title %}{% if target %}{{ target.username }}{% else %}{{ scope.add_label }}{% endif %} — Đồ Án LV{% endblock %}
 {% block content %}
 <header class="at-page-header">
   <div>
-    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><a href="{% url 'user_list' %}">Người dùng</a><span>{% if target %}{{ target.username }}{% else %}Thêm mới{% endif %}</span></nav>
-    <h1>{% if target %}{{ target.get_full_name|default:target.username }}{% else %}Thêm người dùng{% endif %}</h1>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><a href="{% url scope.list_url %}">{{ scope.title }}</a><span>{% if target %}{{ target.username }}{% else %}Thêm mới{% endif %}</span></nav>
+    <h1>{% if target %}{{ target.get_full_name|default:target.username }}{% else %}{{ scope.add_label }}{% endif %}</h1>
     {% if target %}<div class="at-meta"><span>{{ target.get_role_display }}</span><span>Đăng nhập gần nhất: {{ target.last_login|date:"H:i d/m/Y"|default:"chưa" }}</span>{% if not target.is_active %}{% include "components/status.html" with status="REJECTED" label="Đã khoá" %}{% endif %}</div>{% endif %}
   </div>
   {% if target and target != user %}
@@ -45,7 +45,7 @@
     </div>
   </div>
   <div class="at-form-actions">
-    <a class="btn btn-secondary" href="{% url 'user_list' %}">Huỷ</a>
+    <a class="btn btn-secondary" href="{% url scope.list_url %}">Huỷ</a>
     <button type="submit" class="btn btn-primary">Lưu</button>
   </div>
 </form>

@@ -165,8 +165,7 @@ def check_topic_view_permission(user, topic):
         allow_view(u, t) = (t.status != DRAFT) or
                            (u.is_authenticated and (
                                (u.is_lecturer and t.lecturer.user_id = u.id) or
-                               u.is_faculty_admin or
-                               u.is_superuser
+                               u.is_faculty_admin
                            ))
     """
     if topic.status != Topic.Status.DRAFT:
@@ -175,7 +174,7 @@ def check_topic_view_permission(user, topic):
         return False
     if topic.proposed_by_id and getattr(getattr(user, "student", None), "pk", None) == topic.proposed_by_id:
         return True  # SV xem đề tài chính mình đề xuất
-    if getattr(user, "is_faculty_admin", False) or user.is_superuser:
+    if getattr(user, "is_faculty_admin", False):  # Quản trị hệ thống không xem đề tài nháp (phần chuyên môn)
         return True
     if getattr(user, "is_lecturer", False) and hasattr(user, "lecturer"):
         return topic.lecturer_id == user.lecturer.id

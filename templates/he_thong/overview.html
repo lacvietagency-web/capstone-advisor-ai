@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan hệ thống — Đồ Án LV{% endblock %}
+{% block content %}
+<header class="at-page-header">
+  <div>
+    <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Tổng quan hệ thống</span></nav>
+    <h1>Tổng quan hệ thống</h1>
+  </div>
+  <div class="at-page-actions">
+    <a class="btn btn-primary" href="{% url 'system_accounts' %}">{% include "components/icon.html" with name="building-2" %}Tài khoản Khoa</a>
+  </div>
+</header>
+<div class="at-stack">
+  <section class="at-panel at-panel--flush" aria-label="Số liệu hệ thống">
+    <div class="at-ledger">
+      <div class="at-ledger-item"><div class="at-ledger-label">Tài khoản</div><div class="at-ledger-value">{{ totals.n }}</div></div>
+      <div class="at-ledger-item"><div class="at-ledger-label">Đang khoá</div><div class="at-ledger-value">{{ totals.locked }}</div></div>
+      <div class="at-ledger-item"><div class="at-ledger-label">Chưa từng đăng nhập</div><div class="at-ledger-value">{{ totals.never }}</div></div>
+      <div class="at-ledger-item">
+        <div class="at-ledger-label">Sao lưu gần nhất</div>
+        <div class="at-ledger-value at-num{% if backup.late %} at-danger-ink{% endif %}">{% if backup.at %}{{ backup.at|date:"H:i d/m" }}{% else %}—{% endif %}</div>
+        {% if backup.late %}<div class="at-ledger-note">{% include "components/status.html" with kind="danger" icon="triangle-alert" label="Quá 26 giờ" %}</div>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="at-panel at-panel--flush">
+    <div class="at-panel-header"><div><h2>Tài khoản theo vai trò</h2></div></div>
+    <div class="at-table-wrap">
+      <table class="at-table at-table--cards">
+        <thead><tr><th>Vai trò</th><th class="text-end">Tài khoản</th><th class="text-end">Đang khoá</th><th class="text-end">Chưa từng đăng nhập</th></tr></thead>
+        <tbody>
+          {% for r in roles %}
+            <tr>
+              <td data-label="Vai trò"><strong>{{ r.label }}</strong></td>
+              <td class="at-num text-end" data-label="Tài khoản">{{ r.n }}</td>
+              <td class="at-num text-end" data-label="Đang khoá">{{ r.locked }}</td>
+              <td class="at-num text-end" data-label="Chưa từng đăng nhập">{{ r.never }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="at-panel at-panel--flush">
+    <div class="at-panel-header">
+      <div><h2>Nhật ký mới nhất</h2></div>
+      <a class="btn btn-secondary btn-sm" href="{% url 'system_log' %}">Xem tất cả</a>
+    </div>
+    {% include "he_thong/_log_table.html" with rows=logs %}
+  </section>
+</div>
+{% endblock %}

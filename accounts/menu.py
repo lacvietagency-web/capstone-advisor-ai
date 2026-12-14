@@ -31,6 +31,7 @@ SV_GVHD = ("Sinh viên (đợt đăng ký GVHD trước)", lambda u, q, p: u.is_
 GV = ("Giảng viên", lambda u, q, p: u.is_lecturer)
 GV_GVHD = ("Giảng viên (đợt đăng ký GVHD trước)", lambda u, q, p: u.is_lecturer and bool(p and p.advisor_first))
 KHOA = ("Khoa", lambda u, q, p: u.is_faculty_admin)
+ADMIN = ("Quản trị hệ thống", lambda u, q, p: u.is_system_admin)
 ALL = ("Mọi người", lambda u, q, p: True)
 
 
@@ -122,19 +123,45 @@ ITEMS = [
         "reference_list reference_new reference_edit",
         *ALL,
     ),
-    Item("backups", "backups", "Sao lưu", "database", "backups", *KHOA),
-    Item("admin", "/quan-tri/", "Quản trị", "settings-2", "", *KHOA),
 ]
 LOCKED = {"home", "groups"}  # không cho ẩn: Tổng quan, và Phân quyền (đường vào chính trang tuỳ biến này)
+
+# menu của Quản trị hệ thống: cố định, không nằm trong trang Tuỳ biến menu của Khoa
+SYSTEM_ITEMS = [
+    Item("sys_home", "system_overview", "Tổng quan hệ thống", "layout-dashboard", "system_overview", *ADMIN),
+    Item(
+        "sys_accounts",
+        "system_accounts",
+        "Tài khoản Khoa",
+        "building-2",
+        "system_accounts system_account_new system_account_edit",
+        *ADMIN,
+    ),
+    Item("sys_log", "system_log", "Nhật ký hoạt động", "file-text", "system_log", *ADMIN),
+    Item("backups", "backups", "Sao lưu", "database", "backups", *ADMIN),
+    Item("admin", "/quan-tri/", "Quản trị kỹ thuật", "settings-2", "", *ADMIN),
+]
 
 
 def _default_order(i):
     return (i + 1) * 10
 
 
+def _row(it, order, label=None):
+    return {
+        "label": label or it.label,
+        "icon": it.icon,
+        "href": it.url if it.url.startswith("/") else reverse(it.url),
+        "names": "|" + "|".join(it.names.split()) + "|",
+        "order": order,
+    }
+
+
 def build(user):
     if not user.is_authenticated:
         return []
+    if user.is_system_admin:
+        return [_row(it, _default_order(i)) for i, it in enumerate(SYSTEM_ITEMS)]
     q = user_codes(user)
     # mục "Đăng ký GVHD" theo đợt đang mở (đợt mới nhất có thể đã công bố)
     period = RegistrationPeriod.objects.filter(status=RegistrationPeriod.Status.OPEN).order_by("-start_at").first()
@@ -144,15 +171,7 @@ def build(user):
         o = over.get(it.key)
         if not it.cond(user, q, period) or (o and o.hidden and it.key not in LOCKED):
             continue
-        rows.append(
-            {
-                "label": (o and o.label) or it.label,
-                "icon": it.icon,
-                "href": it.url if it.url.startswith("/") else reverse(it.url),
-                "names": "|" + "|".join(it.names.split()) + "|",
-                "order": o.order if o and o.order is not None else _default_order(i),
-            }
-        )
+        rows.append(_row(it, o.order if o and o.order is not None else _default_order(i), o and o.label))
     return sorted(rows, key=lambda r: r["order"])
 
 

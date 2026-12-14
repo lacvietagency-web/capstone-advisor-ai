@@ -2,9 +2,9 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 
-from accounts import menu
+from accounts import he_thong, menu
 from accounts import quan_ly as aq
 from accounts.views import CaiDatView, DangNhapView, home, root
 from allocate import views as av
@@ -67,7 +67,8 @@ urlpatterns = [
     path("khoa/dot-dang-ky/<int:pk>/sua/", cv.faculty_period_edit, name="faculty_period_edit"),
     path("khoa/nhap-excel/mau.xlsx", cv.faculty_import_sample, name="faculty_import_sample"),
     path("khoa/thong-ke/", rv.faculty_statistics, name="faculty_statistics"),
-    path("khoa/sao-luu/", rv.backups, name="backups"),
+    # đường dẫn cũ của trang Sao lưu (nay thuộc Quản trị hệ thống)
+    path("khoa/sao-luu/", RedirectView.as_view(pattern_name="backups", query_string=True)),
     path("khoa/ra-soat-trung-lap/", cv.faculty_duplicates, name="faculty_duplicates"),
     path("ho-so-giang-vien/", cv.lecturer_profile, name="lecturer_profile"),
     path("ho-so-giang-vien/<int:pk>/", cv.lecturer_profile, name="lecturer_profile_detail"),
@@ -90,6 +91,13 @@ urlpatterns = [
     path("khoa/phan-quyen/them/", aq.group_edit, name="group_new"),
     path("khoa/phan-quyen/menu/", menu.menu_manage, name="menu_manage"),
     path("khoa/phan-quyen/<int:pk>/", aq.group_edit, name="group_edit"),
+    # Quản trị hệ thống: tài khoản Khoa, nhật ký, sao lưu (không vào phần chuyên môn)
+    path("he-thong/", he_thong.overview, name="system_overview"),
+    path("he-thong/tai-khoan/", aq.system_accounts, name="system_accounts"),
+    path("he-thong/tai-khoan/them/", aq.system_account_edit, name="system_account_new"),
+    path("he-thong/tai-khoan/<int:pk>/", aq.system_account_edit, name="system_account_edit"),
+    path("he-thong/nhat-ky/", he_thong.audit_log, name="system_log"),
+    path("he-thong/sao-luu/", rv.backups, name="backups"),
     # quên mật khẩu: gửi liên kết đặt lại qua email (Django có sẵn)
     path(
         "quen-mat-khau/",

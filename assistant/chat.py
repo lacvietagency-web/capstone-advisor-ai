@@ -40,6 +40,8 @@ SCOPE = {  # phân quyền trợ lý = đúng phần giao diện của vai đó 
     "tài); không có số liệu toàn Khoa.",
     "ADMIN": "số liệu tổng hợp toàn Khoa, đề tài, giảng viên, đề tài khoá trước (kèm GVHD). Không đưa danh tính sinh "
     "viên qua trợ lý (xem ở các trang quản lý).",
+    "SYSADMIN": "hướng dẫn hệ thống và thông tin công khai của đề tài. Không có: dữ liệu chuyên môn (phân công, điểm, "
+    "bài nộp, nguyện vọng), số liệu toàn Khoa, dữ liệu cá nhân của sinh viên và giảng viên.",
 }
 
 SYSTEM = """Bạn là "Trợ lý Đồ Án LV" của hệ thống tư vấn và phân công đề tài đồ án tốt nghiệp. Người hỏi là {role}.
@@ -204,11 +206,18 @@ ROLE_PAGES = {
         "user_list",
         "group_list",
         "menu_manage",
-        "backups",
         "reference_list",
         "topic_list",
         "password_change",
         "pwa_install",
+    },
+    "SYSADMIN": {
+        "system_overview",
+        "system_accounts",
+        "system_log",
+        "backups",
+        "topic_list",
+        "password_change",
     },
 }
 

@@ -82,6 +82,9 @@
     </div>
   </div>
 
+  {# Form chấm sao của Top 5 đặt ở ngoài preferencesForm (không lồng form), nút sao trỏ tới bằng form="rate-…" #}
+  {% url 'student_preferences' as back_url %}
+  {% for r in top5 %}<form method="post" id="rate-{{ r.topic.id }}" action="{% url 'rate_recommendation' r.topic.id %}" hidden>{% csrf_token %}<input type="hidden" name="next" value="{{ back_url }}"></form>{% endfor %}
   <form method="post" id="preferencesForm" class="at-stack" data-at-busy novalidate>
     {% csrf_token %}
 
@@ -509,8 +512,7 @@
                   <span class="top5-score-sub">/ 100</span>
                 </div>
               </div>
-              {% url 'student_preferences' as back_url %}
-              {% include "components/rating_stars.html" with topic_id=r.topic.id stars=r.my_stars next=back_url %}
+              {% with tid=r.topic.id|stringformat:"d" %}{% with fid="rate-"|add:tid %}{% include "components/rating_stars.html" with topic_id=r.topic.id stars=r.my_stars form_id=fid %}{% endwith %}{% endwith %}
             {% empty %}
               <div class="at-secondary top5-empty-note">
                 Chưa có gợi ý đề tài. Hoàn thiện hồ sơ để hệ thống đề xuất đề tài phù hợp.

@@ -3,6 +3,7 @@
 import csv
 import io
 import tempfile
+from html.parser import HTMLParser
 from types import SimpleNamespace
 
 from django.core.management import call_command
@@ -13,6 +14,27 @@ from catalog.models import Lecturer, Student
 from recommend.danh_gia import parse_stars, rate_recommendation, summarize
 from recommend.models import RecommendationRating
 from recommend.services import refresh_student
+
+
+class _Forms(HTMLParser):
+    """Đếm form lồng nhau và form mà mỗi nút sao thuộc về (thuộc tính form= hoặc form đang mở)."""
+
+    def __init__(self):
+        super().__init__()
+        self.open, self.nested, self.ids, self.star_forms = [], 0, set(), []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "form":
+            self.nested += bool(self.open)
+            self.open.append(a.get("id", ""))
+            self.ids.add(a.get("id", ""))
+        elif tag == "button" and a.get("name") == "sao":
+            self.star_forms.append(a.get("form") or (self.open[-1] if self.open else None))
+
+    def handle_endtag(self, tag):
+        if tag == "form" and self.open:
+            self.open.pop()
 
 
 @override_settings(RECOMMEND_SEMANTIC=False, RECOMMEND_LLM=False)
@@ -39,6 +61,15 @@ class RateRecommendationTests(TestCase):
         self.assertEqual((rating.stars, rating.rank_shown), (4, 1))
         self.assertAlmostEqual(rating.score_shown, self.top1.final_score)
         self.assertEqual(rating.model_version, self.top1.model_version)
+
+    def test_trang_nguyen_vong_nut_sao_khong_thuoc_form_nop_nguyen_vong(self):
+        """Form lồng nhau: trình duyệt bỏ thẻ form trong, bấm sao đề tài hạng 1 sẽ nộp luôn nguyện vọng (lỗi 14/12)."""
+        p = _Forms()
+        p.feed(self.client.get(reverse("student_preferences")).content.decode())
+        self.assertEqual(p.nested, 0)
+        self.assertTrue(p.star_forms)
+        self.assertNotIn("preferencesForm", p.star_forms)
+        self.assertTrue(all(f and f in p.ids for f in p.star_forms))
 
     def test_cham_lai_thi_ghi_de_khong_them_dong(self):
         self.client.post(self.url, {"sao": "2"})

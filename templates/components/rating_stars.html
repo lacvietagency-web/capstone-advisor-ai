@@ -1,13 +1,14 @@
 {% comment %}5 sao để SV chấm mức phù hợp của một đề tài trong Top 5 (nhãn thật cho RQ1). Tham số: topic_id, stars (số sao đã chấm, có thể trống), next (đường dẫn quay lại).
+   form_id: khi ô sao nằm TRONG một form khác (trang Nguyện vọng) thì không được mở thẻ form lồng nhau — trình duyệt bỏ thẻ form trong, bấm sao sẽ gửi luôn form ngoài (nộp nguyện vọng ngoài ý muốn). Khi đó đặt form rỗng ở ngoài và nút sao trỏ tới bằng thuộc tính form="...".
    Nút gửi sao="saoN" (không để value="N" trơn, tránh trùng với value của ô chọn đề tài trên cùng trang).
 {% endcomment %}
-<form method="post" action="{% url 'rate_recommendation' topic_id %}" class="at-rating">
+{% if form_id %}<div class="at-rating">{% else %}<form method="post" action="{% url 'rate_recommendation' topic_id %}" class="at-rating">
   {% csrf_token %}
-  <input type="hidden" name="next" value="{{ next }}">
+  <input type="hidden" name="next" value="{{ next }}">{% endif %}
   <span class="at-rating-label">{% if stars %}Bạn chấm {{ stars }}/5{% else %}Hợp với bạn không?{% endif %}</span>
   <span class="at-rating-stars" role="group" aria-label="Chấm từ 1 đến 5 sao">
     {% for i in "12345" %}
-      <button type="submit" name="sao" value="sao{{ i }}" class="at-rating-star{% if stars and i|add:0 <= stars %} is-on{% endif %}" title="{{ i }} sao" aria-label="{{ i }} sao">&#9733;</button>
+      <button type="submit"{% if form_id %} form="{{ form_id }}"{% endif %} name="sao" value="sao{{ i }}" class="at-rating-star{% if stars and i|add:0 <= stars %} is-on{% endif %}" title="{{ i }} sao" aria-label="{{ i }} sao">&#9733;</button>
     {% endfor %}
   </span>
-</form>
+{% if form_id %}</div>{% else %}</form>{% endif %}

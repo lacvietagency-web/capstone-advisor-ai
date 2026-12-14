@@ -11,11 +11,9 @@
     <a class="btn btn-secondary" href="?xuat=xlsx">{% include "components/icon.html" with name="file-spreadsheet" %}Bảng điểm Excel</a>
     {% if not council.locked_at %}
       <a class="btn btn-secondary" href="{% url 'council_edit' council.pk %}">{% include "components/icon.html" with name="pencil" %}Sửa</a>
-      <form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="gui-lich">
-        <button type="submit" class="btn {% if council.published_at %}btn-secondary{% else %}btn-primary{% endif %}"{% if publish_why %} disabled{% endif %}>{% include "components/icon.html" with name="send" %}{% if council.published_at %}Gửi lại lịch{% else %}Gửi lịch bảo vệ{% endif %}</button></form>
+      <button type="button" class="btn {% if council.published_at %}btn-secondary{% else %}btn-primary{% endif %}" data-bs-toggle="modal" data-bs-target="#atConfirmPublish"{% if publish_why %} disabled{% endif %}>{% include "components/icon.html" with name="send" %}{% if council.published_at %}Gửi lại lịch{% else %}Gửi lịch bảo vệ{% endif %}</button>
       {% if council.published_at %}
-        <form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="chot-diem">
-          <button type="submit" class="btn btn-primary"{% if lock_why %} disabled{% endif %}>{% include "components/icon.html" with name="lock" %}Chốt điểm</button></form>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#atConfirmLock"{% if lock_why %} disabled{% endif %}>{% include "components/icon.html" with name="lock" %}Chốt điểm</button>
       {% endif %}
     {% endif %}
   </div>
@@ -48,7 +46,7 @@
             {% for m, g, ok in r.cells %}<td class="at-num text-center">{% if not ok %}<span class="at-secondary">GVHD</span>{% elif g %}{{ g.score }}{% else %}<span class="at-secondary">—</span>{% endif %}</td>{% endfor %}
             <td class="at-num text-center"><strong>{{ r.avg|default_if_none:"—" }}</strong></td>
             {% if council.locked_at %}<td class="at-num text-center"><strong>{{ r.d.total_score|default_if_none:"—" }}</strong></td>{% endif %}
-            <td class="text-end">{% if not council.locked_at %}<form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="bo-sv"><input type="hidden" name="defense_id" value="{{ r.d.pk }}"><button type="submit" class="btn btn-secondary btn-sm" aria-label="Bỏ {{ r.d.allocation.student }} khỏi hội đồng">{% include "components/icon.html" with name="x" size=14 %}</button></form>{% endif %}</td>
+            <td class="text-end">{% if not council.locked_at %}<button type="button" class="btn btn-secondary btn-sm" aria-label="Bỏ {{ r.d.allocation.student }} khỏi hội đồng" data-bs-toggle="modal" data-bs-target="#atConfirmRemove" data-at-fill='{"defense_id": "{{ r.d.pk }}", "ten": "{{ r.d.allocation.student|escapejs }}", "chi_tiet": "{{ r.d.allocation.topic.title|escapejs }}"}'>{% include "components/icon.html" with name="x" size=14 %}</button>{% endif %}</td>
           </tr>
         {% empty %}
           <tr><td colspan="{{ members|length|add:5 }}" class="at-secondary">Chưa có sinh viên. Thêm bên dưới hoặc dùng Tự xếp ở trang danh sách hội đồng.</td></tr>
@@ -74,7 +72,25 @@
     {% endif %}
   </form>
   {% if not rows %}
-    <form method="post" class="at-mt-4" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="xoa"><button type="submit" class="btn btn-secondary">{% include "components/icon.html" with name="trash-2" %}Xoá hội đồng</button></form>
+    <div class="at-mt-4"><button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#atConfirmDelete">{% include "components/icon.html" with name="trash-2" %}Xoá hội đồng</button></div>
   {% endif %}
+{% endif %}
+
+{# Hộp hỏi lại (UI-1): đặt ngoài mọi form để không lồng form #}
+{% if not council.locked_at %}
+  {% with n_sv=rows|length|stringformat:"d" n_tv=members|length|stringformat:"d" ngay=council.date|date:"d/m/Y" gio=council.start_time|time:"H:i" %}
+    {% with nhan=n_sv|add:" sinh viên và "|add:n_tv|add:" thành viên hội đồng" luc=gio|add:" ngày "|add:ngay|add:", phòng "|add:council.room %}
+      {% if council.published_at %}
+        {% include "components/confirm.html" with modal_id="atConfirmPublish" title="Gửi lại lịch" action="gui-lich" submit_label="Gửi lại lịch" ten=nhan chi_tiet=luc %}
+      {% else %}
+        {% include "components/confirm.html" with modal_id="atConfirmPublish" title="Gửi lịch bảo vệ" action="gui-lich" submit_label="Gửi lịch bảo vệ" ten=nhan chi_tiet=luc %}
+      {% endif %}
+    {% endwith %}
+    {% with so_sv=n_sv|add:" sinh viên" %}
+      {% if council.published_at %}{% include "components/confirm.html" with modal_id="atConfirmLock" title="Chốt điểm" action="chot-diem" submit_label="Chốt điểm" ten=council.name chi_tiet=so_sv confirm_text="CHỐT ĐIỂM" %}{% endif %}
+    {% endwith %}
+  {% endwith %}
+  {% include "components/confirm.html" with modal_id="atConfirmRemove" title="Bỏ sinh viên khỏi hội đồng" action="bo-sv" field="defense_id" submit_label="Bỏ khỏi hội đồng" danger=True %}
+  {% if not rows %}{% include "components/confirm.html" with modal_id="atConfirmDelete" title="Xoá hội đồng" action="xoa" submit_label="Xoá hội đồng" ten=council.name danger=True %}{% endif %}
 {% endif %}
 {% endblock %}

@@ -54,12 +54,13 @@
           <div class="at-row at-row--between">
             <div><strong>{{ m.title }}</strong><br><span class="at-secondary at-num">{{ m.due_at|date:"H:i d/m/Y" }}</span></div>
             <div class="at-row"><a class="btn btn-secondary btn-sm" href="?dot={{ period.pk }}&sua={{ m.pk }}" aria-label="Sửa {{ m.title }}">{% include "components/icon.html" with name="pencil" size=14 %}</a>
-              <form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="xoa"><input type="hidden" name="pk" value="{{ m.pk }}"><button type="submit" class="btn btn-secondary btn-sm" aria-label="Xoá {{ m.title }}">{% include "components/icon.html" with name="trash-2" size=14 %}</button></form></div>
+              <button type="button" class="btn btn-secondary btn-sm" aria-label="Xoá {{ m.title }}" data-bs-toggle="modal" data-bs-target="#atConfirmDelete" data-at-fill='{"pk": "{{ m.pk }}", "ten": "{{ m.title|escapejs }}"}'>{% include "components/icon.html" with name="trash-2" size=14 %}</button></div>
           </div>
         {% empty %}<p class="at-secondary at-mb-0">Chưa có mốc. Bấm "Thêm 3 mốc mẫu" hoặc tự thêm.</p>{% endfor %}
       </div>
     </section>
   </div>
 </div>
+{% include "components/confirm.html" with modal_id="atConfirmDelete" title="Xoá mốc" action="xoa" field="pk" submit_label="Xoá mốc" danger=True %}
 {% endif %}
 {% endblock %}

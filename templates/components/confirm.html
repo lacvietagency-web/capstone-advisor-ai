@@ -1,0 +1,35 @@
+{% comment %}
+Hộp hỏi lại trước thao tác không gỡ được (UI-1). Đặt ngoài mọi form khác (không lồng form).
+Nút mở: <button type="button" data-bs-toggle="modal" data-bs-target="#<modal_id>"> và, khi mỗi dòng một đối tượng,
+data-at-fill='{"pk": "3", "ten": "Tên thứ sắp xoá"}' — atlas.js điền ô ẩn name=pk và chỗ data-at-slot=ten.
+Tham số: modal_id, title, action (giá trị ô ẩn action), submit_label;
+  field: tên ô ẩn chứa mã đối tượng (pk, defense_id…), trống nếu không cần;
+  ten / chi_tiet: dòng chữ đậm / dòng phụ (giá trị sẵn, hoặc để trống cho data-at-fill điền);
+  confirm_text: có thì phải gõ đúng chữ này mới bật nút gửi; danger=True: nút gửi màu đỏ.
+{% endcomment %}
+<div class="modal fade" id="{{ modal_id }}" tabindex="-1" aria-labelledby="{{ modal_id }}Title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" data-at-busy>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="{{ action }}">
+      {% if field %}<input type="hidden" name="{{ field }}" value="">{% endif %}
+      <div class="modal-header">
+        <h2 class="modal-title" id="{{ modal_id }}Title">{{ title }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        <p class="at-mb-0"><strong data-at-slot="ten">{{ ten }}</strong><span class="at-secondary d-block" data-at-slot="chi_tiet">{{ chi_tiet }}</span></p>
+        {% if confirm_text %}
+          <div>
+            <label class="form-label" for="{{ modal_id }}Input">Gõ <strong>{{ confirm_text }}</strong> để xác nhận</label>
+            <input class="form-control" id="{{ modal_id }}Input" data-at-confirm-text="{{ confirm_text }}" autocomplete="off">
+          </div>
+        {% endif %}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Quay lại</button>
+        <button type="submit" class="btn {% if danger %}btn-danger{% else %}btn-primary{% endif %}"{% if confirm_text %} disabled{% endif %}>{{ submit_label }}</button>
+      </div>
+    </form>
+  </div>
+</div>

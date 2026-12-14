@@ -62,6 +62,14 @@ class AdvisorFirstTests(TestCase):
         self.assertIsNone(accepted_lecturer_ids(self.st, RegistrationPeriod.objects.get()))
         self.assertTrue(self.client.get("/dang-ky-gvhd/").context["off"])
 
+    def test_dien_thoai_moi_vai_deu_mo_duoc_menu_day_du(self):
+        """Thanh dưới trên điện thoại chỉ có vài mục: mọi vai phải có nút "Thêm" mở ngăn kéo menu (lỗi 14/12)."""
+        for username in ("sv001", "gv001", "khoa01"):
+            self.client.login(username=username, password="123456")
+            html = self.client.get("/trang-chu/").content.decode()
+            bottom = html[html.index('class="at-bottomnav"') :].split("</nav>")[0]
+            self.assertIn('data-bs-target="#atNavDrawer"', bottom, username)
+
     def test_khoa_tuy_bien_menu_doi_ten_an_sap_xep(self):
         self.client.login(username="sv001", password="123456")
         self.assertEqual(self.client.get("/khoa/phan-quyen/menu/").status_code, 403)

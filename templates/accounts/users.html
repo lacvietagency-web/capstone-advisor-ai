@@ -22,17 +22,17 @@
   <button type="submit" class="btn btn-secondary">{% include "components/icon.html" with name="filter" %}Lọc</button>
 </form>
 <div class="at-table-wrap at-panel at-panel--flush">
-  <table class="at-table">
+  <table class="at-table at-table--cards">
     <thead><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Email</th><th>Nhóm quyền</th><th>Trạng thái</th><th></th></tr></thead>
     <tbody>
       {% for u in page_obj %}
         <tr>
-          <td><strong>{{ u.get_full_name|default:"—" }}</strong>{% if u.student %}<br><span class="at-secondary at-num">{{ u.student.student_code }}</span>{% endif %}</td>
-          <td>{{ u.username }}</td>
-          <td>{{ u.get_role_display }}</td>
-          <td class="at-anywhere">{{ u.email }}</td>
-          <td>{% for g in u.groups.all %}<span class="at-tag">{{ g.name }}</span> {% endfor %}</td>
-          <td>{% if u.is_active %}{% include "components/status.html" with status="OPEN" label="Hoạt động" %}{% else %}{% include "components/status.html" with status="REJECTED" label="Đã khoá" %}{% endif %}</td>
+          <td data-label="Họ tên"><strong>{{ u.get_full_name|default:"—" }}</strong>{% if u.student %}<br><span class="at-secondary at-num">{{ u.student.student_code }}</span>{% endif %}</td>
+          <td data-label="Tên đăng nhập">{{ u.username }}</td>
+          <td data-label="Vai trò">{{ u.get_role_display }}</td>
+          <td class="at-anywhere" data-label="Email">{{ u.email }}</td>
+          <td data-label="Nhóm quyền">{% for g in u.groups.all %}<span class="at-tag">{{ g.name }}</span> {% endfor %}</td>
+          <td data-label="Trạng thái">{% if u.is_active %}{% include "components/status.html" with status="OPEN" label="Hoạt động" %}{% else %}{% include "components/status.html" with status="REJECTED" label="Đã khoá" %}{% endif %}</td>
           <td class="text-end"><a class="btn btn-secondary btn-sm" href="{% url 'user_edit' u.pk %}">Sửa</a></td>
         </tr>
       {% empty %}

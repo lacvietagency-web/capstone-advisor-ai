@@ -14,15 +14,15 @@
 </header>
 {% if files %}
 <div class="at-table-wrap at-panel at-panel--flush at-mb-4">
-  <table class="at-table">
+  <table class="at-table at-table--cards">
     <thead><tr><th>Tệp</th><th>Loại</th><th class="text-end">Dung lượng</th><th>Thời điểm</th><th></th></tr></thead>
     <tbody>
       {% for f in files %}
         <tr>
-          <td class="at-num">{{ f.name }}</td>
-          <td>{% if f.name|slice:":5" == "csdl-" %}CSDL{% else %}Tệp tải lên{% endif %}</td>
-          <td class="at-num text-end">{{ f.size|filesizeformat }}</td>
-          <td class="at-num">{{ f.at|date:"H:i d/m/Y" }}</td>
+          <td class="at-num" data-label="Tệp">{{ f.name }}</td>
+          <td data-label="Loại">{% if f.name|slice:":5" == "csdl-" %}CSDL{% else %}Tệp tải lên{% endif %}</td>
+          <td class="at-num text-end" data-label="Dung lượng">{{ f.size|filesizeformat }}</td>
+          <td class="at-num" data-label="Thời điểm">{{ f.at|date:"H:i d/m/Y" }}</td>
           <td class="text-end"><a class="btn btn-secondary btn-sm" href="?tai={{ f.name|urlencode }}">{% include "components/icon.html" with name="download" size=14 %}Tải về</a></td>
         </tr>
       {% endfor %}

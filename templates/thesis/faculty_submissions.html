@@ -25,17 +25,17 @@
     </div>
   </div>
   <div class="at-table-wrap at-panel at-panel--flush">
-    <table class="at-table">
+    <table class="at-table at-table--cards">
       <thead><tr><th>Sinh viên</th><th>Đề tài, GVHD</th><th class="text-center">Lần</th><th>Trạng thái</th><th>Trùng nguyên văn</th><th>Diễn đạt lại</th><th></th></tr></thead>
       <tbody>
         {% for r in rows %}
           <tr>
-            <td><a href="{% url 'thesis_overview' r.alloc.pk %}"><strong>{{ r.alloc.student.user.get_full_name }}</strong></a><br><span class="at-secondary at-num">{{ r.alloc.student.student_code }}</span>{% if r.deferred %} <span class="at-badge at-badge--warning">Bảo lưu</span>{% endif %}</td>
-            <td>{{ r.alloc.topic.title }}<br><span class="at-secondary">{{ r.alloc.topic.lecturer }}</span></td>
-            <td class="at-num text-center">{{ r.n }}</td>
-            <td>{% if r.last %}{% include "components/status.html" with status=r.last.status label=r.last.get_status_display %}{% else %}<span class="at-badge">Chưa nộp</span>{% endif %}</td>
-            <td>{% if r.last.check_status == "DONE" %}{% include "components/sim.html" with v=r.last.similarity %}{% elif r.last %}<span class="at-secondary">{{ r.last.get_check_status_display }}</span>{% endif %}</td>
-            <td>{% if r.last.check_status == "DONE" and r.last.paraphrase is not None %}{% include "components/sim.html" with v=r.last.paraphrase %}{% endif %}</td>
+            <td data-label="Sinh viên"><a href="{% url 'thesis_overview' r.alloc.pk %}"><strong>{{ r.alloc.student.user.get_full_name }}</strong></a><br><span class="at-secondary at-num">{{ r.alloc.student.student_code }}</span>{% if r.deferred %} <span class="at-badge at-badge--warning">Bảo lưu</span>{% endif %}</td>
+            <td data-label="Đề tài, GVHD">{{ r.alloc.topic.title }}<br><span class="at-secondary">{{ r.alloc.topic.lecturer }}</span></td>
+            <td class="at-num text-center" data-label="Lần">{{ r.n }}</td>
+            <td data-label="Trạng thái">{% if r.last %}{% include "components/status.html" with status=r.last.status label=r.last.get_status_display %}{% else %}<span class="at-badge">Chưa nộp</span>{% endif %}</td>
+            <td data-label="Trùng nguyên văn">{% if r.last.check_status == "DONE" %}{% include "components/sim.html" with v=r.last.similarity %}{% elif r.last %}<span class="at-secondary">{{ r.last.get_check_status_display }}</span>{% endif %}</td>
+            <td data-label="Diễn đạt lại">{% if r.last.check_status == "DONE" and r.last.paraphrase is not None %}{% include "components/sim.html" with v=r.last.paraphrase %}{% endif %}</td>
             <td class="text-end">{% if r.last %}<a class="btn btn-secondary btn-sm" href="{% url 'submission_detail' r.last.pk %}">Xem</a>{% endif %}</td>
           </tr>
         {% empty %}

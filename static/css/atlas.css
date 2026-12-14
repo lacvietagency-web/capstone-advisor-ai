@@ -177,7 +177,11 @@ code { font-family: var(--at-font); font-size: 13px; font-weight: 600; color: va
   .at-bottomnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; display: flex; height: calc(var(--at-bottomnav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--at-surface); border-top: 1px solid var(--at-line); }
   .at-bottomnav a, .at-bottomnav button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px; background: none; border: 0; color: var(--at-ink-muted); text-decoration: none; font-size: 12px; line-height: 16px; font-weight: 600; }
   .at-bottomnav .active { color: var(--at-brand); box-shadow: inset 0 2px 0 var(--at-brand); }
+  .at-bottomnav a, .at-bottomnav button { flex: 1 1 auto; white-space: nowrap; }   /* nhãn một dòng, mục rộng theo nhãn */
   .at-footer { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 419.98px) {   /* màn hẹp (360 px): chữ thanh dưới nhỏ lại 1 px để 5 nhãn vừa một dòng */
+  .at-bottomnav a, .at-bottomnav button { padding: 6px 0; font-size: 11px; letter-spacing: -0.01em; }
 }
 
 /* Trang không khung (đăng nhập) */
@@ -460,6 +464,26 @@ a.at-journey-step:hover .at-journey-label { color: var(--at-brand); text-decorat
 /* Bảng nhiều cột ở 768–1199px: cuộn ngang TRONG khối chứa, không làm tràn cả trang (thông số 2.2) */
 .at-panel:has(.at-table), .at-table-wrap { overflow-x: auto; position: relative; }  /* relative: chữ ẩn position:absolute trong bảng không thoát khỏi vùng cuộn */
 .at-table th, .at-table td.at-td-actions, .at-table td.at-td-num { white-space: nowrap; }
+
+/* Bảng thành thẻ trên điện thoại: <table class="at-table at-table--cards">, mỗi <td data-label="Tên cột">.
+   Ô hành động (td.at-td-actions, hoặc ô cuối có text-end) nằm cuối thẻ, nút rộng hết thẻ. Máy tính giữ nguyên bảng. */
+@media (max-width: 767.98px) {
+  .at-panel:has(.at-table--cards), .at-table-wrap:has(.at-table--cards) { overflow-x: visible; }
+  .at-table--cards, .at-table--cards tbody, .at-table--cards tr, .at-table--cards td { display: block; width: 100%; }
+  .at-table--cards thead { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+  .at-table--cards tbody tr { margin-bottom: 12px; padding: 8px 12px 12px; background: var(--at-surface); border: 1px solid var(--at-line); border-radius: var(--at-radius-md); }
+  .at-table--cards tbody tr:last-child { margin-bottom: 0; }
+  .at-table--cards tbody tr:hover { background: var(--at-surface); }
+  .at-table--cards td { height: auto; min-width: 0 !important; padding: 6px 0; border: 0; text-align: left !important; white-space: normal !important; }
+  .at-table--cards tbody tr:last-child td { border-bottom: 0; }
+  .at-table--cards td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 12px; line-height: 19px; font-weight: 600; color: var(--at-ink-muted); }
+  .at-table--cards td:empty { display: none; }
+  .at-table--cards td.at-td-actions, .at-table--cards td.text-end:last-child { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--at-line); }
+  .at-table--cards td.at-td-actions .btn, .at-table--cards td.text-end:last-child .btn,
+  .at-table--cards td.at-td-actions form, .at-table--cards td.text-end:last-child form { display: flex; width: 100%; justify-content: center; }
+  .at-table--cards td.at-td-actions > * + *, .at-table--cards td.text-end:last-child > * + * { margin: 8px 0 0; }
+  .at-table--cards .form-control { width: 100% !important; }
+}
 /* Đăng nhập V3.5 (spec-chung 01): khối thương hiệu đệm 64px, ô icon cho lợi ích */
 .at-auth-brand { padding: 64px; }
 .at-auth-points li { gap: 16px; } .at-auth-points li div { display: grid; gap: 2px; } .at-auth-points li span:not(.at-auth-tile) { color: #C9D6EA; font-size: 13px; line-height: 21px; }
@@ -508,9 +532,9 @@ a.at-journey-step:hover .at-journey-label { color: var(--at-brand); text-decorat
 @media (max-width: 767.98px) { .at-period { grid-template-columns: 1fr; padding: 12px 16px; } .at-period-aside { padding: 12px 8px 0 0; border-left: 0; border-top: 1px solid var(--at-line); } }
 
 /* Chấm sao đề tài trong Top 5 (nhãn thật RQ1) và phiếu SUS */
-.at-rating { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 2px 10px 6px 42px; font-size: 12px; color: var(--at-ink-muted); }
+.at-rating { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; margin: 0; padding: 2px 10px 6px 42px; font-size: 12px; color: var(--at-ink-muted); }
 .at-rating-stars { display: inline-flex; }
-.at-rating-star { border: 0; background: none; padding: 2px 3px; font-size: 18px; line-height: 1; color: var(--at-line-strong); cursor: pointer; min-width: 28px; min-height: 28px; }
+.at-rating-star { display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; padding: 0; font-size: 18px; line-height: 1; color: var(--at-line-strong); cursor: pointer; width: 44px; height: 44px; }  /* vùng bấm 44×44, sao giữ cỡ 18 px */
 .at-rating-star.is-on { color: var(--at-warning, #925A31); }
 .at-rating-stars:hover .at-rating-star { color: var(--at-warning, #925A31); }
 .at-rating-star:hover ~ .at-rating-star { color: var(--at-line-strong); }

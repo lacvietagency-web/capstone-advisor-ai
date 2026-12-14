@@ -17,18 +17,18 @@
 <form method="post" class="at-mt-4" data-at-busy>
   {% csrf_token %}
   <div class="at-table-wrap at-panel at-panel--flush">
-    <table class="at-table th-wide">
+    <table class="at-table at-table--cards th-wide">
       <thead><tr><th>TT</th><th>Giờ</th><th class="th-main">Sinh viên, đề tài</th><th>Bài nộp</th><th class="th-score">Điểm (0–10)</th><th class="th-main">Nhận xét</th></tr></thead>
       <tbody>
         {% for r in rows %}
           <tr>
-            <td class="at-num">{{ r.d.order }}</td>
-            <td class="at-num">{{ r.d.start|time:"H:i" }}</td>
-            <td class="th-main"><strong>{{ r.d.allocation.student.user.get_full_name }}</strong> <span class="at-secondary at-num">{{ r.d.allocation.student.student_code }}</span><br>{{ r.d.allocation.topic.title }}<br><span class="at-secondary">GVHD {{ r.d.allocation.topic.lecturer }}</span></td>
-            <td>{% if r.sub %}<a href="{% url 'submission_detail' r.sub.pk %}">Lần {{ r.sub.version }}</a><br>{% include "components/sim.html" with v=r.sub.similarity label="Trùng" %}{% endif %}</td>
+            <td class="at-num" data-label="TT">{{ r.d.order }}</td>
+            <td class="at-num" data-label="Giờ">{{ r.d.start|time:"H:i" }}</td>
+            <td class="th-main" data-label="Sinh viên, đề tài"><strong>{{ r.d.allocation.student.user.get_full_name }}</strong> <span class="at-secondary at-num">{{ r.d.allocation.student.student_code }}</span><br>{{ r.d.allocation.topic.title }}<br><span class="at-secondary">GVHD {{ r.d.allocation.topic.lecturer }}</span></td>
+            <td data-label="Bài nộp">{% if r.sub %}<a href="{% url 'submission_detail' r.sub.pk %}">Lần {{ r.sub.version }}</a><br>{% include "components/sim.html" with v=r.sub.similarity label="Trùng" %}{% endif %}</td>
             {% if r.can %}
-              <td><input class="form-control at-num" name="diem-{{ r.d.pk }}" inputmode="decimal" aria-label="Điểm {{ r.d.allocation.student }}" value="{{ r.mine.score|default_if_none:'' }}"{% if not editable %} disabled{% endif %}></td>
-              <td><input class="form-control" name="nx-{{ r.d.pk }}" aria-label="Nhận xét {{ r.d.allocation.student }}" value="{{ r.mine.comment|default:'' }}" maxlength="2000"{% if not editable %} disabled{% endif %}></td>
+              <td data-label="Điểm (0–10)"><input class="form-control at-num" name="diem-{{ r.d.pk }}" inputmode="decimal" aria-label="Điểm {{ r.d.allocation.student }}" value="{{ r.mine.score|default_if_none:'' }}"{% if not editable %} disabled{% endif %}></td>
+              <td data-label="Nhận xét"><input class="form-control" name="nx-{{ r.d.pk }}" aria-label="Nhận xét {{ r.d.allocation.student }}" value="{{ r.mine.comment|default:'' }}" maxlength="2000"{% if not editable %} disabled{% endif %}></td>
             {% else %}
               <td colspan="2"><span class="at-secondary">GVHD của sinh viên, không chấm</span></td>
             {% endif %}

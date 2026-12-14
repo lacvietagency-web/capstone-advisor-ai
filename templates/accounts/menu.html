@@ -14,16 +14,16 @@
 <form method="post" data-at-busy>
   {% csrf_token %}
   <div class="at-table-wrap at-panel at-panel--flush at-mb-4">
-    <table class="at-table">
+    <table class="at-table at-table--cards">
       <thead><tr><th>Mục</th><th>Dành cho</th><th>Tên hiển thị</th><th>Thứ tự</th><th class="text-center">Ẩn</th></tr></thead>
       <tbody>
         {% for r in rows %}
           <tr>
-            <td>{% include "components/icon.html" with name=r.it.icon %} {{ r.it.label }}{% if r.changed %} <span class="at-badge at-badge--info">Đã sửa</span>{% endif %}</td>
-            <td class="at-secondary">{{ r.it.who }}</td>
-            <td><input class="form-control form-control-sm" name="label-{{ r.it.key }}" value="{{ r.label }}" maxlength="60" aria-label="Tên hiển thị của {{ r.it.label }}"></td>
-            <td><input class="form-control form-control-sm at-num" type="number" name="order-{{ r.it.key }}" value="{{ r.order }}" min="-999" max="999" style="width:6rem" aria-label="Thứ tự của {{ r.it.label }}"></td>
-            <td class="text-center">{% if r.locked %}<span class="at-secondary">luôn hiện</span>{% else %}<input class="form-check-input" type="checkbox" name="an-{{ r.it.key }}"{% if r.hidden %} checked{% endif %} aria-label="Ẩn {{ r.it.label }}">{% endif %}</td>
+            <td data-label="Mục">{% include "components/icon.html" with name=r.it.icon %} {{ r.it.label }}{% if r.changed %} <span class="at-badge at-badge--info">Đã sửa</span>{% endif %}</td>
+            <td class="at-secondary" data-label="Dành cho">{{ r.it.who }}</td>
+            <td data-label="Tên hiển thị"><input class="form-control form-control-sm" name="label-{{ r.it.key }}" value="{{ r.label }}" maxlength="60" aria-label="Tên hiển thị của {{ r.it.label }}"></td>
+            <td data-label="Thứ tự"><input class="form-control form-control-sm at-num" type="number" name="order-{{ r.it.key }}" value="{{ r.order }}" min="-999" max="999" style="width:6rem" aria-label="Thứ tự của {{ r.it.label }}"></td>
+            <td class="text-center" data-label="Ẩn">{% if r.locked %}<span class="at-secondary">luôn hiện</span>{% else %}<input class="form-check-input" type="checkbox" name="an-{{ r.it.key }}"{% if r.hidden %} checked{% endif %} aria-label="Ẩn {{ r.it.label }}">{% endif %}</td>
           </tr>
         {% endfor %}
       </tbody>

@@ -89,7 +89,7 @@ def _rows(logs):
             "at": log.at,
             "who": (log.user.get_full_name() or log.user.username) if log.user else "Hệ thống",
             "action": action_label(log.action),
-            "entity": f"{log.entity} #{log.entity_id}",
+            "entity": f"{log.entity} #{log.entity_id}" if log.entity_id not in ("", "*") else log.entity,
         }
         for log in logs
     ]

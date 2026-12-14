@@ -67,7 +67,7 @@
         {% include "components/logo.html" %}<span>Đồ Án LV</span>
       </a>
       <div class="at-topbar-context">
-        {% if current_period %}
+        {% if current_period and not user.is_system_admin %}
           <strong>{{ current_period.name }}</strong>
           <span>{{ current_period.get_status_display }} · {{ current_period.start_at|date:"d/m/Y" }} – {{ current_period.end_at|date:"d/m/Y" }}</span>
         {% else %}

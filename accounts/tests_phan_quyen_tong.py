@@ -190,3 +190,28 @@ class NeedsActionTests(TestCase):
         resp = self.client.get("/trang-chu/")
         self.assertEqual(resp.context["can_xu_ly"], [])
         self.assertNotContains(resp, "Cần xử lý")
+
+
+@override_settings(RECOMMEND_SEMANTIC=False, RECOMMEND_LLM=False)
+class SystemAdminPolishTests(TestCase):
+    """Hai điểm phát hiện sau khi thử #15: thanh trên của Quản trị hệ thống không hiện đợt; nhật ký bỏ "#*"."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_demo", students=2, lecturers=2, topics=2, verbosity=0)
+        cls.qt = User.objects.create_superuser("quantri", "qt@truong.edu.vn", "x")
+        cls.period = RegistrationPeriod.objects.get()
+
+    def test_topbar_hides_period_for_system_admin(self):
+        self.client.force_login(self.qt)
+        self.assertNotContains(self.client.get("/he-thong/nhat-ky/"), self.period.name)
+        self.client.force_login(User.objects.get(username="khoa01"))
+        self.assertContains(self.client.get("/trang-chu/"), self.period.name)
+
+    def test_log_entity_without_id(self):
+        AuditLog.objects.all().delete()
+        for eid in ("*", "", "7"):
+            AuditLog.objects.create(user=self.qt, action="backup", entity="CSDL", entity_id=eid)
+        self.client.force_login(self.qt)
+        entities = [r["entity"] for r in self.client.get("/he-thong/nhat-ky/").context["rows"]]
+        self.assertEqual(sorted(entities), ["CSDL", "CSDL", "CSDL #7"])

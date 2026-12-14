@@ -37,6 +37,27 @@
       {% endwith %}
     {% endif %}
 
+    {% if can_xu_ly %}
+      <section class="at-panel at-panel--flush" aria-label="Cần xử lý">
+        <div class="at-panel-header"><div><h2>Cần xử lý</h2></div></div>
+        <div class="at-table-wrap">
+          <table class="at-table at-table--cards">
+            <thead><tr><th>Việc</th><th>Đợt</th><th class="at-text-center">Số lượng</th><th><span class="visually-hidden">Mở</span></th></tr></thead>
+            <tbody>
+              {% for r in can_xu_ly %}
+                <tr>
+                  <td class="at-td-main" data-label="Việc">{{ r.label }}</td>
+                  <td class="at-secondary" data-label="Đợt">{{ r.period.name }}</td>
+                  <td class="at-text-center at-num" data-label="Số lượng">{{ r.n }}</td>
+                  <td class="at-td-actions text-end"><a class="btn btn-secondary btn-sm" href="{{ r.url }}">Mở</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+
     {# Dải số liệu Tổng quan số liệu — 5 chỉ số căn giữa, mỗi chỉ số 1 màu #}
     <section class="at-panel at-panel--flush pg18-metric-panel" aria-label="Tổng quan số liệu">
       <div class="at-panel-header">

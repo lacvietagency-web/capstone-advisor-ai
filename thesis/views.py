@@ -399,6 +399,9 @@ def faculty_submissions(request):
 
 
 # ---------------------------------------------------------------- Khoa: hội đồng
+COUNCIL_FILTERS = {"chua-gui": "Hội đồng chưa gửi lịch", "thieu-diem": "Hội đồng thiếu điểm"}
+
+
 @require("hoi_dong")
 def council_list(request):
     periods, period = _pick_period(request)
@@ -423,13 +426,28 @@ def council_list(request):
     )
     if period and request.GET.get("xuat") == "xlsx":
         return _schedule_xlsx(period)
+    loc = request.GET.get("loc") if period and request.GET.get("loc") in COUNCIL_FILTERS else ""
+    if loc == "chua-gui":  # lọc từ khối Cần xử lý ở trang chủ Khoa
+        shown = [c for c in councils if not c.published_at]
+    elif loc == "thieu-diem":
+        shown = sv.councils_missing_grades(period)
+    else:
+        shown = councils
     eligible = sv.eligible_allocations(period) if period else []
     placed_ids = set(Defense.objects.filter(allocation__period=period).values_list("allocation_id", flat=True))
     waiting = [a for a in eligible if a.pk not in placed_ids]
     return render(
         request,
         "thesis/council_list.html",
-        {"periods": periods, "period": period, "councils": councils, "eligible": eligible, "waiting": waiting},
+        {
+            "periods": periods,
+            "period": period,
+            "councils": councils,
+            "shown": shown,
+            "loc": COUNCIL_FILTERS.get(loc, ""),
+            "eligible": eligible,
+            "waiting": waiting,
+        },
     )
 
 

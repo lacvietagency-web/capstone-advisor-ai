@@ -453,6 +453,26 @@ def lock_block_reasons(council):
     return why
 
 
+def missing_grades(council):
+    """Còn thành viên chưa chấm sinh viên nào.
+    Dùng dữ liệu prefetch: members, defenses__grades, defenses__allocation__topic."""
+    members = council.members.all()
+    for d in council.defenses.all():
+        have = {g.member_id for g in d.grades.all()}
+        if any(can_grade(m, d) and m.pk not in have for m in members):
+            return True
+    return False
+
+
+def councils_missing_grades(period, today=None):
+    """Hội đồng đã gửi lịch, đã tới ngày bảo vệ, chưa chốt điểm và còn thiếu điểm thành viên."""
+    today = today or timezone.localdate()
+    qs = Council.objects.filter(
+        period=period, published_at__isnull=False, locked_at__isnull=True, date__lte=today
+    ).prefetch_related("members__lecturer__user", "defenses__grades", "defenses__allocation__topic")
+    return [c for c in qs if missing_grades(c)]
+
+
 def approved_submission(allocation):
     """Bài mới nhất đã duyệt CÓ điểm hướng dẫn (None nếu chưa có)."""
     s = allocation.submissions.filter(status=Submission.Status.APPROVED).order_by("-version").first()

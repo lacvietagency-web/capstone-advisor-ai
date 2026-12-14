@@ -17,6 +17,7 @@
   <a class="at-tab{% if tab == 'gv' %} active{% endif %}" href="?tab=gv">Giảng viên <span class="at-chip-count">{{ counts.1 }}</span></a>
   <a class="at-tab{% if tab == 'dt' %} active{% endif %}" href="?tab=dt">Đề tài <span class="at-chip-count">{{ counts.2 }}</span></a>
 </nav>
+{% if chua_nv %}<p class="at-secondary">Đang lọc: Sinh viên chưa có nguyện vọng · <a href="?tab=sv">Bỏ lọc</a></p>{% endif %}
 <div class="at-table-wrap at-panel at-panel--flush">
   <table class="at-table th-wide">
     <thead><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>

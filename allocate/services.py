@@ -426,3 +426,19 @@ def get_student_allocation_result(student: Student, period_id: int | None = None
         .first()
     )
     return _format_published_result(alloc, period, periods)
+
+
+def default_period():
+    """Đợt trang Phân công mở khi không chọn: đợt chưa công bố mới nhất, không có thì đợt mới nhất."""
+    period = (
+        RegistrationPeriod.objects.filter(
+            status__in=[
+                RegistrationPeriod.Status.OPEN,
+                RegistrationPeriod.Status.CLOSED,
+                RegistrationPeriod.Status.OPTIMIZED,
+            ]
+        )
+        .order_by("-start_at")
+        .first()
+    )
+    return period or RegistrationPeriod.objects.order_by("-start_at").first()

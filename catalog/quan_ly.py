@@ -197,7 +197,7 @@ def catalog_manage(request):
 
 
 # ---------------------------------------------------------------- chi tiết đợt
-def _period_students(period, prefs, allocs):
+def _period_students(period, prefs, allocs, chua_nv=False):
     from thesis.models import Deferral, Submission
 
     from .models import Student
@@ -210,7 +210,10 @@ def _period_students(period, prefs, allocs):
     rows = []
     for st in Student.objects.select_related("user", "major").order_by("student_code"):
         a = allocs.get(st.pk)
-        if not (n_pref.get(st.pk) or a):
+        if chua_nv:  # lọc "chưa có nguyện vọng" (khối Cần xử lý ở trang chủ Khoa): SV đang hoạt động, chưa nộp NV nào
+            if n_pref.get(st.pk) or not st.user.is_active:
+                continue
+        elif not (n_pref.get(st.pk) or a):
             continue
         topic = a.topic if a else None
         if a and a.pk in deferred:
@@ -295,7 +298,7 @@ PERIOD_COLS = (
 def period_detail(request, pk):
     if not (can(request.user, "nhap_lieu") or can(request.user, "thong_ke")):
         raise PermissionDenied
-    from .models import RegistrationPeriod
+    from .models import Preference, RegistrationPeriod
 
     period = get_object_or_404(RegistrationPeriod, pk=pk)
     sv, gv, dt = _period_rows(period)
@@ -306,11 +309,21 @@ def period_detail(request, pk):
         )
     tab = request.GET.get("tab") if request.GET.get("tab") in ("sv", "gv", "dt") else "sv"
     rows = {"sv": sv, "gv": gv, "dt": dt}[tab]
+    chua_nv = tab == "sv" and request.GET.get("loc") == "chua-nv"
+    if chua_nv:
+        rows = _period_students(period, Preference.objects.filter(period=period, submitted=True), {}, chua_nv=True)
     cols = PERIOD_COLS[("sv", "gv", "dt").index(tab)]
     return render(
         request,
         "catalog/period_detail.html",
-        {"period": period, "tab": tab, "rows": rows, "cols": cols, "counts": (len(sv), len(gv), len(dt))},
+        {
+            "period": period,
+            "tab": tab,
+            "rows": rows,
+            "cols": cols,
+            "counts": (len(sv), len(gv), len(dt)),
+            "chua_nv": chua_nv,
+        },
     )
 
 

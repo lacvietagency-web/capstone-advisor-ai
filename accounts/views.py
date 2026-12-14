@@ -15,7 +15,7 @@ from recommend.models import Recommendation
 from recommend.services import ensure_recommendations
 from thesis.services import home_notice
 
-from . import push
+from . import can_xu_ly, push
 from .models import User
 
 PENDING_ROWS = 10
@@ -169,6 +169,7 @@ def home(request):
                 "n_periods": RegistrationPeriod.objects.count(),
                 "n_lecturers": Lecturer.objects.count(),
                 "n_with_pref": Preference.objects.filter(submitted=True).values("student").distinct().count(),
+                "can_xu_ly": can_xu_ly.items(),
                 "periods": RegistrationPeriod.objects.annotate(
                     student_count=Count("preference__student", filter=Q(preference__submitted=True), distinct=True)
                 ).order_by("-start_at")[:5],

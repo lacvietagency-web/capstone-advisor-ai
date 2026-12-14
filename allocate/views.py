@@ -17,6 +17,7 @@ from reports.excel import xlsx_response
 from .models import Allocation
 from .services import (
     calculate_period_metrics,
+    default_period,
     get_phase2_suggestions,
     get_student_allocation_result,
     manual_assign,
@@ -78,18 +79,7 @@ def _get_selected_period(request):
     period_id = int_param(request.GET.get("period_id"))
     if period_id:
         return get_object_or_404(RegistrationPeriod, pk=period_id)
-    period = (
-        RegistrationPeriod.objects.filter(
-            status__in=[
-                RegistrationPeriod.Status.OPEN,
-                RegistrationPeriod.Status.CLOSED,
-                RegistrationPeriod.Status.OPTIMIZED,
-            ]
-        )
-        .order_by("-start_at")
-        .first()
-    )
-    return period or RegistrationPeriod.objects.order_by("-start_at").first()
+    return default_period()
 
 
 SORTS = {  # tham số ?sort= → cột sắp xếp (chỉ nhận giá trị trong bảng này)

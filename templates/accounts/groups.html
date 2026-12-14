@@ -23,6 +23,18 @@
   {% url 'group_new' as new_url %}
   {% include "components/empty.html" with title="Chưa có nhóm quyền nào" desc="Hiện chỉ tài khoản Khoa làm được các việc quản lý." primary_url=new_url primary_label="Thêm nhóm quyền" %}
 {% endif %}
+<section class="at-panel at-panel--flush at-mt-6" id="ma-tran">
+  <div class="at-panel-header"><div><h2>Bảng phân quyền tổng</h2></div></div>
+  <div class="at-panel-body at-stack">
+    <h3 class="h6 at-mb-0">Theo vai trò</h3>
+    {% include "accounts/_ma_tran.html" with cols=matrix.cols rows=matrix.roles kind="vai" first="Vai trò" %}
+    <h3 class="h6 at-mb-0">Theo nhóm quyền</h3>
+    {% include "accounts/_ma_tran.html" with cols=matrix.cols rows=matrix.groups kind="nhom" first="Nhóm quyền" %}
+    <h3 class="h6 at-mb-0">Theo người</h3>
+    {% include "accounts/_ma_tran.html" with cols=matrix.cols rows=matrix.people kind="nguoi" first="Người" %}
+  </div>
+</section>
+{% include "components/confirm.html" with modal_id="doiQuyen" title="Đổi quyền" action="doi-quyen" field="ma" submit_label="Đồng ý" %}
 <section class="at-panel at-mt-6">
   <div class="at-panel-header"><div><h2>Các quyền có thể giao</h2></div></div>
   <ul class="at-mb-0">{% for code, label in codes.items %}<li>{{ label }}{% if code == "phan_quyen" %} <span class="at-secondary">(chỉ tài khoản Khoa)</span>{% endif %}</li>{% endfor %}</ul>

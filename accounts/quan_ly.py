@@ -1,5 +1,7 @@
 """Quản lý người dùng (thêm, sửa, khoá, đặt lại mật khẩu, xoá) và phân quyền theo Nhóm quyền."""
 
+import json
+import re
 import secrets
 from typing import NamedTuple
 
@@ -10,8 +12,9 @@ from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from catalog.models import AuditLog, Lecturer, Major, Student
 from config.atlas_forms import AtlasForm
@@ -378,15 +381,127 @@ def _khoa_only(request):
         raise PermissionDenied("Chỉ tài khoản Khoa mới phân quyền được.")
 
 
+MA_DOI_QUYEN = re.compile(r"^(nhom|nguoi):(\d+):([a-z_]+):([01])$")
+
+
+def _fill(ma, ten, chi_tiet=""):
+    """Giá trị data-at-fill cho nút mở hộp hỏi lại (atlas.js điền ô ẩn "ma" và hai dòng chữ)."""
+    return json.dumps({"ma": ma, "ten": ten, "chi_tiet": chi_tiet}, ensure_ascii=False)
+
+
+def _group_rows(groups, cols, group_codes):
+    rows = []
+    for g in groups:
+        cells = []
+        for code, label in cols:
+            on = code in group_codes[g.pk]
+            cell = {"label": label, "on": on, "locked": code in KHOA_ONLY}
+            if not cell["locked"]:
+                cell["fill"] = _fill(
+                    f"nhom:{g.pk}:{code}:{0 if on else 1}",
+                    f'{"Tắt" if on else "Bật"} quyền "{label}" cho nhóm "{g.name}"?',
+                    f"Áp dụng ngay cho {len(g.user_set.all())} thành viên của nhóm.",
+                )
+            cells.append(cell)
+        rows.append({"group": g, "cells": cells})
+    return rows
+
+
+def _person_rows(groups, cols, group_codes):
+    """Người có quyền ngoài mặc định: ghi rõ quyền đến từ nhóm nào, quyền nào được cấp riêng."""
+    people = (
+        User.objects.filter(role__in=FACULTY_SCOPE.roles, is_superuser=False)
+        .filter(
+            Q(groups__permissions__content_type__app_label="accounts")
+            | Q(user_permissions__content_type__app_label="accounts")
+        )
+        .distinct()
+        .prefetch_related(
+            "groups",
+            Prefetch("user_permissions", queryset=Permission.objects.filter(content_type__app_label="accounts")),
+        )
+        .order_by("first_name", "last_name")
+    )
+    names = {g.pk: g.name for g in groups}
+    rows = []
+    for u in people:
+        own = {p.codename for p in u.user_permissions.all()} & set(CODES)
+        via = {}
+        for g in u.groups.all():
+            for code in group_codes.get(g.pk, ()):
+                via.setdefault(code, []).append(names[g.pk])
+        if not own and not via:
+            continue
+        name = u.get_full_name() or u.username
+        cells = []
+        for code, label in cols:
+            on, via_names = code in own, ", ".join(via.get(code, []))
+            cell = {"label": label, "on": on, "via": via_names, "locked": code in KHOA_ONLY}
+            if not cell["locked"]:
+                cell["fill"] = _fill(
+                    f"nguoi:{u.pk}:{code}:{0 if on else 1}",
+                    f'{"Tắt" if on else "Bật"} quyền riêng "{label}" cho {name}?',
+                    f"Vẫn có quyền này qua nhóm {via_names}." if via_names and on else "",
+                )
+            cells.append(cell)
+        rows.append({"user": u, "name": name, "cells": cells})
+    return rows
+
+
+def _matrix(groups):
+    """Bảng phân quyền tổng: hàng theo vai trò (chỉ xem), theo nhóm, theo người có quyền ngoài mặc định."""
+    cols = list(CODES.items())
+    group_codes = {g.pk: {p.codename for p in g.permissions.all() if p.codename in CODES} for g in groups}
+    roles = [  # quyền mặc định theo vai trò: chỉ Khoa có, SV và GV nhận thêm qua nhóm hoặc quyền riêng
+        {"name": name, "cells": [{"label": label, "on": on} for _, label in cols]}
+        for name, on in (("Sinh viên", False), ("Giảng viên", False), ("Khoa", True))
+    ]
+    return {
+        "cols": cols,
+        "roles": roles,
+        "groups": _group_rows(groups, cols, group_codes),
+        "people": _person_rows(groups, cols, group_codes),
+    }
+
+
+def _toggle_perm(request):
+    """Bật/tắt một quyền của nhóm hoặc quyền riêng của một người. Máy chủ kiểm lại mọi giá trị gửi lên."""
+    m = MA_DOI_QUYEN.match(request.POST.get("ma") or "")
+    if not m or m[3] not in CODES:
+        messages.error(request, "Yêu cầu đổi quyền không hợp lệ.")
+        return
+    kind, pk, code, on = m[1], int(m[2]), m[3], m[4] == "1"
+    if code in KHOA_ONLY:
+        raise PermissionDenied("Quyền này chỉ tài khoản Khoa giữ.")
+    perm = _perm_objects().get(codename=code)
+    if kind == "nhom":
+        target = get_object_or_404(Group, pk=pk)
+        (target.permissions.add if on else target.permissions.remove)(perm)
+        action, entity, who = "group_perm", "Group", f'nhóm "{target.name}"'
+    else:
+        target = get_object_or_404(User, pk=pk)
+        if target.role not in FACULTY_SCOPE.roles or target.is_superuser:
+            raise PermissionDenied("Chỉ cấp quyền riêng cho sinh viên hoặc giảng viên.")
+        (target.user_permissions.add if on else target.user_permissions.remove)(perm)
+        action, entity, who = "user_perm", "User", target.get_full_name() or target.username
+    AuditLog.objects.create(
+        user=request.user, action=action, entity=entity, entity_id=target.pk, detail={"quyen": code, "bat": on}
+    )
+    messages.success(request, f'Đã {"bật" if on else "tắt"} quyền "{CODES[code]}" cho {who}.')
+
+
 @login_required
 def group_list(request):
     _khoa_only(request)
-    groups = Group.objects.prefetch_related("permissions", "user_set").order_by("name")
+    if request.method == "POST" and request.POST.get("action") == "doi-quyen":
+        _toggle_perm(request)
+        return redirect(f"{reverse('group_list')}#ma-tran")
+    groups = list(Group.objects.prefetch_related("permissions", "user_set").order_by("name"))
     rows = [
         (g, [CODES.get(p.codename, p.name) for p in g.permissions.all() if p.codename in CODES], g.user_set.all())
         for g in groups
     ]
-    return render(request, "accounts/groups.html", {"rows": rows, "codes": CODES})
+    return render(request, "accounts/groups.html", {"rows": rows, "codes": CODES, "matrix": _matrix(groups)})
 
 
 @login_required

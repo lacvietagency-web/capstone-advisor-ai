@@ -22,9 +22,12 @@
   {% include "components/empty.html" with title="Chưa có đợt nào công bố phân công" desc="Hội đồng được lập sau khi công bố phân công và GVHD duyệt bài." %}
 {% else %}
   <div class="at-toolbar">{% include "components/period_pick.html" %}</div>
-  {% if councils %}
+  {% if loc %}<p class="at-secondary">Đang lọc: {{ loc }} · <a href="?dot={{ period.pk }}">Bỏ lọc</a></p>{% endif %}
+  {% if loc and not shown %}
+    <p class="at-secondary">Không có hội đồng nào.</p>
+  {% elif councils %}
     <div class="at-list">
-      {% for c in councils %}
+      {% for c in shown %}
         <a class="at-item" href="{% url 'council_detail' c.pk %}">
           <div class="at-row at-row--between">
             <strong>{{ c.name }}</strong>

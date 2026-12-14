@@ -26,7 +26,7 @@
               <td class="at-num text-center">{{ n }}</td>
               <td class="text-end"><div class="at-row" style="justify-content:flex-end">
                 <a class="btn btn-secondary btn-sm" href="?loai={{ key }}&sua={{ o.pk }}" aria-label="Sửa {{ o }}">{% include "components/icon.html" with name="pencil" size=14 %}</a>
-                {% if not n %}<form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="xoa"><input type="hidden" name="pk" value="{{ o.pk }}"><button type="submit" class="btn btn-secondary btn-sm" aria-label="Xoá {{ o }}">{% include "components/icon.html" with name="trash-2" size=14 %}</button></form>{% endif %}
+                {% if not n %}<button type="button" class="btn btn-secondary btn-sm" aria-label="Xoá {{ o }}" data-bs-toggle="modal" data-bs-target="#atConfirmDelete" data-at-fill='{"pk": "{{ o.pk }}", "ten": "{{ o|escapejs }}"}'>{% include "components/icon.html" with name="trash-2" size=14 %}</button>{% endif %}
               </div></td>
             </tr>
           {% empty %}
@@ -49,4 +49,5 @@
     </form>
   </div>
 </div>
+{% with l=label|lower %}{% with t="Xoá "|add:l %}{% include "components/confirm.html" with modal_id="atConfirmDelete" title=t action="xoa" field="pk" submit_label=t danger=True %}{% endwith %}{% endwith %}
 {% endblock %}

@@ -60,14 +60,15 @@
     var src = e.relatedTarget, m = e.target;
     /* Hộp thoại mở từ trong ngăn kéo: đóng ngăn kéo trước, tránh hai bẫy focus giành nhau */
     document.querySelectorAll(".offcanvas.show").forEach(function (o) { bootstrap.Offcanvas.getOrCreateInstance(o).hide(); });
+    /* Ô gõ xác nhận luôn trống khi mở lại, kể cả hộp không có data-at-fill (Chốt điểm) */
+    m.querySelectorAll("[data-at-confirm-text]").forEach(function (i) {
+      i.value = ""; i.form.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = true; });
+    });
     if (!src || !src.dataset.atFill) return;
     var data = JSON.parse(src.dataset.atFill);
     Object.keys(data).forEach(function (k) {
       m.querySelectorAll('[name="' + k + '"]').forEach(function (el) { el.value = data[k]; });
       m.querySelectorAll('[data-at-slot="' + k + '"]').forEach(function (el) { el.textContent = data[k]; });
-    });
-    m.querySelectorAll("[data-at-confirm-text]").forEach(function (i) {
-      i.value = ""; i.form.querySelectorAll("[type=submit]").forEach(function (b) { b.disabled = true; });
     });
   });
 

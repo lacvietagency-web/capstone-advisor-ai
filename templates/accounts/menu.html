@@ -8,7 +8,7 @@
     <p class="at-page-desc">Đổi tên, sắp xếp (số nhỏ đứng trước), ẩn mục menu. Ẩn chỉ bỏ khỏi menu, không thu quyền; ai thấy mục nào vẫn theo vai trò và nhóm quyền.</p>
   </div>
   <div class="at-page-actions">
-    <form method="post" data-at-busy>{% csrf_token %}<button class="btn btn-secondary" name="action" value="mac_dinh" type="submit">Về mặc định</button></form>
+    <button class="btn btn-secondary" type="button" data-bs-toggle="modal" data-bs-target="#atConfirmReset">Về mặc định</button>
   </div>
 </header>
 <form method="post" data-at-busy>
@@ -31,4 +31,5 @@
   </div>
   <div class="at-form-actions"><a class="btn btn-secondary" href="{% url 'group_list' %}">Huỷ</a><button class="btn btn-primary" type="submit">Lưu menu</button></div>
 </form>
+{% include "components/confirm.html" with modal_id="atConfirmReset" title="Về mặc định" action="mac_dinh" submit_label="Về mặc định" ten="Tên, thứ tự và mục ẩn đã chỉnh của mọi người dùng" danger=True %}
 {% endblock %}

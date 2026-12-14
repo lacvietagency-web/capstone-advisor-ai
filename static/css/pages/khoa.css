@@ -151,11 +151,10 @@
 }
 
 .pg-18 .at-panel-header {
-  height: 42px;
   min-height: 42px;
   background: var(--at-brand-soft, #EAF4FF);
   border-bottom: 1px solid var(--at-line, #DDE4EF);
-  padding: 0 16px;
+  padding: 4px 16px;
   margin: 0;
   display: flex;
   align-items: center;
@@ -359,6 +358,8 @@
   color: var(--at-ink-muted, #596579);
 }
 
+.pg-18 .pg18-todo-item { grid-template-columns: minmax(0, 1fr) auto 16px; min-height: 52px; }
+.pg-18 .pg18-todo-n { font-size: 15px; font-weight: 600; color: var(--at-ink, #172649); }
 .pg-18 .pg18-shortcut-chevron {
   color: var(--at-ink-muted, #8C9BAE);
   display: flex;

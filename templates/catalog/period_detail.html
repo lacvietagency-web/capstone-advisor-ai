@@ -19,10 +19,10 @@
 </nav>
 {% if chua_nv %}<p class="at-secondary">Đang lọc: Sinh viên chưa có nguyện vọng · <a href="?tab=sv">Bỏ lọc</a></p>{% endif %}
 <div class="at-table-wrap at-panel at-panel--flush">
-  <table class="at-table th-wide">
+  <table class="at-table at-table--cards at-cards-2">
     <thead><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
     <tbody>
-      {% for r in rows %}<tr>{% for v in r %}<td{% if forloop.counter == 2 %} class="th-main"{% endif %}>{{ v }}</td>{% endfor %}</tr>
+      {% for r in rows %}<tr>{% for c, v in r %}<td data-label="{{ c }}"{% if forloop.counter == 2 %} class="th-main"{% endif %}>{{ v }}</td>{% endfor %}</tr>
       {% empty %}<tr><td colspan="{{ cols|length }}" class="at-secondary">Chưa có dữ liệu trong đợt này.</td></tr>{% endfor %}
     </tbody>
   </table>

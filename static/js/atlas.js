@@ -144,6 +144,17 @@
         btn.setAttribute("aria-expanded", target.classList.toggle("is-open") ? "true" : "false");
       });
     });
+    // .at-tabs cuộn ngang: đưa tab đang chọn vào giữa, mờ mép phải khi còn tab khuất
+    document.querySelectorAll(".at-tabs").forEach(function (nav) {
+      var active = nav.querySelector(".active");
+      if (active && nav.scrollWidth > nav.clientWidth) {
+        nav.scrollLeft += active.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - active.offsetWidth) / 2;
+      }
+      function more() { nav.classList.toggle("is-more", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1); }
+      more();
+      nav.addEventListener("scroll", more, { passive: true });
+      window.addEventListener("resize", more);
+    });
     if ("IntersectionObserver" in window) {
       document.querySelectorAll(".at-actionbar[data-at-jump]").forEach(function (bar) {
         var target = document.querySelector(bar.dataset.atJump);

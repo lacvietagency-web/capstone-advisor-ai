@@ -100,11 +100,11 @@
         <section class="at-panel panel-about">
           <div class="at-panel-header">
             <div>
-              <h2 class="h3">Giới thiệu bản thân</h2>
+              <h2 class="h3" id="lbl-about">Giới thiệu bản thân</h2>
             </div>
           </div>
           <div class="about-textarea-wrap">
-            <textarea name="about" id="id_about" class="form-control" rows="3" maxlength="500" placeholder="Chia sẻ ngắn về kinh nghiệm, định hướng nghề nghiệp và loại đồ án mong muốn.">{{ about_form.about.value|default:'' }}</textarea>
+            <textarea name="about" id="id_about" aria-labelledby="lbl-about" class="form-control" rows="3" maxlength="500" placeholder="Chia sẻ ngắn về kinh nghiệm, định hướng nghề nghiệp và loại đồ án mong muốn.">{{ about_form.about.value|default:'' }}</textarea>
             {% if about_form.about.errors %}
               <div class="at-error">{{ about_form.about.errors.0 }}</div>
             {% endif %}

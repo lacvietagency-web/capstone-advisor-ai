@@ -300,6 +300,18 @@ a.at-item { transition: border-color var(--at-fast) var(--at-ease); } a.at-item:
 .at-table td { height: 44px; padding: 10px 12px; vertical-align: middle; border-bottom: 1px solid var(--at-line); }
 .at-table tbody tr:last-child td { border-bottom: 0; }
 .at-table tbody tr { transition: background-color var(--at-fast) var(--at-ease); } .at-table tbody tr:hover { background: var(--at-surface-hover); }
+/* Bảng phân quyền tổng (accounts/_ma_tran.html): cột quyền hẹp, tiêu đề xuống dòng, cột tên đứng yên khi cuộn ngang */
+.at-matrix thead th { width: 96px; min-width: 88px; white-space: normal; text-align: center; vertical-align: bottom; }
+.at-matrix thead td { background: var(--at-surface-2); border-bottom: 1px solid var(--at-line-strong); }
+.at-matrix tbody td { padding: 6px; text-align: center; }
+.at-matrix tbody th[scope="row"] { min-width: 160px; font-size: 13px; font-weight: 500; white-space: normal; }
+.at-matrix tbody th[scope="row"], .at-matrix thead td { position: sticky; left: 0; z-index: 1; background: var(--at-surface); border-bottom: 1px solid var(--at-line); }
+.at-matrix thead td { background: var(--at-surface-2); }
+.at-matrix tbody tr:hover th[scope="row"] { background: var(--at-surface-hover); }
+.at-matrix .at-matrix-sec th { position: static; height: 32px; padding: 6px 12px; text-align: left; background: var(--at-surface-2); border-bottom: 1px solid var(--at-line); }
+.at-matrix .at-matrix-sec span { position: sticky; left: 12px; }
+.at-matrix tbody tr:last-child th[scope="row"] { border-bottom: 0; }
+@media (max-width: 767.98px) { .at-matrix tbody th[scope="row"] { min-width: 120px; max-width: 140px; } }
 .at-table tr.is-selected { background: var(--at-brand-soft); box-shadow: inset 3px 0 0 var(--at-brand); }
 .at-table .at-td-num, .at-table .at-th-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .at-table .at-td-actions { text-align: right; white-space: nowrap; } .at-td-actions > * + * { margin-left: 6px; }
@@ -321,6 +333,7 @@ a.at-item { transition: border-color var(--at-fast) var(--at-ease); } a.at-item:
 .at-chip-count { font-variant-numeric: tabular-nums; font-weight: 600; opacity: .85; }
 .at-tag { display: inline-block; padding: 1px 8px; font-size: 12px; line-height: 20px; font-weight: 500; color: var(--at-ink-muted); background: var(--at-surface-2); border-radius: var(--at-radius-xs); }
 .at-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--at-line); overflow-x: auto; scrollbar-width: none; margin-bottom: 16px; }
+.at-tabs.is-more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 .at-tab { flex: none; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0; font-size: 13px; font-weight: 600; color: var(--at-ink-muted); background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; text-decoration: none; }
 .at-tab:hover { color: var(--at-ink); } .at-tab.active { color: var(--at-ink); border-bottom-color: var(--at-brand); }
 .at-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
@@ -483,6 +496,9 @@ a.at-journey-step:hover .at-journey-label { color: var(--at-brand); text-decorat
   .at-table--cards td.at-td-actions form, .at-table--cards td.text-end:last-child form { display: flex; width: 100%; justify-content: center; }
   .at-table--cards td.at-td-actions > * + *, .at-table--cards td.text-end:last-child > * + * { margin: 8px 0 0; }
   .at-table--cards .form-control { width: 100% !important; }
+  /* thẻ 2 cột cho bảng nhiều cột số ngắn (chi tiết đợt): ô .th-main và ô gộp cột chiếm cả hàng */
+  .at-table--cards.at-cards-2 tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
+  .at-table--cards.at-cards-2 td.th-main, .at-table--cards.at-cards-2 td[colspan] { grid-column: 1 / -1; }
 }
 /* Đăng nhập V3.5 (spec-chung 01): khối thương hiệu đệm 64px, ô icon cho lợi ích */
 .at-auth-brand { padding: 64px; }

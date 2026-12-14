@@ -319,7 +319,9 @@ def period_detail(request, pk):
         {
             "period": period,
             "tab": tab,
-            "rows": rows,
+            "rows": [
+                list(zip(cols, r, strict=False)) for r in rows
+            ],  # (tên cột, giá trị): data-label cho bảng thẻ trên điện thoại
             "cols": cols,
             "counts": (len(sv), len(gv), len(dt)),
             "chua_nv": chua_nv,

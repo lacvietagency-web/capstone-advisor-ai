@@ -456,12 +456,14 @@ def _matrix(groups):
         {"name": name, "cells": [{"label": label, "on": on} for _, label in cols]}
         for name, on in (("Sinh viên", False), ("Giảng viên", False), ("Khoa", True))
     ]
-    return {
-        "cols": cols,
-        "roles": roles,
-        "groups": _group_rows(groups, cols, group_codes),
-        "people": _person_rows(groups, cols, group_codes),
-    }
+    group_rows = _group_rows(groups, cols, group_codes)
+    people = _person_rows(groups, cols, group_codes)
+    sections = [
+        ("vai", "Theo vai trò", roles),
+        ("nhom", "Theo nhóm quyền", group_rows),
+        ("nguoi", "Theo người", people),
+    ]
+    return {"cols": cols, "sections": sections, "roles": roles, "groups": group_rows, "people": people}
 
 
 def _toggle_perm(request):

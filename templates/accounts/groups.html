@@ -25,14 +25,7 @@
 {% endif %}
 <section class="at-panel at-panel--flush at-mt-6" id="ma-tran">
   <div class="at-panel-header"><div><h2>Bảng phân quyền tổng</h2></div></div>
-  <div class="at-panel-body at-stack">
-    <h3 class="h6 at-mb-0">Theo vai trò</h3>
-    {% include "accounts/_ma_tran.html" with cols=matrix.cols rows=matrix.roles kind="vai" first="Vai trò" %}
-    <h3 class="h6 at-mb-0">Theo nhóm quyền</h3>
-    {% include "accounts/_ma_tran.html" with cols=matrix.cols rows=matrix.groups kind="nhom" first="Nhóm quyền" %}
-    <h3 class="h6 at-mb-0">Theo người</h3>
-    {% include "accounts/_ma_tran.html" with cols=matrix.cols rows=matrix.people kind="nguoi" first="Người" %}
-  </div>
+  {% include "accounts/_ma_tran.html" %}
 </section>
 {% include "components/confirm.html" with modal_id="doiQuyen" title="Đổi quyền" action="doi-quyen" field="ma" submit_label="Đồng ý" %}
 <section class="at-panel at-mt-6">

@@ -1,29 +1,32 @@
-{# Một bảng của Bảng phân quyền tổng. Tham số: cols, rows, kind ("vai" | "nhom" | "nguoi"), first (tên cột đầu). #}
+{# Bảng phân quyền tổng: một bảng, ba phần (vai trò, nhóm, người) để cột thẳng hàng; cột tên đứng yên khi cuộn ngang. Tham số: matrix. #}
 <div class="at-table-wrap">
-  <table class="at-table at-table--cards">
-    <thead><tr><th scope="col">{{ first }}</th>{% for code, label in cols %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
-    <tbody>
-      {% for r in rows %}
-        <tr>
-          {% if kind == "vai" %}
-            <td class="at-td-main" data-label="{{ first }}">{{ r.name }}</td>
-            {% for c in r.cells %}<td data-label="{{ c.label }}">{% if c.on %}{% include "components/icon.html" with name="check" size=16 %}<span class="visually-hidden">Có</span>{% else %}<span class="at-secondary">—</span>{% endif %}</td>{% endfor %}
-          {% else %}
-            <td class="at-td-main" data-label="{{ first }}">{% if kind == "nhom" %}<a href="{% url 'group_edit' r.group.pk %}">{{ r.group.name }}</a>{% else %}<a href="{% url 'user_edit' r.user.pk %}">{{ r.name }}</a>{% endif %}</td>
-            {% for c in r.cells %}
-              <td data-label="{{ c.label }}">
-                {% if kind == "nguoi" and c.via %}<span class="at-secondary d-block">Nhóm {{ c.via }}</span>{% endif %}
-                {% if c.locked %}<span class="at-secondary">{% if kind == "nhom" %}Chỉ Khoa{% else %}—{% endif %}</span>
-                {% elif kind == "nhom" or c.on or not c.via %}
-                  <button type="button" class="btn btn-sm {% if c.on %}btn-primary{% else %}btn-secondary{% endif %}" aria-pressed="{% if c.on %}true{% else %}false{% endif %}" aria-label="{% if c.on %}Tắt{% else %}Bật{% endif %} {{ c.label }}" data-bs-toggle="modal" data-bs-target="#doiQuyen" data-at-fill="{{ c.fill }}">{% if c.on %}{% if kind == "nguoi" %}Riêng{% else %}Có{% endif %}{% else %}—{% endif %}</button>
-                {% endif %}
-              </td>
-            {% endfor %}
-          {% endif %}
-        </tr>
-      {% empty %}
-        <tr><td colspan="{{ cols|length|add:1 }}" class="at-secondary">{% if kind == "nhom" %}Chưa có nhóm quyền nào.{% else %}Chưa ai được cấp quyền ngoài mặc định.{% endif %}</td></tr>
-      {% endfor %}
-    </tbody>
+  <table class="at-table at-matrix">
+    <thead><tr><td></td>{% for code, label in matrix.cols %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+    {% for kind, title, rows in matrix.sections %}
+      <tbody>
+        <tr class="at-matrix-sec"><th colspan="{{ matrix.cols|length|add:1 }}" scope="rowgroup"><span>{{ title }}</span></th></tr>
+        {% for r in rows %}
+          <tr>
+            {% if kind == "vai" %}
+              <th scope="row">{{ r.name }}</th>
+              {% for c in r.cells %}<td>{% if c.on %}{% include "components/icon.html" with name="check" size=16 %}<span class="visually-hidden">Có</span>{% else %}<span class="at-secondary">—</span>{% endif %}</td>{% endfor %}
+            {% else %}
+              <th scope="row">{% if kind == "nhom" %}<a href="{% url 'group_edit' r.group.pk %}">{{ r.group.name }}</a>{% else %}<a href="{% url 'user_edit' r.user.pk %}">{{ r.name }}</a>{% endif %}</th>
+              {% for c in r.cells %}
+                <td>
+                  {% if kind == "nguoi" and c.via %}<span class="at-secondary d-block">Nhóm {{ c.via }}</span>{% endif %}
+                  {% if c.locked %}<span class="at-secondary">{% if kind == "nhom" %}Chỉ Khoa{% else %}—{% endif %}</span>
+                  {% elif kind == "nhom" or c.on or not c.via %}
+                    <button type="button" class="btn btn-sm {% if c.on %}btn-primary{% else %}btn-secondary{% endif %}" aria-pressed="{% if c.on %}true{% else %}false{% endif %}" aria-label="{% if c.on %}Tắt{% else %}Bật{% endif %} {{ c.label }}" data-bs-toggle="modal" data-bs-target="#doiQuyen" data-at-fill="{{ c.fill }}">{% if c.on %}{% if kind == "nguoi" %}Riêng{% else %}Có{% endif %}{% else %}—{% endif %}</button>
+                  {% endif %}
+                </td>
+              {% endfor %}
+            {% endif %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="{{ matrix.cols|length|add:1 }}" class="at-secondary">{% if kind == "nhom" %}Chưa có nhóm quyền nào.{% else %}Chưa ai được cấp quyền ngoài mặc định.{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    {% endfor %}
   </table>
 </div>

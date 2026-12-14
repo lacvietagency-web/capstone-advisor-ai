@@ -40,8 +40,8 @@
     {% if can_xu_ly %}
       <section class="at-panel at-panel--flush" aria-label="Cần xử lý">
         <div class="at-panel-header"><div><h2>Cần xử lý</h2></div></div>
-        <div class="at-table-wrap">
-          <table class="at-table at-table--cards">
+        <div class="at-table-wrap d-none d-md-block">
+          <table class="at-table">
             <thead><tr><th>Việc</th><th>Đợt</th><th class="at-text-center">Số lượng</th><th><span class="visually-hidden">Mở</span></th></tr></thead>
             <tbody>
               {% for r in can_xu_ly %}
@@ -54,6 +54,15 @@
               {% endfor %}
             </tbody>
           </table>
+        </div>
+        <div class="pg18-shortcuts-list d-md-none">
+          {% for r in can_xu_ly %}
+            <a href="{{ r.url }}" class="pg18-shortcut-item pg18-todo-item">
+              <div class="pg18-shortcut-content"><strong>{{ r.label }}</strong><p>{{ r.period.name }}</p></div>
+              <span class="pg18-todo-n at-num">{{ r.n }}</span>
+              <span class="pg18-shortcut-chevron">{% include "components/icon.html" with name="chevron-right" size=16 %}</span>
+            </a>
+          {% endfor %}
         </div>
       </section>
     {% endif %}

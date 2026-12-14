@@ -16,11 +16,11 @@
   <div class="at-toolbar-end">
     <a class="btn btn-secondary btn-sm{% if not only %} active{% endif %}" href="?dot={{ period.pk }}">Tất cả</a>
     <a class="btn btn-secondary btn-sm{% if only == 'tb' %} active{% endif %}" href="?dot={{ period.pk }}&nguy_co=tb">Cần theo dõi trở lên</a>
-    <a class="btn btn-secondary btn-sm{% if only == 'cao' %} active{% endif %}" href="?dot={{ period.pk }}&nguy_co=cao">Nguy cơ cao{% if n_high and not only %} (<span class="at-num">{{ n_high }}</span>){% endif %}</a>
+    <a class="btn btn-secondary btn-sm{% if only == 'cao' %} active{% endif %}" href="?dot={{ period.pk }}&nguy_co=cao">Nguy cơ cao{% if n_high and not only %} <span>(<span class="at-num">{{ n_high }}</span>)</span>{% endif %}</a>
   </div>
 </div>
 <div class="at-grid">
-  <div class="at-col-8">
+  <div class="at-col-12">
     <div class="at-table-wrap at-panel at-panel--flush">
       <table class="at-table th-wide">
         <thead><tr><th class="th-main">Sinh viên</th>{% for m in milestones %}<th class="th-cell">{{ m.title }}<br><span class="at-secondary at-num">{{ m.due_at|date:"d/m" }}</span></th>{% endfor %}<th class="th-cell">Gần nhất</th><th class="th-cell">Cảnh báo sớm</th></tr></thead>
@@ -39,13 +39,15 @@
       </table>
     </div>
   </div>
-  <div class="at-col-4 at-stack">
+  <div class="at-col-6">
     <form class="at-panel" method="post" data-at-busy>
       <div class="at-panel-header"><div><h2>{% if edit %}Sửa mốc{% else %}Thêm mốc{% endif %}</h2></div></div>
       {% csrf_token %}
       {% for f in form %}{% include "components/field.html" %}{% endfor %}
       <div class="at-form-actions">{% if edit %}<a class="btn btn-secondary" href="?dot={{ period.pk }}">Huỷ</a>{% endif %}<button type="submit" class="btn btn-primary">Lưu mốc</button></div>
     </form>
+  </div>
+  <div class="at-col-6">
     <section class="at-panel">
       <div class="at-panel-header"><div><h2>Các mốc</h2></div>
         <form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="action" value="mau"><button type="submit" class="btn btn-secondary btn-sm">Thêm 3 mốc mẫu</button></form></div>

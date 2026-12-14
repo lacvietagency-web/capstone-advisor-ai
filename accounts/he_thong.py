@@ -1,7 +1,9 @@
 """Trang của Quản trị hệ thống (/he-thong/): tổng quan, nhật ký hoạt động. Không có dữ liệu chuyên môn."""
 
 from datetime import datetime, time, timedelta
+from functools import cache
 
+from django.apps import apps
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import render
@@ -83,13 +85,26 @@ def action_label(code):
     return ACTIONS.get(code, code)
 
 
+@cache
+def _entity_names():
+    """Tên model trong AuditLog.entity → tên tiếng Việt (verbose_name); tên không phải model thì giữ nguyên."""
+    names = {m.__name__: str(m._meta.verbose_name) for m in apps.get_models()}
+    names.update(User="Tài khoản", Catalog="Danh mục")
+    return names
+
+
+def entity_label(entity, entity_id):
+    name = _entity_names().get(entity, entity)
+    return f"{name} #{entity_id}" if entity_id not in ("", "*") else name
+
+
 def _rows(logs):
     return [
         {
             "at": log.at,
             "who": (log.user.get_full_name() or log.user.username) if log.user else "Hệ thống",
             "action": action_label(log.action),
-            "entity": f"{log.entity} #{log.entity_id}" if log.entity_id not in ("", "*") else log.entity,
+            "entity": entity_label(log.entity, log.entity_id),
         }
         for log in logs
     ]

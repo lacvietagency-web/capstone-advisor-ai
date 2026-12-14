@@ -300,11 +300,11 @@
             <!-- 6. Nhận xét giảng viên -->
             <section class="at-panel at-drawer-panel">
               <div class="at-panel-header">
-                <h4 class="at-drawer-panel-title">Nhận xét giảng viên</h4>
+                <h4 class="at-drawer-panel-title" id="lbl-note-{{ row.pref.pk }}">Nhận xét giảng viên</h4>
               </div>
               <div class="at-drawer-section-body">
                 {% if row.pref.status == "PENDING" %}
-                  <textarea id="note-{{ row.pref.pk }}" form="formAccept{{ row.pref.pk }}" name="note" class="form-control" rows="3" placeholder="Nhập nhận xét của giảng viên (tuỳ chọn, gửi kèm khi đồng ý)...">{% if row.pref.lecturer_note %}{{ row.pref.lecturer_note }}{% endif %}</textarea>
+                  <textarea id="note-{{ row.pref.pk }}" aria-labelledby="lbl-note-{{ row.pref.pk }}" form="formAccept{{ row.pref.pk }}" name="note" class="form-control" rows="3" placeholder="Nhập nhận xét của giảng viên (tuỳ chọn, gửi kèm khi đồng ý)...">{% if row.pref.lecturer_note %}{{ row.pref.lecturer_note }}{% endif %}</textarea>
                   <div class="form-text mt-1">Nhận xét sẽ được lưu và hiển thị cho sinh viên sau khi duyệt.</div>
                 {% elif row.pref.lecturer_note %}
                   <p class="at-secondary at-mb-0">{{ row.pref.lecturer_note }}</p>

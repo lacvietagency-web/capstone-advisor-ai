@@ -1096,8 +1096,8 @@
   color: var(--at-ink-muted);
 }
 .pg-09 .btn-clear-nv {
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -1155,10 +1155,11 @@
 .pg-09 .nv-select-wrap .form-select {
   height: 28px;
   font-size: 12px;
-  padding: 2px 8px;
+  padding: 2px 28px 2px 8px;
   border: 1px solid var(--at-line-strong, #B7C5D8);
   border-radius: 4px;
   max-width: 100%;
+  text-overflow: ellipsis;
 }
 
 /* Dải thông tin đề tài */

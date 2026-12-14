@@ -5,7 +5,7 @@
   <div>
     <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><a href="{% url 'council_list' %}?dot={{ council.period_id }}">Hội đồng</a><span>{{ council.name }}</span></nav>
     <h1>{{ council.name }}</h1>
-    <div class="at-meta"><span>Phòng {{ council.room }}</span><span class="at-num">{{ council.start_time|time:"H:i" }}–{{ council.end_time|time:"H:i" }} {{ council.date|date:"d/m/Y" }}</span><span>{{ council.minutes_per_student }} phút/sinh viên</span><span>{{ council.period.name }}</span></div>
+    <div class="at-meta"><span>Phòng {{ council.room }}</span><span class="at-num">{{ council.start_time|time:"H:i" }}{% if council.end_time != council.start_time %}–{{ council.end_time|time:"H:i" }}{% endif %} {{ council.date|date:"d/m/Y" }}</span><span>{{ council.minutes_per_student }} phút/sinh viên</span><span>{{ council.period.name }}</span></div>
   </div>
   <div class="at-page-actions">
     <a class="btn btn-secondary" href="?xuat=xlsx">{% include "components/icon.html" with name="file-spreadsheet" %}Bảng điểm Excel</a>
@@ -22,9 +22,9 @@
 {% if council.locked_at %}
   {% include "components/note.html" with kind="success" icon="circle-check-big" title="Đã chốt điểm" text="Điểm đã gửi cho sinh viên, không sửa được nữa." %}
 {% elif publish_why %}
-  {% include "components/note.html" with kind="warning" icon="triangle-alert" title="Chưa gửi lịch được" text=publish_why|join:"; " %}
+  {% include "components/note.html" with kind="warning" icon="triangle-alert" title="Chưa gửi lịch được" text=publish_why|join:" " %}
 {% elif lock_why %}
-  {% include "components/note.html" with kind="neutral" title="Chưa chốt điểm được" text=lock_why|join:"; " %}
+  {% include "components/note.html" with kind="neutral" title="Chưa chốt điểm được" text=lock_why|join:" " %}
 {% endif %}
 
 <section class="at-panel at-mt-4">

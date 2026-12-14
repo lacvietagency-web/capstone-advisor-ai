@@ -179,7 +179,7 @@
   width: 4px;
   height: 20px;
   border-radius: 2px;
-  background: #176BFF;
+  background: var(--at-brand);
 }
 
 /* Panel Tổng quan số liệu (Metric Ledger) */
@@ -226,7 +226,7 @@
 .pg-18 .pg18-metric-students .at-ledger-value { color: var(--at-brand, #2454B8); }
 .pg-18 .pg18-metric-topics .at-ledger-value { color: var(--at-ai, #176B60); }
 .pg-18 .pg18-metric-periods .at-ledger-value { color: var(--at-brand, #713CC0); }
-.pg-18 .pg18-metric-pref .at-ledger-value { color: var(--at-brand, #176BFF); }
+.pg-18 .pg18-metric-pref .at-ledger-value { color: var(--at-brand); }
 .pg-18 .pg18-metric-lecturers .at-ledger-value { color: var(--at-ink-muted, #344563); }
 
 /* Bố cục hàng cuối 2 cột */
@@ -615,7 +615,7 @@
   width: 4px;
   height: 18px;
   border-radius: 2px;
-  background: #176BFF;
+  background: var(--at-brand);
 }
 
 .pg-19 .pg19-chart-container {
@@ -713,7 +713,7 @@
   width: 4px;
   height: 18px;
   border-radius: 2px;
-  background: #176BFF;
+  background: var(--at-brand);
 }
 
 /* Toolbar bộ lọc gọn 1 hàng */

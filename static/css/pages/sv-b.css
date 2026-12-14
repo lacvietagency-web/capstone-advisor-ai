@@ -96,7 +96,7 @@
   width: 4px;
   height: 18px;
   border-radius: 2px;
-  background: #176BFF;
+  background: var(--at-brand);
   flex-shrink: 0;
 }
 .pg-08 .at-panel-header p {
@@ -165,7 +165,7 @@
 }
 .pg-08 .info-field .form-control:not([readonly]):focus {
   border-color: var(--at-brand, #2454B8);
-  outline: 2px solid #2454B8;
+  outline: 2px solid var(--at-brand);
   outline-offset: 1px;
 }
 .pg-08 .info-input-wrap .at-error {
@@ -193,7 +193,7 @@
 }
 .pg-08 .about-textarea-wrap textarea:focus {
   border-color: var(--at-brand, #2454B8);
-  outline: 2px solid #2454B8;
+  outline: 2px solid var(--at-brand);
   outline-offset: 1px;
 }
 .pg-08 .about-char-count {
@@ -241,7 +241,7 @@
 }
 .pg-08 .skill-select .form-select:focus {
   border-color: var(--at-brand, #2454B8);
-  outline: 2px solid #2454B8;
+  outline: 2px solid var(--at-brand);
   outline-offset: 1px;
 }
 .pg-08 .skill-levels {
@@ -269,7 +269,7 @@
   height: 14px;
   margin: 0;
   cursor: pointer;
-  accent-color: #2454B8;
+  accent-color: var(--at-brand);
   flex-shrink: 0;
 }
 .pg-08 .skill-level-text {
@@ -398,7 +398,7 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: #2454B8;
+  accent-color: var(--at-brand);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -446,7 +446,7 @@
 }
 .pg-08 .progress-fill {
   height: 100%;
-  background: #176BFF;
+  background: var(--at-brand);
   border-radius: 4px;
   width: var(--v, 0%);
 }
@@ -676,13 +676,13 @@
 [data-bs-theme="dark"] .pg-08 {
   --at-surface: #1B2A45;
   --at-surface-2: #243653;
-  --at-line: #344564;
+  --at-line: var(--at-line);
   background: #10192A;
 }
 :root[data-theme="dark"] .pg-08 .at-panel,
 [data-bs-theme="dark"] .pg-08 .at-panel {
-  background: #1B2A45;
-  border-color: #344564;
+  background: var(--at-surface);
+  border-color: var(--at-line);
 }
 :root[data-theme="dark"] .pg-08 .at-panel > .at-panel-header,
 [data-bs-theme="dark"] .pg-08 .at-panel > .at-panel-header {
@@ -693,47 +693,47 @@
 :root[data-theme="dark"] .pg-08 .at-panel-header .h3,
 [data-bs-theme="dark"] .pg-08 .at-panel-header h2,
 [data-bs-theme="dark"] .pg-08 .at-panel-header .h3 {
-  color: #EAF1FF;
+  color: var(--at-ink);
 }
 :root[data-theme="dark"] .pg-08 .info-field .form-control[readonly],
 [data-bs-theme="dark"] .pg-08 .info-field .form-control[readonly] {
-  background-color: #243653;
-  border-color: #344564;
-  color: #CAD4E4;
+  background-color: var(--at-surface-2);
+  border-color: var(--at-line);
+  color: var(--at-ink-muted);
 }
 :root[data-theme="dark"] .pg-08 .info-field .form-control:not([readonly]),
 [data-bs-theme="dark"] .pg-08 .info-field .form-control:not([readonly]) {
-  background-color: #1B2A45;
+  background-color: var(--at-surface);
   border-color: #4A5D7C;
-  color: #EAF1FF;
+  color: var(--at-ink);
 }
 :root[data-theme="dark"] .pg-08 .about-textarea-wrap textarea,
 [data-bs-theme="dark"] .pg-08 .about-textarea-wrap textarea {
-  background-color: #1B2A45;
+  background-color: var(--at-surface);
   border-color: #4A5D7C;
-  color: #EAF1FF;
+  color: var(--at-ink);
 }
 :root[data-theme="dark"] .pg-08 .skill-select .form-select,
 [data-bs-theme="dark"] .pg-08 .skill-select .form-select {
-  background-color: #1B2A45;
+  background-color: var(--at-surface);
   border-color: #4A5D7C;
-  color: #EAF1FF;
+  color: var(--at-ink);
 }
 :root[data-theme="dark"] .pg-08 .skill-level-num,
 [data-bs-theme="dark"] .pg-08 .skill-level-num {
-  color: #EAF1FF;
+  color: var(--at-ink);
 }
 :root[data-theme="dark"] .pg-08 .btn-add-skill,
 [data-bs-theme="dark"] .pg-08 .btn-add-skill {
-  background-color: #1B2A45;
+  background-color: var(--at-surface);
   border-color: #5B8BE0;
   color: #8BB2EF;
 }
 :root[data-theme="dark"] .pg-08 .interest-chip,
 [data-bs-theme="dark"] .pg-08 .interest-chip {
-  background: #243653;
-  border-color: #344564;
-  color: #EAF1FF;
+  background: var(--at-surface-2);
+  border-color: var(--at-line);
+  color: var(--at-ink);
 }
 :root[data-theme="dark"] .pg-08 .interest-chip.is-selected,
 [data-bs-theme="dark"] .pg-08 .interest-chip.is-selected {
@@ -743,22 +743,22 @@
 }
 :root[data-theme="dark"] .pg-08 .progress-track,
 [data-bs-theme="dark"] .pg-08 .progress-track {
-  background: #243653;
+  background: var(--at-surface-2);
 }
 :root[data-theme="dark"] .pg-08 .checklist-badge.is-todo,
 [data-bs-theme="dark"] .pg-08 .checklist-badge.is-todo {
-  background: #243653;
-  color: #CAD4E4;
+  background: var(--at-surface-2);
+  color: var(--at-ink-muted);
 }
 :root[data-theme="dark"] .pg-08 .completeness-note,
 [data-bs-theme="dark"] .pg-08 .completeness-note {
-  background: #243653;
-  color: #EAF1FF;
+  background: var(--at-surface-2);
+  color: var(--at-ink);
 }
 :root[data-theme="dark"] .pg-08 .save-bar,
 [data-bs-theme="dark"] .pg-08 .save-bar {
-  background: #1B2A45;
-  border-color: #344564;
+  background: var(--at-surface);
+  border-color: var(--at-line);
 }
 :root[data-theme="dark"] .pg-08 .unsaved-alert,
 [data-bs-theme="dark"] .pg-08 .unsaved-alert {
@@ -769,12 +769,12 @@
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 {
     --at-surface: #1B2A45;
     --at-surface-2: #243653;
-    --at-line: #344564;
+    --at-line: var(--at-line);
     background: #10192A;
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .at-panel {
-    background: #1B2A45;
-    border-color: #344564;
+    background: var(--at-surface);
+    border-color: var(--at-line);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .at-panel > .at-panel-header {
     background: transparent;
@@ -782,40 +782,40 @@
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .at-panel-header h2,
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .at-panel-header .h3 {
-    color: #EAF1FF;
+    color: var(--at-ink);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .info-field .form-control[readonly] {
-    background-color: #243653;
-    border-color: #344564;
-    color: #CAD4E4;
+    background-color: var(--at-surface-2);
+    border-color: var(--at-line);
+    color: var(--at-ink-muted);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .info-field .form-control:not([readonly]) {
-    background-color: #1B2A45;
+    background-color: var(--at-surface);
     border-color: #4A5D7C;
-    color: #EAF1FF;
+    color: var(--at-ink);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .about-textarea-wrap textarea {
-    background-color: #1B2A45;
+    background-color: var(--at-surface);
     border-color: #4A5D7C;
-    color: #EAF1FF;
+    color: var(--at-ink);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .skill-select .form-select {
-    background-color: #1B2A45;
+    background-color: var(--at-surface);
     border-color: #4A5D7C;
-    color: #EAF1FF;
+    color: var(--at-ink);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .skill-level-num {
-    color: #EAF1FF;
+    color: var(--at-ink);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .btn-add-skill {
-    background-color: #1B2A45;
+    background-color: var(--at-surface);
     border-color: #5B8BE0;
     color: #8BB2EF;
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .interest-chip {
-    background: #243653;
-    border-color: #344564;
-    color: #EAF1FF;
+    background: var(--at-surface-2);
+    border-color: var(--at-line);
+    color: var(--at-ink);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .interest-chip.is-selected {
     background: #2A4878;
@@ -823,19 +823,19 @@
     color: #BBD3F8;
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .progress-track {
-    background: #243653;
+    background: var(--at-surface-2);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .checklist-badge.is-todo {
-    background: #243653;
-    color: #CAD4E4;
+    background: var(--at-surface-2);
+    color: var(--at-ink-muted);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .completeness-note {
-    background: #243653;
-    color: #EAF1FF;
+    background: var(--at-surface-2);
+    color: var(--at-ink);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .save-bar {
-    background: #1B2A45;
-    border-color: #344564;
+    background: var(--at-surface);
+    border-color: var(--at-line);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .unsaved-alert {
     color: #FBBF24;
@@ -1048,8 +1048,8 @@
   width: 20px;
   height: 20px;
   border-radius: 4px;
-  background: #176BFF;
-  color: #FFFFFF;
+  background: var(--at-brand);
+  color: var(--at-on-brand);
   font-size: 12px;
   font-weight: 700;
   display: grid;
@@ -1380,7 +1380,7 @@
   width: 4px;
   height: 16px;
   border-radius: 2px;
-  background: #176BFF;
+  background: var(--at-brand);
 }
 .pg-09 .btn-more-topics {
   font-size: 12px;
@@ -1508,7 +1508,7 @@
   width: 4px;
   height: 16px;
   border-radius: 2px;
-  background: #176BFF;
+  background: var(--at-brand);
 }
 .pg-09 .rules-body {
   padding: 8px 12px;
@@ -1665,16 +1665,16 @@
 [data-bs-theme="dark"] .pg-09 {
   --at-surface: #1B2A45;
   --at-surface-2: #243653;
-  --at-line: #344564;
+  --at-line: var(--at-line);
 }
 :root[data-theme="dark"] .pg-09 .period-status-card,
 [data-bs-theme="dark"] .pg-09 .period-status-card {
-  background: #1B2A45;
-  border-color: #344564;
+  background: var(--at-surface);
+  border-color: var(--at-line);
 }
 :root[data-theme="dark"] .pg-09 .period-left,
 [data-bs-theme="dark"] .pg-09 .period-left {
-  border-color: #344564;
+  border-color: var(--at-line);
 }
 :root[data-theme="dark"] .pg-09 .period-right,
 [data-bs-theme="dark"] .pg-09 .period-right {
@@ -1686,8 +1686,8 @@
 }
 :root[data-theme="dark"] .pg-09 .period-tile,
 [data-bs-theme="dark"] .pg-09 .period-tile {
-  background: #243B61;
-  color: #B5D4FF;
+  background: var(--at-brand-soft);
+  color: var(--at-brand);
 }
 :root[data-theme="dark"] .pg-09 .nv-panel,
 [data-bs-theme="dark"] .pg-09 .nv-panel,
@@ -1695,8 +1695,8 @@
 [data-bs-theme="dark"] .pg-09 .top5-panel,
 :root[data-theme="dark"] .pg-09 .rules-panel,
 [data-bs-theme="dark"] .pg-09 .rules-panel {
-  background: #1B2A45;
-  border-color: #344564;
+  background: var(--at-surface);
+  border-color: var(--at-line);
 }
 :root[data-theme="dark"] .pg-09 .nv-header,
 [data-bs-theme="dark"] .pg-09 .nv-header,
@@ -1704,75 +1704,75 @@
 [data-bs-theme="dark"] .pg-09 .top5-header,
 :root[data-theme="dark"] .pg-09 .rules-header,
 [data-bs-theme="dark"] .pg-09 .rules-header {
-  background: #243653;
-  border-color: #344564;
+  background: var(--at-surface-2);
+  border-color: var(--at-line);
 }
 :root[data-theme="dark"] .pg-09 .nv-select-wrap .form-select,
 [data-bs-theme="dark"] .pg-09 .nv-select-wrap .form-select {
-  background-color: #1B2A45;
+  background-color: var(--at-surface);
   border-color: #4A5D7C;
-  color: #EAF1FF;
+  color: var(--at-ink);
 }
 :root[data-theme="dark"] .pg-09 .topic-strip,
 [data-bs-theme="dark"] .pg-09 .topic-strip {
   background: #20314F;
-  border-color: #344564;
+  border-color: var(--at-line);
 }
 :root[data-theme="dark"] .pg-09 .ai-reason-note,
 [data-bs-theme="dark"] .pg-09 .ai-reason-note {
-  background: #243653;
-  color: #CAD4E4;
+  background: var(--at-surface-2);
+  color: var(--at-ink-muted);
 }
 :root[data-theme="dark"] .pg-09 .nv-sub-note,
 [data-bs-theme="dark"] .pg-09 .nv-sub-note {
-  background: #243653;
-  color: #CAD4E4;
+  background: var(--at-surface-2);
+  color: var(--at-ink-muted);
 }
 :root[data-theme="dark"] .pg-09 .nv-content-right,
 [data-bs-theme="dark"] .pg-09 .nv-content-right {
-  border-color: #344564;
+  border-color: var(--at-line);
 }
 :root[data-theme="dark"] .pg-09 .top5-item,
 [data-bs-theme="dark"] .pg-09 .top5-item {
-  border-color: #344564;
+  border-color: var(--at-line);
 }
 :root[data-theme="dark"] .pg-09 .top5-item:hover,
 [data-bs-theme="dark"] .pg-09 .top5-item:hover {
-  background: #243653;
+  background: var(--at-surface-2);
 }
 :root[data-theme="dark"] .pg-09 .top5-rank,
 [data-bs-theme="dark"] .pg-09 .top5-rank {
-  background: #243653;
-  color: #CAD4E4;
+  background: var(--at-surface-2);
+  color: var(--at-ink-muted);
 }
 :root[data-theme="dark"] .pg-09 .top5-chip,
 [data-bs-theme="dark"] .pg-09 .top5-chip {
-  background: #243B61;
-  color: #B5D4FF;
+  background: var(--at-brand-soft);
+  color: var(--at-brand);
 }
 :root[data-theme="dark"] .pg-09 .rule-num,
 [data-bs-theme="dark"] .pg-09 .rule-num {
-  background: #243B61;
-  color: #B5D4FF;
+  background: var(--at-brand-soft);
+  color: var(--at-brand);
 }
 :root[data-theme="dark"] .pg-09 .pref-save-bar,
 [data-bs-theme="dark"] .pg-09 .pref-save-bar {
-  background: #1B2A45;
-  border-color: #344564;
+  background: var(--at-surface);
+  border-color: var(--at-line);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 {
     --at-surface: #1B2A45;
     --at-surface-2: #243653;
-    --at-line: #344564;
+    --at-line: var(--at-line);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .period-status-card {
-    background: #1B2A45;
-    border-color: #344564;
+    background: var(--at-surface);
+    border-color: var(--at-line);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .period-left {
-    border-color: #344564;
+    border-color: var(--at-line);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .period-right {
     background: #20314F;
@@ -1781,62 +1781,62 @@
     background: #1C3830;
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .period-tile {
-    background: #243B61;
-    color: #B5D4FF;
+    background: var(--at-brand-soft);
+    color: var(--at-brand);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .nv-panel,
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .top5-panel,
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .rules-panel {
-    background: #1B2A45;
-    border-color: #344564;
+    background: var(--at-surface);
+    border-color: var(--at-line);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .nv-header,
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .top5-header,
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .rules-header {
-    background: #243653;
-    border-color: #344564;
+    background: var(--at-surface-2);
+    border-color: var(--at-line);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .nv-select-wrap .form-select {
-    background-color: #1B2A45;
+    background-color: var(--at-surface);
     border-color: #4A5D7C;
-    color: #EAF1FF;
+    color: var(--at-ink);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .topic-strip {
     background: #20314F;
-    border-color: #344564;
+    border-color: var(--at-line);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .ai-reason-note {
-    background: #243653;
-    color: #CAD4E4;
+    background: var(--at-surface-2);
+    color: var(--at-ink-muted);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .nv-sub-note {
-    background: #243653;
-    color: #CAD4E4;
+    background: var(--at-surface-2);
+    color: var(--at-ink-muted);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .nv-content-right {
-    border-color: #344564;
+    border-color: var(--at-line);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .top5-item {
-    border-color: #344564;
+    border-color: var(--at-line);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .top5-item:hover {
-    background: #243653;
+    background: var(--at-surface-2);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .top5-rank {
-    background: #243653;
-    color: #CAD4E4;
+    background: var(--at-surface-2);
+    color: var(--at-ink-muted);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .top5-chip {
-    background: #243B61;
-    color: #B5D4FF;
+    background: var(--at-brand-soft);
+    color: var(--at-brand);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .rule-num {
-    background: #243B61;
-    color: #B5D4FF;
+    background: var(--at-brand-soft);
+    color: var(--at-brand);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .pref-save-bar {
-    background: #1B2A45;
-    border-color: #344564;
+    background: var(--at-surface);
+    border-color: var(--at-line);
   }
 }
 

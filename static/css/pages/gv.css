@@ -47,7 +47,7 @@
   display: inline-block;
   width: 4px;
   height: 20px;
-  background: #176BFF;
+  background: var(--at-brand);
   border-radius: 2px;
   flex: none;
 }
@@ -546,7 +546,7 @@
   height: 36px;
   border-radius: 50%;
   background: var(--at-brand-soft, #EAF2FF);
-  color: var(--at-brand, #176BFF);
+  color: var(--at-brand);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -625,7 +625,7 @@
   display: inline-block;
   width: 4px;
   height: 18px;
-  background: #176BFF;
+  background: var(--at-brand);
   border-radius: 2px;
   flex: none;
 }
@@ -695,9 +695,9 @@
 .pg-14 .at-toolbar .btn-primary {
   width: 140px;
   height: 40px;
-  background-color: #176BFF;
-  border: 1px solid #176BFF;
-  color: #FFFFFF;
+  background-color: var(--at-brand);
+  border: 1px solid var(--at-brand);
+  color: var(--at-on-brand);
   font-size: 12px;
   font-weight: 600;
   padding: 0 14px;
@@ -912,9 +912,9 @@
   background: var(--at-surface, #FFFFFF);
 }
 .pg-14 .at-pagination-nav .btn.active {
-  background-color: #176BFF;
-  border-color: #176BFF;
-  color: #FFFFFF;
+  background-color: var(--at-brand);
+  border-color: var(--at-brand);
+  color: var(--at-on-brand);
   font-weight: 600;
 }
 .pg-14 .at-pagination-nav .btn:disabled {
@@ -1052,7 +1052,7 @@
 .pg-16 .at-topic-bar-accent {
   width: 4px;
   height: 18px;
-  background-color: #176BFF;
+  background-color: var(--at-brand);
   border-radius: 2px;
   flex: none;
 }
@@ -1132,7 +1132,7 @@
   background-color: var(--at-brand-soft, #EAF2FF) !important;
 }
 .pg-16 [data-reg-row].is-selected td:first-child {
-  box-shadow: inset 3px 0 0 #176BFF;
+  box-shadow: inset 3px 0 0 var(--at-brand);
 }
 
 .pg-16 .at-table th:nth-child(1), .pg-16 .at-table td:nth-child(1) { width: 14%; }
@@ -1287,7 +1287,7 @@
   display: inline-block;
   width: 4px;
   height: 16px;
-  background-color: #176BFF;
+  background-color: var(--at-brand);
   border-radius: 2px;
 }
 .pg-16 .at-drawer-ahp {
@@ -1364,7 +1364,7 @@
 }
 .pg-16 .at-bar-fill {
   height: 100%;
-  background-color: #176B60;
+  background-color: var(--at-ai);
   border-radius: 4px;
 }
 .pg-16 .at-bar-val {
@@ -1492,7 +1492,7 @@
 }
 .pg-16 .at-btn-accept:hover {
   background-color: var(--at-brand-hover, #1D4496);
-  border-color: #1d4496;
+  border-color: var(--at-brand-hover);
 }
 
 /* Mobile responsive rules */
@@ -1708,7 +1708,7 @@
 [data-bs-theme="dark"] .pg-14 .at-pagination-nav .btn.active {
   background-color: var(--at-brand);
   border-color: var(--at-brand);
-  color: #FFFFFF;
+  color: var(--at-on-brand);
 }
 :root[data-theme="dark"] .pg-14 .dropdown-menu,
 [data-bs-theme="dark"] .pg-14 .dropdown-menu {
@@ -1836,7 +1836,7 @@
   :root:not([data-theme="light"]) .pg-14 .at-pagination-nav .btn.active {
     background-color: var(--at-brand);
     border-color: var(--at-brand);
-    color: #FFFFFF;
+    color: var(--at-on-brand);
   }
   :root:not([data-theme="light"]) .pg-14 .dropdown-menu {
     background-color: var(--at-surface);

@@ -676,7 +676,6 @@
 [data-bs-theme="dark"] .pg-08 {
   --at-surface: #1B2A45;
   --at-surface-2: #243653;
-  --at-line: var(--at-line);
   background: #10192A;
 }
 :root[data-theme="dark"] .pg-08 .at-panel,
@@ -769,7 +768,6 @@
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 {
     --at-surface: #1B2A45;
     --at-surface-2: #243653;
-    --at-line: var(--at-line);
     background: #10192A;
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-08 .at-panel {
@@ -1665,7 +1663,6 @@
 [data-bs-theme="dark"] .pg-09 {
   --at-surface: #1B2A45;
   --at-surface-2: #243653;
-  --at-line: var(--at-line);
 }
 :root[data-theme="dark"] .pg-09 .period-status-card,
 [data-bs-theme="dark"] .pg-09 .period-status-card {
@@ -1765,7 +1762,6 @@
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 {
     --at-surface: #1B2A45;
     --at-surface-2: #243653;
-    --at-line: var(--at-line);
   }
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-09 .period-status-card {
     background: var(--at-surface);

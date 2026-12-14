@@ -1,5 +1,8 @@
+from datetime import datetime
+
 from django import template
 from django.conf import settings
+from django.utils import timezone
 
 register = template.Library()
 
@@ -25,3 +28,12 @@ def nghin(n):
 @register.filter
 def get_label(d, key):
     return d.get(key, key)
+
+
+@register.filter
+def gio_vn(iso):
+    """Giờ lưu trong JSON dạng ISO (UTC) → giờ địa phương "11:00 14/12/2026"."""
+    try:
+        return f"{timezone.localtime(datetime.fromisoformat(iso)):%H:%M %d/%m/%Y}"
+    except (TypeError, ValueError):
+        return ""

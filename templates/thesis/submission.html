@@ -32,7 +32,7 @@
           <div class="at-ledger-item"><div class="at-ledger-label">Diễn đạt lại</div><div class="at-ledger-value">{% if sub.paraphrase is None %}—{% else %}{{ sub.paraphrase|floatformat:1 }}<small>%</small>{% endif %}</div><div class="at-ledger-note">{% if sub.paraphrase is not None %}{% include "components/sim.html" with v=sub.paraphrase %}{% else %}Chưa bật mô hình ngữ nghĩa{% endif %}</div></div>
           <div class="at-ledger-item"><div class="at-ledger-label">Đã so với</div><div class="at-ledger-value">{{ r.corpus }}<small> đồ án</small></div><div class="at-ledger-note">khoá trước, và {{ r.others }} bài nộp, tài liệu tham khảo khác · bài dài {{ r.words|nghin }} từ</div></div>
         </div>
-        <p class="at-secondary at-mt-3 at-mb-0">{% if r.at %}Kiểm tra lúc {{ r.at|slice:"11:16" }} {{ r.at|slice:"8:10" }}/{{ r.at|slice:"5:7" }}/{{ r.at|slice:":4" }}. {% endif %}Không tính phần Tài liệu tham khảo và các câu mẫu có ở từ 5% đồ án trở lên (lời cam đoan, mẫu bìa).</p>
+        <p class="at-secondary at-mt-3 at-mb-0">{% if r.at %}Kiểm tra lúc {{ r.at|gio_vn }}. {% endif %}Không tính phần Tài liệu tham khảo và các câu mẫu có ở từ 5% đồ án trở lên (lời cam đoan, mẫu bìa).</p>
 
         {% for s in r.sources %}
           <div class="at-divider"></div>

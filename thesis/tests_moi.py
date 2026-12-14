@@ -139,6 +139,12 @@ class HuongPhatTrienTests(TestCase):
         self.assertNotContains(self.client.get(f"/bai-nop/{sub.pk}/"), "AI chấm sơ bộ")
         self.assertEqual(self.client.post(f"/bai-nop/{sub.pk}/", {"action": "ai-cham"}).status_code, 403)
 
+    def test_gio_trong_json_hien_theo_gio_viet_nam(self):
+        from .templatetags.thesis_tags import gio_vn
+
+        self.assertEqual(gio_vn("2026-12-14T04:00:05.123456+00:00"), "11:00 14/12/2026")  # lưu UTC, hiện giờ VN
+        self.assertEqual(gio_vn(None), "")
+
     def test_ai_tra_sai_dang_hoac_chua_cau_hinh_van_co_kiem_tra_hinh_thuc(self):
         sub = self.submission(self.allocs[1])
         with mock.patch.object(cham_so_bo, "_llm", return_value=('{"tieu_chi": []}', "m")):

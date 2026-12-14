@@ -23,14 +23,14 @@
   <meta name="apple-mobile-web-app-title" content="Đồ Án LV">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   {% include "components/vendor_css.html" %}
-  <link rel="stylesheet" href="{% static 'css/atlas.css' %}?v=20261214c">
+  <link rel="stylesheet" href="{% static 'css/atlas.css' %}?v=20261214d">
   <link rel="stylesheet" href="{% static 'css/pages/auth.css' %}?v=20261214">
-  <link rel="stylesheet" href="{% static 'css/pages/sv-a.css' %}?v=20261214">
-  <link rel="stylesheet" href="{% static 'css/pages/sv-b.css' %}?v=20261214">
+  <link rel="stylesheet" href="{% static 'css/pages/sv-a.css' %}?v=20261214d">
+  <link rel="stylesheet" href="{% static 'css/pages/sv-b.css' %}?v=20261214d">
   <link rel="stylesheet" href="{% static 'css/pages/gv.css' %}?v=20261214">
   <link rel="stylesheet" href="{% static 'css/pages/khoa.css' %}?v=20261214">
   <link rel="stylesheet" href="{% static 'css/pages/tro-ly.css' %}?v=20261208">
-  <link rel="stylesheet" href="{% static 'css/pages/thesis.css' %}?v=20261214a">
+  <link rel="stylesheet" href="{% static 'css/pages/thesis.css' %}?v=20261214d">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -167,7 +167,7 @@
 {% endblock body %}
 
   {% include "components/vendor_js.html" %}
-  <script src="{% static 'js/atlas.js' %}"></script>
+  <script src="{% static 'js/atlas.js' %}?v=20261214d"></script>
   {% if user.is_authenticated %}<script src="{% static 'js/tro-ly.js' %}"></script>{% endif %}
   {% block extra_js %}{% endblock %}
   <script>

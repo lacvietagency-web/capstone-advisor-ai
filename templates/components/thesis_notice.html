@@ -1,2 +1,2 @@
-{# Thông báo giai đoạn nộp bài – bảo vệ (thesis.services.home_notice). Tham số: n = {title, text, url, label}. #}
-{% if n %}<div class="at-banner at-mb-4" role="status">{% include "components/icon.html" with name="file-check-2" %}<div class="at-grow"><strong>{{ n.title }}.</strong> {{ n.text }}</div><a class="btn btn-secondary btn-sm" href="{{ n.url }}">{{ n.label }}</a></div>{% endif %}
+{# Thông báo giai đoạn nộp bài – bảo vệ (thesis.services.home_notice). Tham số: n = {title, text, url, label}; primary: nút là việc chính của trang. #}
+{% if n %}<div class="at-banner at-mb-4" role="status">{% include "components/icon.html" with name="file-check-2" %}<div class="at-grow"><strong>{{ n.title }}.</strong> {{ n.text }}</div><a class="btn {% if primary %}btn-primary at-banner-action{% else %}btn-secondary btn-sm{% endif %}" href="{{ n.url }}">{{ n.label }}</a></div>{% endif %}

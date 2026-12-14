@@ -171,7 +171,7 @@ code { font-family: var(--at-font); font-size: 13px; font-weight: 600; color: va
   .at-topbar .at-brand img { width: 28px; height: 28px; } .at-topbar .at-brand { font-size: 16px; }
   .at-canvas { padding: 16px var(--at-gutter) 24px; }
   .at-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  body:has(.at-actionbar, .pg-08 .save-bar) .at-bottomnav { display: none; }   /* trang có thanh Lưu cố định ở đáy: không chồng hai thanh */
+  body:has(.at-actionbar:not([hidden]), .pg-08 .save-bar) .at-bottomnav { display: none; }   /* trang có thanh Lưu cố định ở đáy: không chồng hai thanh */
   .at-page-actions { width: 100%; } .at-page-actions .btn { flex: 1 1 auto; }
   .at-breadcrumb > :not(:nth-last-child(2)) { display: none; } .at-breadcrumb > *::before { content: "‹" !important; margin-right: 6px; }
   .at-bottomnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; display: flex; height: calc(var(--at-bottomnav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--at-surface); border-top: 1px solid var(--at-line); }
@@ -455,7 +455,7 @@ a.at-journey-step:hover .at-journey-label { color: var(--at-brand); text-decorat
 .at-ink { color: var(--at-ink); } .at-brand-ink { color: var(--at-brand); } .at-ai-ink { color: var(--at-ai); } .at-success-ink { color: var(--at-success); } .at-warning-ink { color: var(--at-warning); } .at-danger-ink { color: var(--at-danger); }
 .at-only-desktop { } .at-only-mobile { display: none !important; }
 @media (max-width: 767.98px) { .at-only-desktop { display: none !important; } .at-only-mobile { display: revert !important; } }
-.at-actionbar { display: none; }
+.at-actionbar { display: none; } .at-actionbar[hidden] { display: none !important; }
 @media (max-width: 767.98px) { .at-actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; display: flex; gap: 8px; min-height: calc(72px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom) !important; align-items: center; padding: 12px 16px; background: var(--at-surface); border-top: 1px solid var(--at-line); } .at-actionbar .btn { flex: 1 1 auto; } }
 
 /* 16. CHUYỂN ĐỘNG — Quiet Precision: chỉ xác nhận trạng thái, tôn trọng giảm chuyển động ---- */

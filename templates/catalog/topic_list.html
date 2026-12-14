@@ -27,7 +27,7 @@
         <h2>Tìm kiếm và lọc đề tài</h2>
       </div>
     </div>
-    <form class="pg-10-filter-bar" method="get" action="{% url 'topic_list' %}">
+    <form class="pg-10-filter-bar{% if selected_field or selected_lecturer or selected_difficulty %} is-open{% endif %}" id="topicFilters" method="get" action="{% url 'topic_list' %}">
       {% if tab %}<input type="hidden" name="dk" value="{{ tab }}">{% endif %}
       {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
       <div class="pg-10-filter-search">
@@ -36,6 +36,7 @@
           <input class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="Tìm theo tên đề tài, từ khóa…" aria-label="Tìm kiếm">
         </div>
       </div>
+      <button type="button" class="btn btn-secondary pg-10-filter-toggle" data-at-toggle="#topicFilters" aria-controls="topicFilters" aria-expanded="{% if selected_field or selected_lecturer or selected_difficulty %}true{% else %}false{% endif %}">{% include "components/icon.html" with name="sliders-horizontal" size=16 %}Lọc</button>
       <div class="pg-10-filter-item">
         <label class="pg-10-filter-label" for="filterField">Lĩnh vực</label>
         <select id="filterField" class="form-select at-filter" name="field" aria-label="Lọc theo lĩnh vực" data-at-autosubmit>
@@ -157,7 +158,7 @@
                         <span>
                           {% for c in t.eligibility %}
                             {% if not c.ok %}
-                              {{ c.label }}: cần {{ c.required|floatformat:"-2" }}, {% if c.actual is None %}bạn chưa có điểm{% else %}bạn có {{ c.actual|floatformat:"-2" }}{% endif %}
+                              <span class="pg-10-reason">{{ c.label }}: cần {{ c.required|floatformat:"-2" }}, {% if c.actual is None %}bạn chưa có điểm{% else %}bạn có {{ c.actual|floatformat:"-2" }}{% endif %}</span>
                             {% endif %}
                           {% empty %}
                             {{ t.ineligible_reason }}
@@ -240,7 +241,7 @@
                   <span>
                     {% for c in t.eligibility %}
                       {% if not c.ok %}
-                        {{ c.label }}: cần {{ c.required|floatformat:"-2" }}, {% if c.actual is None %}bạn chưa có điểm{% else %}bạn có {{ c.actual|floatformat:"-2" }}{% endif %}
+                        <span class="pg-10-reason">{{ c.label }}: cần {{ c.required|floatformat:"-2" }}, {% if c.actual is None %}bạn chưa có điểm{% else %}bạn có {{ c.actual|floatformat:"-2" }}{% endif %}</span>
                       {% endif %}
                     {% empty %}
                       {{ t.ineligible_reason }}
@@ -256,13 +257,12 @@
             {% endif %}
 
             <div class="pg-10-action-group at-mt-3">
-              <a href="{% url 'topic_detail' t.id %}" class="btn btn-primary pg-10-btn-detail">Chi tiết</a>
-              {% if is_student %}
-                {% if not t.ineligible_reason and open_period %}
-                  <a href="{% url 'student_preferences' %}?topic={{ t.id }}" class="pg-10-link-reg">Đăng ký</a>
-                {% else %}
-                  <span class="pg-10-link-reg pg-10-link-reg--disabled" aria-disabled="true">Đăng ký</span>
-                {% endif %}
+              {% if is_student and not t.ineligible_reason and open_period %}
+                <a href="{% url 'student_preferences' %}?topic={{ t.id }}" class="btn btn-primary pg-10-btn-reg">Đăng ký</a>
+                <a href="{% url 'topic_detail' t.id %}" class="pg-10-link-reg">Chi tiết</a>
+              {% else %}
+                <a href="{% url 'topic_detail' t.id %}" class="btn btn-primary pg-10-btn-detail">Chi tiết</a>
+                {% if is_student %}<span class="pg-10-link-reg pg-10-link-reg--disabled" aria-disabled="true">Đăng ký</span>{% endif %}
               {% endif %}
             </div>
           </article>

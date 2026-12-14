@@ -89,7 +89,7 @@
     {% endif %}
 
     {% if advisor and sub.status == "PENDING" and is_latest %}
-      <form class="at-panel" method="post" data-at-busy>
+      <form class="at-panel" id="duyetBai" method="post" data-at-busy>
         <div class="at-panel-header"><div><h2>Duyệt bài</h2></div></div>
         {% csrf_token %}
         <div class="at-field">
@@ -106,6 +106,7 @@
           <button type="submit" name="action" value="duyet" class="btn btn-primary">{% include "components/icon.html" with name="check" %}Duyệt bài</button>
         </div>
       </form>
+      <div class="at-actionbar" data-at-jump="#duyetBai"><a class="btn btn-primary" href="#duyetBai">{% include "components/icon.html" with name="arrow-down" %}Đến phần duyệt</a></div>
     {% endif %}
 
     {% if versions|length > 1 %}

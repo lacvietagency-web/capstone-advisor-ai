@@ -6,7 +6,9 @@
    data-at-fill='{"name": "giá trị"}'  (trên nút mở modal) điền input[name] và [data-at-slot=name] trong modal
    data-at-drawer-url="/..."           (trên nút mở offcanvas) tải mảnh HTML vào .offcanvas-body khi mở
    data-at-autoclose / data-at-dismiss thông báo tự đóng sau 5 giây / nút đóng
-   data-at-chart='{...}'               (trên <canvas>) cấu hình Chart.js; màu "var(--at-chart-1)" được đổi thành mã màu thật */
+   data-at-chart='{...}'               (trên <canvas>) cấu hình Chart.js; màu "var(--at-chart-1)" được đổi thành mã màu thật
+   data-at-jump="#id"                  (trên .at-actionbar) ẩn thanh khi phần #id đã vào màn hình hoặc đã cuộn qua
+   data-at-toggle="#id"                (trên nút) bật / tắt lớp is-open của #id, cập nhật aria-expanded */
 (function () {
   "use strict";
   var KEY = "atlas-theme";
@@ -135,6 +137,23 @@
     apply(choice());
     document.querySelectorAll("[data-bs-toggle=tooltip]").forEach(function (el) { new bootstrap.Tooltip(el); });
     document.querySelectorAll("[data-at-autoclose]").forEach(function (t) { setTimeout(function () { t.remove(); }, 5000); });
+    document.querySelectorAll("[data-at-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = document.querySelector(btn.dataset.atToggle);
+        if (!target) return;
+        btn.setAttribute("aria-expanded", target.classList.toggle("is-open") ? "true" : "false");
+      });
+    });
+    if ("IntersectionObserver" in window) {
+      document.querySelectorAll(".at-actionbar[data-at-jump]").forEach(function (bar) {
+        var target = document.querySelector(bar.dataset.atJump);
+        if (!target) return;
+        new IntersectionObserver(function (entries) {
+          var e = entries[entries.length - 1];
+          bar.hidden = e.isIntersecting || e.boundingClientRect.top < 0;
+        }).observe(target);
+      });
+    }
   });
   window.addEventListener("load", drawCharts);
 })();

@@ -324,7 +324,7 @@
             </form>
             <div class="at-drawer-footer">
               <button type="button" class="btn at-btn-reject" data-bs-toggle="modal" data-bs-target="#atReject" data-at-fill='{"preference_id": {{ row.pref.pk }}, "student": "{{ row.pref.student.user.get_full_name|default:row.pref.student.user.username }} — {{ row.pref.student.student_code }}"}'>
-                {% include "components/icon.html" with name="trash-2" size=16 %} Từ chối
+                {% include "components/icon.html" with name="x" size=16 %} Từ chối
               </button>
               <button type="submit" form="formAccept{{ row.pref.pk }}" class="btn at-btn-accept">
                 {% include "components/icon.html" with name="check" size=16 %} Đồng ý

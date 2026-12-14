@@ -1246,10 +1246,8 @@
   margin-top: 1px;
 }
 .pg-09 .ai-reason-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: block;   /* L15: lý do gợi ý hiện đủ, cho xuống dòng (trước cắt ở 2 dòng) */
+  overflow-wrap: anywhere;
 }
 
 .pg-09 .nv-sub-note {
@@ -1843,7 +1841,7 @@
 .pg-09 .nv-select-wrap select { min-width: 0; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; padding-right: 2.5rem; }
 .pg-09 .score-type-label { white-space: nowrap; }
 .pg-09 .eligibility-left { min-width: 0; }
-.pg-09 .eligibility-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-09 .eligibility-label { white-space: normal; overflow-wrap: anywhere; }   /* L15: nhãn điều kiện xuống dòng, không cắt chữ */
 .pg-09 .eligibility-value { text-align: right; }
 @media (max-width: 560px) {
   .pg-09 .pref-save-left { display: none; }

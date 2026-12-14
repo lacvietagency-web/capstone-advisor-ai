@@ -16,12 +16,12 @@
     </div>
   </div>
   <div class="at-page-actions">
-    <a href="{% url 'student_profile' %}" class="btn btn-secondary pg-07-btn-profile">
+    <a href="{% url 'student_profile' %}" class="{% if completeness >= 100 %}pg-07-link-profile{% else %}btn btn-secondary pg-07-btn-profile{% endif %}">
       {% include "components/icon.html" with name="file-text" size=14 %}Hồ sơ năng lực
     </a>
   </div>
 </header>
-{% include "components/thesis_notice.html" with n=thesis_notice %}
+{% include "components/thesis_notice.html" with n=thesis_notice primary=True %}
 
 <div class="at-stack">
   {% if allocation_result.period %}

@@ -15,3 +15,4 @@ matplotlib
 hypothesis>=6.100   # kiểm thử dựa trên thuộc tính (chỉ cần khi chạy test)
 coverage>=7.6   # đo độ phủ mã (chỉ cần khi chạy test)
 pywebpush>=2.0  # thông báo đẩy về điện thoại (Web Push)
+gunicorn>=23   # máy chủ chạy thật cho link demo (nhiều tiến trình, xem demo-public/chay-demo.sh)

@@ -6,6 +6,7 @@ Giai đoạn 2: LLM chấm M5 cho Top-K → điểm cuối = tổng có trọng 
 Mỗi mô hình trả về điểm 0–100. Công thức xem docs/KE-HOACH (mục 6).
 """
 
+import threading
 from dataclasses import dataclass, field
 
 from django.conf import settings
@@ -236,14 +237,18 @@ class SemanticModel:
     _model = None
     _topic_vecs = {}
 
+    _lock = threading.Lock()
+
     @classmethod
     def model(cls):
-        if cls._model is None:
-            from sentence_transformers import (
-                SentenceTransformer,  # import muộn: các phần khác không phải chờ tải mô hình
-            )
+        # Khoá: nhiều luồng cùng vào lần đầu thì mỗi luồng tự nạp một bản ~500 MB (đo 15/12: 25 lần nạp, máy tràn swap)
+        with cls._lock:
+            if cls._model is None:
+                from sentence_transformers import (
+                    SentenceTransformer,  # import muộn: các phần khác không phải chờ tải mô hình
+                )
 
-            cls._model = SentenceTransformer(cls.NAME)
+                cls._model = SentenceTransformer(cls.NAME)
         return cls._model
 
     @classmethod

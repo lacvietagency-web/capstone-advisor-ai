@@ -77,7 +77,6 @@ def score_preferences(student):
         rec.save(update_fields=["m5_llm", "final_score", "reason"])
 
 
-@transaction.atomic
 def refresh_student(student, topics=None, top=5, semantic=None, llm=None, top_k=15):
     """Tính lại điểm phù hợp của 1 SV với MỌI đề tài đang mở mà SV đủ điều kiện.
 
@@ -87,7 +86,6 @@ def refresh_student(student, topics=None, top=5, semantic=None, llm=None, top_k=
     """
     semantic = settings.RECOMMEND_SEMANTIC if semantic is None else semantic
     llm = getattr(settings, "RECOMMEND_LLM", True) if llm is None else llm
-    Recommendation.objects.filter(student=student).delete()
     weights = get_active_weights()
     weights_version = get_active_weights_version()
     cands = compute_stage1_candidates(
@@ -98,10 +96,14 @@ def refresh_student(student, topics=None, top=5, semantic=None, llm=None, top_k=
         head = apply_stage2_llm(student, head, weights)
     if llm:
         _llm_for_preferences(student, rest)
-    for rank, c in enumerate(head[:top], 1):
-        _save(student, c, rank, weights, weights_version)
-    for c in head[top:] + rest:
-        _save(student, c, None, weights, weights_version)
+    # Tính xong (nạp mô hình, gọi LLM) mới mở giao dịch: SQLite chỉ một người ghi, giao dịch IMMEDIATE giữ khoá ghi
+    # suốt thời gian tính làm mọi lượt đăng nhập phải chờ (đo 15/12, 100 người: đăng nhập 12 s, có lỗi 500).
+    with transaction.atomic():
+        Recommendation.objects.filter(student=student).delete()
+        for rank, c in enumerate(head[:top], 1):
+            _save(student, c, rank, weights, weights_version)
+        for c in head[top:] + rest:
+            _save(student, c, None, weights, weights_version)
     return min(len(head), top)
 
 

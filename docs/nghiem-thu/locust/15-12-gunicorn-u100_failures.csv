@@ -1,0 +1,23 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv272 thất bại: 500'),1,2026-12-15T03:09:50Z,2026-12-15T03:09:50Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv792 thất bại: 500'),1,2026-12-15T03:09:29Z,2026-12-15T03:09:29Z
+GET,SV /trang-chu/,"ConnectionResetError(104, 'Connection reset by peer')",1,2026-12-15T03:09:49Z,2026-12-15T03:09:49Z
+GET,GV /trang-chu/,HTTPError('400 Client Error: Bad Request for url: GV /trang-chu/'),1,2026-12-15T03:10:02Z,2026-12-15T03:10:02Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv016 thất bại: 500'),1,2026-12-15T03:09:49Z,2026-12-15T03:09:49Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv047 thất bại: 500'),1,2026-12-15T03:09:49Z,2026-12-15T03:09:49Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv813 thất bại: 500'),1,2026-12-15T03:10:00Z,2026-12-15T03:10:00Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập khoa01 thất bại: 500'),1,2026-12-15T03:10:00Z,2026-12-15T03:10:00Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv842 thất bại: 500'),1,2026-12-15T03:09:49Z,2026-12-15T03:09:49Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv323 thất bại: 500'),1,2026-12-15T03:09:29Z,2026-12-15T03:09:29Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv489 thất bại: 500'),1,2026-12-15T03:09:59Z,2026-12-15T03:09:59Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv662 thất bại: 500'),1,2026-12-15T03:09:48Z,2026-12-15T03:09:48Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv063 thất bại: 500'),1,2026-12-15T03:09:49Z,2026-12-15T03:09:49Z
+GET,SV /trang-chu/,HTTPError('500 Server Error: Internal Server Error for url: SV /trang-chu/'),3,2026-12-15T03:10:23Z,2026-12-15T03:10:24Z
+GET,SV /nguyen-vong/,HTTPError('500 Server Error: Internal Server Error for url: SV /nguyen-vong/'),3,2026-12-15T03:09:28Z,2026-12-15T03:10:23Z
+GET,SV /nop-bai/,"ConnectionResetError(104, 'Connection reset by peer')",1,2026-12-15T03:10:58Z,2026-12-15T03:10:58Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv057 thất bại: 500'),1,2026-12-15T03:09:29Z,2026-12-15T03:09:29Z
+GET,SV /tai-lieu/,"ConnectionResetError(104, 'Connection reset by peer')",1,2026-12-15T03:10:46Z,2026-12-15T03:10:46Z
+GET,SV /trang-chu/,HTTPError('400 Client Error: Bad Request for url: SV /trang-chu/'),6,2026-12-15T03:10:18Z,2026-12-15T03:10:25Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv004 thất bại: 500'),1,2026-12-15T03:09:59Z,2026-12-15T03:09:59Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv673 thất bại: 500'),1,2026-12-15T03:10:00Z,2026-12-15T03:10:00Z
+GET,SV /danh-sach-de-tai/,HTTPError('500 Server Error: Internal Server Error for url: SV /danh-sach-de-tai/'),1,2026-12-15T03:09:59Z,2026-12-15T03:09:59Z

@@ -1,0 +1,12 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,Khoa /trang-chu/,HTTPError('400 Client Error: Bad Request for url: Khoa /trang-chu/'),2,2026-12-15T03:07:22Z,2026-12-15T03:08:40Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv932 thất bại: 500'),1,2026-12-15T03:07:20Z,2026-12-15T03:07:20Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv037 thất bại: 500'),1,2026-12-15T03:07:20Z,2026-12-15T03:07:20Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv345 thất bại: 500'),1,2026-12-15T03:07:27Z,2026-12-15T03:07:27Z
+GET,GV /de-tai/<id>/dang-ky/,HTTPError('500 Server Error: Internal Server Error for url: GV /de-tai/<id>/dang-ky/'),1,2026-12-15T03:08:35Z,2026-12-15T03:08:35Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv146 thất bại: 400'),1,2026-12-15T03:07:34Z,2026-12-15T03:07:34Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập gv044 thất bại: 500'),1,2026-12-15T03:07:20Z,2026-12-15T03:07:20Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv687 thất bại: 500'),1,2026-12-15T03:07:21Z,2026-12-15T03:07:21Z
+GET,SV /trang-chu/,HTTPError('400 Client Error: Bad Request for url: SV /trang-chu/'),7,2026-12-15T03:07:45Z,2026-12-15T03:08:41Z
+GET,SV /danh-sach-de-tai/,HTTPError('500 Server Error: Internal Server Error for url: SV /danh-sach-de-tai/'),1,2026-12-15T03:07:45Z,2026-12-15T03:07:45Z
+POST,/dang-nhap/ [POST],CatchResponseError('đăng nhập sv576 thất bại: 500'),1,2026-12-15T03:07:24Z,2026-12-15T03:07:24Z

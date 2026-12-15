@@ -142,8 +142,13 @@ else:
             # Nhiều người cùng ghi (đăng nhập, phiên, gợi ý tính lần đầu): mặc định chờ khoá 5 s rồi báo
             # "database is locked" (đo 13/12: 100 người ảo → 4% yêu cầu lỗi 500). Chờ lâu hơn + mở giao dịch ghi
             # ngay từ đầu (IMMEDIATE) để không kẹt khi nâng khoá đọc lên khoá ghi — cách tài liệu Django khuyên.
-            # Không bật WAL: các script sao lưu chép db.sqlite3 bằng cp, WAL có thể làm bản chép thiếu dữ liệu.
-            "OPTIONS": {"timeout": int(os.getenv("SQLITE_TIMEOUT", "20")), "transaction_mode": "IMMEDIATE"},
+            # WAL: người đọc không phải chờ người ghi (đo 15/12, 1.000 người: 41 → 102 yêu cầu/giây). Từ đây chép
+            # CSDL đang chạy phải dùng API backup của SQLite (reports/sao_luu.py), KHÔNG cp: phần mới nằm ở tệp -wal.
+            "OPTIONS": {
+                "timeout": int(os.getenv("SQLITE_TIMEOUT", "20")),
+                "transaction_mode": "IMMEDIATE",
+                "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+            },
         }
     }
 
@@ -211,6 +216,18 @@ LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")
 LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "")  # chỉ cần khi LLM_PROVIDER=omniroute chạy ở địa chỉ khác
+
+# Vector câu (mô hình ngôn ngữ) lưu đĩa, dùng chung giữa các tiến trình máy chủ: câu không đổi thì không tính lại
+# (450 đồ án khoá trước, đề tài). Bộ đệm "default" giữ như mặc định của Django (trong bộ nhớ từng tiến trình).
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
+    "vectors": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": os.getenv("VECTOR_CACHE_DIR", str(BASE_DIR / ".cache" / "vectors")),
+        "TIMEOUT": None,
+        "OPTIONS": {"MAX_ENTRIES": 200_000},
+    },
+}
 
 # Tắt M4 (mô hình ngôn ngữ ~470 MB) khi chạy kiểm thử nhanh: RECOMMEND_SEMANTIC=0
 RECOMMEND_SEMANTIC = os.getenv("RECOMMEND_SEMANTIC", "1") == "1"

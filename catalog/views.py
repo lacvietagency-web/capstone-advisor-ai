@@ -765,11 +765,26 @@ def _eligibility_tab(request, student, qs):
     """Tab Đủ / Chưa đủ điều kiện (chỉ với SV): ?dk=1 hoặc ?dk=0. Trả (tab, số đếm từng tab, queryset đã lọc)."""
     if student is None:
         return "", {}, qs
-    from recommend.engine import Profile, eligible
+    from recommend.engine import Profile
 
-    profile = Profile(student)
-    ok_ids = [t.pk for t in qs.prefetch_related("skills__skill", "prerequisites__course") if eligible(profile, t)[0]]
-    counts = {"all": qs.count(), "ok": len(ok_ids)}
+    from .models import TopicPrerequisite, TopicSkill
+
+    # Cùng luật với recommend.engine.eligible() nhưng đọc từng cột (values_list) thay vì dựng ~300 đề tài kèm kỹ năng,
+    # môn tiên quyết: trang Danh sách đề tài nhẹ đi nhiều (đo 15/12, 500 người online: trang nặng nhất của SV).
+    p = Profile(student)
+    ok = {pk: p.gpa >= float(min_gpa) for pk, min_gpa in qs.values_list("pk", "min_gpa")}
+    for tid, course, score in TopicPrerequisite.objects.filter(topic__in=qs).values_list(
+        "topic_id", "course_id", "min_score"
+    ):
+        if p.courses.get(course, 0) < float(score):
+            ok[tid] = False
+    for tid, skill, level in TopicSkill.objects.filter(topic__in=qs, is_mandatory=True).values_list(
+        "topic_id", "skill_id", "required_level"
+    ):
+        if p.skills.get(skill, 0) < level:
+            ok[tid] = False
+    ok_ids = [pk for pk, yes in ok.items() if yes]
+    counts = {"all": len(ok), "ok": len(ok_ids)}
     counts["no"] = counts["all"] - counts["ok"]
     tab = request.GET.get("dk", "")
     if tab == "1":

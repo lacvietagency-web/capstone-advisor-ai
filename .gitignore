@@ -28,3 +28,6 @@ media/
 
 # Bản sao lưu CSDL + tệp (lệnh sao_luu) — dữ liệu, có mật khẩu đã băm: không đưa lên repo
 sao-luu/
+
+# Bộ đệm vector câu dùng chung giữa các tiến trình (settings.CACHES["vectors"])
+.cache/

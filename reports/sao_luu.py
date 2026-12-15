@@ -114,6 +114,11 @@ def restore_db(path, db=None):
             raise RuntimeError(f"Bản sao lưu không toàn vẹn: {ok}")
         connection.close()
         keep = db.with_name(f"{db.name}.truoc-khoi-phuc-{_stamp()}")
-        shutil.copy2(db, keep)
+        src, dst = sqlite3.connect(db), sqlite3.connect(keep)
+        src.backup(dst)  # chế độ WAL: phần mới có thể còn ở tệp -wal, cp riêng tệp chính sẽ thiếu
+        dst.close()
+        src.close()
+        for ext in ("-wal", "-shm"):  # -wal cũ còn sót sẽ bị SQLite áp vào bản vừa khôi phục → hỏng dữ liệu
+            Path(f"{db}{ext}").unlink(missing_ok=True)
         shutil.copy2(copy, db)
     return keep

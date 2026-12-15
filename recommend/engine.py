@@ -6,10 +6,13 @@ Giai đoạn 2: LLM chấm M5 cho Top-K → điểm cuối = tổng có trọng 
 Mỗi mô hình trả về điểm 0–100. Công thức xem docs/KE-HOACH (mục 6).
 """
 
+import hashlib
 import threading
 from dataclasses import dataclass, field
 
+import numpy as np
 from django.conf import settings
+from django.core.cache import caches
 
 from catalog.models import Student, Topic
 from recommend.llm import batch_score_llm, score_pair
@@ -253,7 +256,21 @@ class SemanticModel:
 
     @classmethod
     def encode(cls, texts):
-        return cls.model().encode(list(texts), normalize_embeddings=True, show_progress_bar=False)
+        """Vector đã chuẩn hoá cho từng câu. Câu đã tính thì lấy ở bộ đệm đĩa dùng chung (caches["vectors"]): tiến trình
+        mới không phải tính lại 450 đồ án khoá trước, và khi mọi câu đều có sẵn thì không cần nạp mô hình ~500 MB."""
+        texts = list(texts)
+        if not texts:
+            return np.zeros((0, 384), np.float32)
+        store = caches["vectors"]
+        keys = [hashlib.sha1(f"{cls.NAME}\n{t}".encode()).hexdigest() for t in texts]
+        found = store.get_many(keys)
+        miss = [i for i, k in enumerate(keys) if k not in found]
+        if miss:
+            vecs = cls.model().encode([texts[i] for i in miss], normalize_embeddings=True, show_progress_bar=False)
+            new = {keys[i]: v for i, v in zip(miss, vecs, strict=True)}
+            store.set_many(new)
+            found.update(new)
+        return np.array([found[k] for k in keys], dtype=np.float32)
 
     _text_vecs: dict = {}
 

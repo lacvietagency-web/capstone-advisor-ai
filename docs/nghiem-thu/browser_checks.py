@@ -149,7 +149,8 @@ def check_publish_and_charts(br, base, env, name):
     login(p, base, "khoa01")
     # đợt chưa công bố mới có nút Chốt & công bố (bản sao CSDL thật: đợt mới nhất đã công bố, 17/12)
     pid = django(env, "from catalog.models import RegistrationPeriod as P; "
-                      "print(P.objects.exclude(status='PUBLISHED').order_by('-id').values_list('id', flat=True).first())")
+                      "print(P.objects.exclude(status='PUBLISHED').filter(preference__submitted=True).distinct()"
+                      ".order_by('-id').values_list('id', flat=True).first())")  # có SV đăng ký thì chạy ILP mới ra kết quả
     p.goto(base + "/khoa/phan-cong/" + (f"?period_id={pid}" if pid.isdigit() else ""))
     run = p.locator("button[name=action][value=run_ilp], button:has-text('ILP')").first
     if run.count():

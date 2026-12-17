@@ -44,7 +44,7 @@ def login(page, user):
     page.fill("#id_username", user)
     page.fill("#id_password", "123456")
     page.click("button.pg-01-submit-btn", no_wait_after=True)
-    page.wait_for_url("**/trang-chu/**")
+    page.wait_for_url(lambda u: "/dang-nhap/" not in u)  # Quản trị vào thẳng /he-thong/
 
 
 with sync_playwright() as p:

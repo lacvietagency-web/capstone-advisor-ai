@@ -984,9 +984,6 @@
   line-height: 15px;
   color: var(--at-ink-muted);
   margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .pg-09 .btn-withdraw {
   height: 30px;

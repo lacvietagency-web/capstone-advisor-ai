@@ -180,8 +180,8 @@ code { font-family: var(--at-font); font-size: 13px; font-weight: 600; color: va
   .at-bottomnav a, .at-bottomnav button { flex: 1 1 auto; white-space: nowrap; }   /* nhãn một dòng, mục rộng theo nhãn */
   .at-footer { flex-direction: column; align-items: flex-start; }
 }
-@media (max-width: 419.98px) {   /* màn hẹp (360 px): chữ thanh dưới nhỏ lại 1 px để 5 nhãn vừa một dòng */
-  .at-bottomnav a, .at-bottomnav button { padding: 6px 0; font-size: 11px; letter-spacing: -0.01em; }
+@media (max-width: 419.98px) {   /* màn hẹp (360 px): chữ thanh dưới khít lại để 5 nhãn vừa một dòng, vẫn ≥ 12 px (G3) */
+  .at-bottomnav a, .at-bottomnav button { padding: 6px 0; font-size: 12px; letter-spacing: -0.02em; }
 }
 
 /* Trang không khung (đăng nhập) */

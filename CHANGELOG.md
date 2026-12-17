@@ -12,6 +12,7 @@ Các mốc trước 1.0.0 không gắn tag git; số phiên bản đặt theo m�
 - Khoa gán tay: kiểm sức chứa và ghi kết quả trong cùng một giao dịch.
 - Trợ lý ảo che email, số điện thoại và mã sinh viên trước khi lưu nhật ký trò chuyện.
 - Tài liệu cài đặt, vận hành, hướng dẫn sử dụng 4 vai, sơ đồ CSDL sinh từ mã nguồn.
+- Soát giao diện 61 trang × máy tính và điện thoại: chữ tối thiểu 12px; sửa tương phản màu (số đếm trên tab Danh mục, tab đang chọn ở chế độ Tối); bảng cuộn ngang dùng được bằng bàn phím; hàng tab Danh mục không tràn trên điện thoại; nút hiện mật khẩu có viền khi dùng bàn phím; form Mở/Sửa đợt đăng ký 2 cột; ô bị khoá không hiện "(bắt buộc)"; mở thẳng đường dẫn chi tiết SV ở Phân công thì về trang phân công.
 
 ## 0.9 — 15/12/2026: chịu tải và chạy thật
 

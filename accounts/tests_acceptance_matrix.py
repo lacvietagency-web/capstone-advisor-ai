@@ -81,7 +81,9 @@ class AcceptanceAuthzMatrix(TestCase):
         for url, expect in self.urls():
             got = {}
             for role in ROLES:
-                code = self._client(role).get(url).status_code
+                # ngăn kéo Chi tiết SV chỉ nạp bằng fetch (mở thẳng → chuyển về trang phân công, 17/12)
+                hdr = {"HTTP_X_REQUESTED_WITH": "fetch"} if "/sinh-vien/" in url else {}
+                code = self._client(role).get(url, **hdr).status_code
                 got[role] = code
                 self.assertLess(code, 500, f"{role} GET {url} → {code}")
                 if expect and self._cls(code) != expect[role]:

@@ -83,7 +83,7 @@ class V34CoreTests(TestCase):
         self.client.login(username="sv001", password="123456")
         self.assertEqual(self.client.get(url).status_code, 403)
         self.client.login(username="khoa01", password="123456")
-        resp = self.client.get(url)
+        resp = self.client.get(url, HTTP_X_REQUESTED_WITH="fetch")
         self.assertEqual(resp.status_code, 200)
         self.assertNotContains(resp, "<html")
         self.assertEqual(len(resp.context["prefs"]), st.preferences.count())

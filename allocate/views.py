@@ -6,6 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from accounts.perms import can
 from accounts.views import student_journey
@@ -295,6 +296,8 @@ def allocation_student_detail(request, period_id, student_id):
     Gồm: kết quả hiện tại, NV1–NV3 gốc (điểm phù hợp + điều kiện bắt buộc từng NV), đề tài còn chỗ cho xếp tay pha 2.
     """
     _check_faculty_admin(request.user)
+    if request.headers.get("X-Requested-With") != "fetch":
+        return redirect(f"{reverse('allocation_dashboard')}?period_id={period_id}")
     from recommend.engine import Profile, eligibility_reasons
     from recommend.models import Recommendation
 

@@ -2,6 +2,16 @@
 
 Các mốc trước 1.0.0 không gắn tag git; số phiên bản đặt theo mốc để tiện tra cứu. Chi tiết từng thay đổi xem `git log`.
 
+## 1.0.1 — 18/12/2026: làm đẹp giao diện
+
+- Bảng Khoa và giảng viên gọn hơn (Tiến độ, Bài nộp, Chi tiết đợt, SV hướng dẫn): hàng thấp hơn, cột số không rộng thừa. Lý do cảnh báo sớm hiện 2 dòng trên máy tính, rê chuột xem đủ mọi lý do. Trên điện thoại hiện đủ, không cắt.
+- Bảng phân quyền tổng: tiêu đề cột tối đa 3 dòng, cột đầu đứng yên khi cuộn ngang. Ô chọn quyền và thành viên xếp lưới thẳng hàng.
+- Chọn mức kỹ năng (Hồ sơ) và phiếu SUS thành dải 5 nút dễ bấm. Vẫn là ô chọn thật nên dùng được bằng bàn phím và trình đọc màn hình.
+- Quên mật khẩu, Đặt lại mật khẩu, Cài app dùng bố cục 2 khối như trang đăng nhập. Cài đặt chia 2 cột trên máy tính. Đăng ký GVHD khi không có đợt: khung gọn.
+- Tên đề tài dài hiện 2 dòng thay vì cắt 1 dòng (trang chủ SV, trang chủ GV, Đề tài của tôi).
+- Nút trợ lý ảo trên điện thoại: nằm trên thanh đáy, tự ẩn khi cuộn xuống, không che nút cuối trang.
+- Đổi tên bộ nhớ đệm service worker và tăng số phiên bản CSS/JS, để máy đã cài app nhận giao diện mới.
+
 ## 1.0.0 — 17/12/2026 (bản phát hành cuối)
 
 - Bản vá cuối 10 mục: báo SV mất giữ chỗ khi bộ giải phải bỏ giữ chỗ; Khoa gán tay ngoài điều kiện thì cảnh báo và ghi nhật ký; chặn hai hội đồng trùng phòng cùng giờ; trang chủ SV ẩn trạng thái duyệt nguyện vọng khi đã có kết quả chính thức; đếm SV đủ điều kiện chưa đăng ký; kiểm lại sức chứa và chỉ tiêu trước khi công bố; chỉ lưu kết quả ILP khi bộ giải trả Optimal; gán tay đúng phạm vi đợt; chấm bù M5 lưu phiên bản trọng số; sửa chú thích phân quyền.

@@ -100,7 +100,7 @@ capstone-advisor/
 
 ## Kiểm thử
 ```bash
-python manage.py test --parallel 4   # 455 ca: nghiệp vụ 4 vai, xuyên suốt, lỗi biên, phân quyền, bảo mật (XSS, CSRF, tải tệp), đăng ký GVHD, menu, thông báo đẩy, cảnh báo sớm, AI chấm sơ bộ, sao lưu, AHP, ILP, nhập Excel, đề tài trùng, trợ lý ảo, giao diện
+python manage.py test --parallel 4   # 462 ca: nghiệp vụ 4 vai, xuyên suốt, lỗi biên, phân quyền, bảo mật (XSS, CSRF, tải tệp), đăng ký GVHD, menu, thông báo đẩy, cảnh báo sớm, AI chấm sơ bộ, sao lưu, AHP, ILP, nhập Excel, đề tài trùng, trợ lý ảo, giao diện
 ruff check .                 # kiểm tra phong cách mã + độ phức tạp hàm (McCabe ≤ 10)
 ```
 Thực nghiệm cho báo cáo: xem `experiments/README.md`. Lịch sử phiên bản: `CHANGELOG.md`.

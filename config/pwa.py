@@ -75,7 +75,7 @@ self.addEventListener("fetch", (e) => {{
     e.respondWith(caches.match(r).then((hit) => hit || fetch(r).then((res) => {{
       if (res.ok) {{ const cp = res.clone(); caches.open(CACHE).then((c) => c.put(r, cp)); }}
       return res;
-    }})).catch(() => Response.error()));  // mạng rớt / trang đã chuyển: trả lỗi mạng bình thường, không ném lỗi trong SW
+    }})).catch(() => Response.error()));  // mạng rớt / trang đã chuyển: trả lỗi mạng, không ném lỗi trong SW
   }}
 }});
 self.addEventListener("push", (e) => {{

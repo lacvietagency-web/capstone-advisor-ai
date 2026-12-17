@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="{% static 'css/pages/sv-b.css' %}?v=20261218a">
   <link rel="stylesheet" href="{% static 'css/pages/gv.css' %}?v=20261218a">
   <link rel="stylesheet" href="{% static 'css/pages/khoa.css' %}?v=20261218a">
-  <link rel="stylesheet" href="{% static 'css/pages/tro-ly.css' %}?v=20261218a">
+  <link rel="stylesheet" href="{% static 'css/pages/tro-ly.css' %}?v=20261218b">
   <link rel="stylesheet" href="{% static 'css/pages/thesis.css' %}?v=20261218a">
   {% block extra_head %}{% endblock %}
 </head>
@@ -77,6 +77,9 @@
       </div>
       <div class="at-topbar-end">
         {% if user.is_authenticated %}
+          <button type="button" class="at-topbar-btn tl-top" id="tlTop" aria-label="Mở trợ lý ảo" title="Mở trợ lý ảo" aria-expanded="false" aria-controls="tlPanel">
+            {% include "assistant/_bot.html" with size=28 %}
+          </button>
           <div class="dropdown">
             <button class="at-account" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản và giao diện">
               <span class="at-avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
@@ -172,7 +175,7 @@
 
   {% include "components/vendor_js.html" %}
   <script src="{% static 'js/atlas.js' %}?v=20261218a"></script>
-  {% if user.is_authenticated %}<script src="{% static 'js/tro-ly.js' %}?v=20261218a"></script>{% endif %}
+  {% if user.is_authenticated %}<script src="{% static 'js/tro-ly.js' %}?v=20261218b"></script>{% endif %}
   {% block extra_js %}{% endblock %}
   <script>
     (function () {

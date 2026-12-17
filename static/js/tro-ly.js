@@ -3,35 +3,10 @@
 (function () {
   var root = document.getElementById("tlRoot");
   if (!root) return;
-  var KEY = "tro-ly:" + root.dataset.user, panel = document.getElementById("tlPanel"), fab = document.getElementById("tlFab");
+  var KEY = "tro-ly:" + root.dataset.user, panel = document.getElementById("tlPanel"), fab = document.getElementById("tlFab"), topBtn = document.getElementById("tlTop");  // nút trên thanh trên (điện thoại)
   var log = document.getElementById("tlLog"), form = document.getElementById("tlForm"), input = document.getElementById("tlInput");
   var chips = document.getElementById("tlChips"), csrf = root.querySelector("[name=csrfmiddlewaretoken]").value;
-  var state = load(), busy = false, warmed = false;
-  var mobileQuery = window.matchMedia("(max-width: 767.98px)");
-  var lastScrollY = window.scrollY, scrollTicking = false;
-
-  function setFabScrollHidden(hidden) {
-    root.classList.toggle("tl-fab-scroll-hidden", hidden);
-  }
-  function updateFabOnScroll() {
-    var scrollY, atBottom;
-    scrollTicking = false;
-    if (!mobileQuery.matches || state.open) {
-      setFabScrollHidden(false);
-      lastScrollY = window.scrollY;
-      return;
-    }
-    scrollY = window.scrollY;
-    atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 1;
-    setFabScrollHidden(!atBottom && scrollY > lastScrollY && scrollY > 0);
-    lastScrollY = scrollY;
-  }
-  window.addEventListener("scroll", function () {
-    if (mobileQuery.matches && !scrollTicking) {
-      scrollTicking = true;
-      window.requestAnimationFrame(updateFabOnScroll);
-    }
-  }, { passive: true });
+  var state = load(), busy = false, warmed = false, opener = null;
 
   function load() { try { return JSON.parse(sessionStorage.getItem(KEY)) || { open: false, msgs: [] }; } catch (e) { return { open: false, msgs: [] }; } }
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -82,11 +57,17 @@
     log.appendChild(div); log.scrollTop = log.scrollHeight;
   }
   function setOpen(open) {
-    state.open = open; save(); panel.hidden = !open; fab.setAttribute("aria-expanded", open);
-    setFabScrollHidden(false);
-    lastScrollY = window.scrollY;
+    state.open = open; save(); panel.hidden = !open; fab.setAttribute("aria-expanded", open); if (topBtn) topBtn.setAttribute("aria-expanded", open);
     root.classList.toggle("is-open", open);
     if (open) { input.focus(); log.scrollTop = log.scrollHeight; if (!warmed) { warmed = true; post({ warm: "1" }); } }
+  }
+  function closeAndFocus() {
+    var trigger = opener;
+    setOpen(false);
+    if (!trigger || getComputedStyle(trigger).display === "none") {
+      trigger = topBtn && getComputedStyle(topBtn).display !== "none" ? topBtn : fab;
+    }
+    trigger.focus();
   }
   function post(data) {
     var body = new URLSearchParams(data);
@@ -110,8 +91,9 @@
   state.msgs.forEach(render);
   chips.hidden = state.msgs.length > 0;
   setOpen(state.open);
-  fab.addEventListener("click", function () { setOpen(!state.open); });
-  document.getElementById("tlClose").addEventListener("click", function () { setOpen(false); fab.focus(); });
+  fab.addEventListener("click", function () { opener = fab; setOpen(!state.open); });
+  if (topBtn) topBtn.addEventListener("click", function () { opener = topBtn; setOpen(!state.open); });
+  document.getElementById("tlClose").addEventListener("click", closeAndFocus);
   document.getElementById("tlNew").addEventListener("click", function () {
     post({ reset: "1" }); state.msgs = []; save();
     Array.prototype.slice.call(log.querySelectorAll(".tl-msg:not(.tl-hello)")).forEach(function (n) { n.remove(); });
@@ -120,5 +102,5 @@
   chips.addEventListener("click", function (e) { if (e.target.tagName === "BUTTON") ask(e.target.textContent); });
   form.addEventListener("submit", function (e) { e.preventDefault(); var q = input.value; input.value = ""; ask(q); });
   input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
-  panel.addEventListener("keydown", function (e) { if (e.key === "Escape") { setOpen(false); fab.focus(); } });
+  panel.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAndFocus(); });
 })();

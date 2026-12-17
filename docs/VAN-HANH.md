@@ -106,3 +106,14 @@ Sau khi cập nhật, mở trang đăng nhập và một trang của từng vai 
 | Không gửi được thư | Kiểm tra `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` (Gmail cần mật khẩu ứng dụng). |
 | Trang mất CSS khi chạy gunicorn | Đặt `SERVE_STATIC=1` hoặc cho máy chủ web phía trước phục vụ `/static/`. |
 | Kiểm trùng bài nộp không chạy sau khi máy khởi động lại | Kiểm trùng chạy luồng nền trong tiến trình web, việc đang dở bị mất. Nộp lại phiên bản hoặc đặt `THESIS_CHECK_BACKGROUND=0` để chạy ngay khi nộp. |
+
+## 8. Phương án dự phòng khi trình bày
+
+| Tình huống | Làm gì |
+|---|---|
+| Link công khai không vào được | Chạy bản trên máy cá nhân đã cài sẵn theo `docs/CAI-DAT.md`, dùng bản sao CSDL lấy trước buổi trình bày: `python manage.py sao_luu` trên máy chủ, chép tệp `.sqlite3.gz` về, rồi `python manage.py khoi_phuc <tệp> --dong-y` và `python manage.py runserver`. |
+| Không có Internet | Đặt `ASSETS_FROM_CDN=0` (giao diện dùng thư viện lưu sẵn trong dự án). Gợi ý M4 cần mô hình ngôn ngữ đã tải về máy từ trước (chạy `python manage.py recommend_all` một lần khi còn mạng). M5 dùng điểm đã chấm sẵn trong CSDL. Trợ lý ảo tự chuyển chế độ dự phòng, trả các đoạn tài liệu tìm được. |
+| Dịch vụ AI hết lượt hoặc lỗi | Như trên: gợi ý vẫn chạy bằng M1, M3, M4 và điểm M5 đã lưu; trợ lý ảo trả đoạn tìm được; AI chấm sơ bộ chỉ là tham khảo, không ảnh hưởng điểm chính thức. |
+| Mọi cách đều hỏng | Trình chiếu video demo và ảnh chụp các màn hình chính đã chuẩn bị sẵn. |
+
+Trước buổi trình bày một ngày: lấy bản sao lưu mới nhất về máy cá nhân, chạy thử bản trên máy cá nhân một lần, đăng nhập thử đủ 4 vai.

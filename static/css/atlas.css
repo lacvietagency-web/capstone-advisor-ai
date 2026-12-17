@@ -499,8 +499,14 @@ a.at-journey-step:hover .at-journey-label { color: var(--at-brand); text-decorat
   .at-table--cards tbody tr:last-child { margin-bottom: 0; }
   .at-table--cards tbody tr:hover { background: var(--at-surface); }
   .at-table--cards td { height: auto; min-width: 0 !important; padding: 6px 0; border: 0; text-align: left !important; white-space: normal !important; }
-  .at-table--cards tbody tr:last-child td { border-bottom: 0; }
+  .at-table--cards td + td { border-top: 1px solid var(--at-line); }
   .at-table--cards td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 12px; line-height: 19px; font-weight: 600; color: var(--at-ink-muted); }
+  /* Nhãn trái, giá trị phải (18/12): nhãn float lùi vào vùng padding nên ô tự cao theo nhãn dài, chữ giá trị không chảy vòng
+     xuống dưới nhãn. Bảng thẻ 2 cột (.at-cards-2) ô hẹp nên giữ nhãn ở trên. */
+  .at-table--cards:not(.at-cards-2) td[data-label]:not(.at-td-actions):not(.text-end:last-child):not(.th-main):not(:first-child) { display: flow-root; padding-left: 132px; }
+  .at-table--cards:not(.at-cards-2) td[data-label]:not(.at-td-actions):not(.text-end:last-child):not(.th-main):not(:first-child)::before { float: left; width: 120px; margin: 0 0 0 -132px; }
+  .at-table--cards tr:not(:has(.th-main)) > td:first-child,
+  .at-table--cards td.th-main { font-size: 15px; font-weight: 600; }
   .at-table--cards td:empty { display: none; }
   .at-table--cards td.at-td-actions, .at-table--cards td.text-end:last-child { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--at-line); }
   .at-table--cards td.at-td-actions .btn, .at-table--cards td.text-end:last-child .btn,

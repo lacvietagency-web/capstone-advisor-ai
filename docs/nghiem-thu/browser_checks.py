@@ -29,6 +29,8 @@ RESULTS = []
 
 
 def record(code, browser, status, detail="", shot=None):
+    if shot and Path(shot).is_absolute() and Path(shot).is_relative_to(REPO):
+        shot = str(Path(shot).relative_to(REPO))  # đường dẫn tương đối: không lộ thư mục máy chạy
     RESULTS.append({"ma": code, "trinh_duyet": browser, "ket_qua": status, "chi_tiet": detail, "anh": shot})
     print(f"[{browser:8}] {code:6} {status:16} {detail[:110]}", flush=True)
 

@@ -6,7 +6,7 @@ class GopY(models.Model):
     """Góp ý của giảng viên hướng dẫn gửi từ trang trình bày /trinh-bay/ (không cần đăng nhập).
 
     noi_dung = {"danh_gia": {phần: {"muc": ..., "ghi_chu": ...}}, "quyet_dinh": {câu: {"chon": ..., "ghi_chu": ...}},
-    "gop_y": "văn bản tự do"}. bot thông báo đọc bảng này để báo chủ dự án qua Telegram.
+    "gop_y": "văn bản tự do"}. Bot thông báo đọc bảng này để báo chủ dự án qua Telegram.
     """
 
     created_at = models.DateTimeField(auto_now_add=True)

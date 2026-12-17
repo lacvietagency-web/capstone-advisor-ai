@@ -1,6 +1,6 @@
 # Kế hoạch kiểm thử nghiệm thu — Capstone Advisor AI
 
-Lập ngày 20/10/2026 rà theo bốn mảng: nghiệp vụ–thuật toán, bảo mật–hiệu năng, giao diện–người dùng, chuẩn hồ sơ.
+Lập ngày 20/10/2026, rà theo bốn mảng: nghiệp vụ–thuật toán, bảo mật–hiệu năng, giao diện–người dùng, chuẩn hồ sơ.
 Mục tiêu: trước buổi bảo vệ có **bằng chứng đo được** cho chương 4.5, theo cấu trúc hồ sơ của ISO/IEC/IEEE 29119-3
 (kế hoạch → đặc tả ca → nhật ký thực thi → báo cáo tổng kết).
 

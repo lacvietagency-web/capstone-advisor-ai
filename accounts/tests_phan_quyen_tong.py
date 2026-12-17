@@ -194,7 +194,7 @@ class NeedsActionTests(TestCase):
 
 @override_settings(RECOMMEND_SEMANTIC=False, RECOMMEND_LLM=False)
 class SystemAdminPolishTests(TestCase):
-    """Hai điểm phát hiện sau khi thử #15: thanh trên của Quản trị hệ thống không hiện đợt; nhật ký bỏ "#*"."""
+    """Hai điểm phát hiện khi chạy thử: thanh trên của Quản trị hệ thống không hiện đợt; nhật ký bỏ "#*"."""
 
     @classmethod
     def setUpTestData(cls):

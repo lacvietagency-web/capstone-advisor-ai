@@ -25,7 +25,7 @@
             {% for value, label in scale %}
               {% with v=value|stringformat:"d" %}
                 <label class="sus-option" {% if label %}title="{{ label }}"{% endif %}>
-                  <input type="radio" name="cau_{{ r.no }}" value="{{ v }}" {% if r.value == v %}checked{% endif %} required>
+                  <input class="visually-hidden" type="radio" name="cau_{{ r.no }}" value="{{ v }}" {% if r.value == v %}checked{% endif %} required>
                   <span>{{ v }}</span>
                 </label>
               {% endwith %}

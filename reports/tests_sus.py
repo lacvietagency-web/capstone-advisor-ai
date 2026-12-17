@@ -49,6 +49,8 @@ class SusSurveyViewTests(TestCase):
         self.assertEqual(r.status_code, 200)
         for q in SUS_QUESTIONS:
             self.assertContains(r, q)
+        self.assertContains(r, 'class="sus-option"', count=50)
+        self.assertContains(r, 'class="visually-hidden"', count=50)
 
     def test_gui_phieu_luu_diem_va_vai(self):
         data = {f"cau_{i}": ("4" if i % 2 else "2") for i in range(1, 11)}

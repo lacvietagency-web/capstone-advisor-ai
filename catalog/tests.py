@@ -102,6 +102,8 @@ class BusinessFlowTests(TestCase):
         self.login("sv001")
         r = self.client.get("/ho-so/")
         self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'class="skill-level-opt"')
+        self.assertContains(r, 'class="visually-hidden"')
 
     def test_lecturer_creates_topic(self):
         self.login("gv001")

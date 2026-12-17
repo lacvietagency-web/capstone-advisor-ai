@@ -1,4 +1,4 @@
-{% load static %}{# Khối thương hiệu bên trái: đăng nhập, quên/đặt lại mật khẩu, cài app #}
+{% load static %}{# Khối thương hiệu bên trái: đăng nhập (hero_h1=True: tên hệ thống là h1), quên/đặt lại mật khẩu, cài app (h1 là tiêu đề thẻ) #}
 <section class="pg-01-brand-panel at-auth-brand" aria-label="Giới thiệu hệ thống">
   <!-- Cụm nhận diện thương hiệu trên cùng bên trái (top: 32px, left: 48px) -->
   <div class="pg-01-brand-header">
@@ -13,7 +13,7 @@
 
   <!-- Khối giới thiệu ở khoảng 31–35% chiều cao viewport (top: 280px, left: 48px, width: 490px) -->
   <div class="pg-01-intro">
-    <h1 class="pg-01-hero-title">Đồ Án LV</h1>
+    {% if hero_h1 %}<h1 class="pg-01-hero-title">Đồ Án LV</h1>{% else %}<p class="pg-01-hero-title">Đồ Án LV</p>{% endif %}
     <p class="pg-01-hero-desc">Hệ thống tư vấn và phân công đề tài tốt nghiệp bằng AI.</p>
 
     <ul class="pg-01-features" aria-label="Tính năng chính của hệ thống">

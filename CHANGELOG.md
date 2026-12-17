@@ -2,6 +2,17 @@
 
 Các mốc trước 1.0.0 không gắn tag git; số phiên bản đặt theo mốc để tiện tra cứu. Chi tiết từng thay đổi xem `git log`.
 
+## 1.0.2 — 18/12/2026: làm đẹp giao diện vòng 2
+
+- Điện thoại: nút trợ lý ảo chuyển lên thanh trên cùng (cạnh ảnh đại diện), không còn nút nổi che nội dung. Máy tính giữ nút nổi.
+- Điện thoại: bảng dạng thẻ hiện nhãn bên trái, giá trị bên phải, thẻ ngắn gần một nửa. Bảng thẻ 2 cột (chi tiết đợt) giữ nhãn ở trên.
+- Dòng MSSV | Ngành | GPA dùng một mẫu chung ở 7 trang, nhãn không bị tách khỏi số khi xuống dòng.
+- Bảng và thanh tab cuộn ngang có bóng mờ báo còn nội dung.
+- Thống kê: biểu đồ theo tên đề tài vẽ thanh ngang.
+- Danh sách đề tài: cột Điều kiện rộng hơn. Ngăn Phân tích hồ sơ của GV rộng 480px. Hướng dẫn nhập Excel trên điện thoại xếp dọc. Thêm tài liệu và Hồ sơ GV: trường ngắn chia 2 cột.
+- Đồng ý/Từ chối cùng hàng; mở Từ chối thì ô lý do rộng hết khung. Nút xoá hội đồng tách vùng riêng. Lệnh khôi phục sao lưu thành khối mã. Ô chỉ đọc chữ rõ hơn, nút chọn tệp theo kiểu ATLAS.
+- Sửa: ô tìm kiếm Đề tài của tôi (GV) trên điện thoại cao 240px. Trang quên mật khẩu, cài app: mỗi trang một tiêu đề h1, trên điện thoại bám trên như trang đăng nhập.
+
 ## 1.0.1 — 18/12/2026: làm đẹp giao diện
 
 - Bảng Khoa và giảng viên gọn hơn (Tiến độ, Bài nộp, Chi tiết đợt, SV hướng dẫn): hàng thấp hơn, cột số không rộng thừa. Lý do cảnh báo sớm hiện 2 dòng trên máy tính, rê chuột xem đủ mọi lý do. Trên điện thoại hiện đủ, không cắt.

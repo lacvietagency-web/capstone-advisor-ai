@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 from accounts import push
 from accounts.models import PushSubscription
 
-VERSION = "20261214"  # đổi khi sửa sw.js hoặc trang ngoại tuyến → máy người dùng tự cập nhật
+VERSION = "20261218"  # đổi khi sửa sw.js hoặc trang ngoại tuyến → máy người dùng tự cập nhật
 
 
 @cache_control(max_age=3600)

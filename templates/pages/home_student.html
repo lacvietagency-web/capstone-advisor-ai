@@ -188,7 +188,7 @@
                     <span class="pg-07-top1-tag">Đề tài phù hợp nhất</span>
                   </div>
                   <h3 class="pg-07-top1-title">
-                    <a href="{% url 'topic_detail' r.topic.pk %}">{{ r.topic.title }}</a>
+                    <a href="{% url 'topic_detail' r.topic.pk %}" title="{{ r.topic.title }}">{{ r.topic.title }}</a>
                   </h3>
                   <div class="pg-07-top1-gv">
                     GVHD: <strong>{{ r.topic.lecturer.user.get_full_name|default:r.topic.lecturer.user.username }}</strong>
@@ -253,7 +253,7 @@
             {% else %}
               <a class="pg-07-rec-row" href="{% url 'topic_detail' r.topic.pk %}">
                 <span class="pg-07-rec-rank">#{{ forloop.counter }}</span>
-                <span class="pg-07-rec-title">{{ r.topic.title }}</span>
+                <span class="pg-07-rec-title" title="{{ r.topic.title }}">{{ r.topic.title }}</span>
                 <span class="pg-07-rec-gv">GVHD: {{ r.topic.lecturer.user.get_full_name|default:r.topic.lecturer.user.username }}</span>
                 <span class="pg-07-rec-score"><strong>{{ r.final_score|floatformat:1 }}</strong> / 100</span>
                 {% include "components/icon.html" with name="chevron-right" size=14 class="pg-07-rec-arrow" %}
@@ -289,7 +289,7 @@
               <div class="pg-07-nv-card">
                 <div class="pg-07-nv-head">
                   <span class="pg-07-nv-chip">NV{{ p.rank }}</span>
-                  <a href="{% url 'topic_detail' p.topic.pk %}" class="pg-07-nv-title">{{ p.topic.title }}</a>
+                  <a href="{% url 'topic_detail' p.topic.pk %}" class="pg-07-nv-title" title="{{ p.topic.title }}">{{ p.topic.title }}</a>
                   {% if not allocation_result.is_published or allocation_result.allocation.status != "OFFICIAL" %}
                     <div class="pg-07-nv-status">
                       {% include "components/status.html" with status=p.status label=p.get_status_display %}

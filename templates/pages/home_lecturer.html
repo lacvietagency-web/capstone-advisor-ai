@@ -101,7 +101,7 @@
                 {% for r in review_rows %}
                   <tr>
                     <td class="at-td-main">
-                      <span class="at-topic-title">{{ r.pref.topic.title }}</span>
+                      <span class="at-topic-title" title="{{ r.pref.topic.title }}">{{ r.pref.topic.title }}</span>
                     </td>
                     <td class="at-student-name">
                       {{ r.pref.student.user.get_full_name|default:r.pref.student.user.username }}

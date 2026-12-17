@@ -116,7 +116,7 @@
             <article class="at-item" data-topic-row data-title="{{ t.title|lower }}" data-status="{{ t.status }}">
               <div class="at-row at-row--between at-row--top">
                 <div class="at-td-main">
-                  <strong>{{ t.title }}</strong>
+                  <strong class="at-topic-title" title="{{ t.title }}">{{ t.title }}</strong>
                 </div>
                 <div>
                   {% if t.status == 'OPEN' %}

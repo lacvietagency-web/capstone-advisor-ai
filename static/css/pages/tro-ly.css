@@ -33,16 +33,16 @@
 .tl-wait { color: var(--at-ink-muted); font-style: italic; }
 .tl-wait::after { content: ""; display: inline-block; width: 1em; text-align: left; animation: tl-dots 1.2s steps(4) infinite; }
 @keyframes tl-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
-.tl-ref { display: inline-block; min-width: 16px; padding: 0 4px; margin-left: 1px; border-radius: 8px; background: var(--at-ai-soft); color: var(--at-ai); font-size: 10px; font-weight: 700; line-height: 15px; text-align: center; vertical-align: super; }
+.tl-ref { display: inline-block; min-width: 16px; padding: 0 4px; margin-left: 1px; border-radius: 8px; background: var(--at-ai-soft); color: var(--at-ai); font-size: 12px; font-weight: 700; line-height: 15px; text-align: center; vertical-align: super; }
 .tl-src { display: grid; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--at-line); }
 .tl-thumb { --k: var(--at-brand); --k-soft: var(--at-brand-soft); display: flex; align-items: center; gap: 9px; min-width: 0; padding: 6px 8px 6px 6px; border: 1px solid var(--at-line); border-radius: 10px; background: var(--at-surface-2); color: var(--at-ink); text-decoration: none; transition: border-color var(--at-fast) var(--at-ease), transform var(--at-fast) var(--at-ease), box-shadow var(--at-fast) var(--at-ease); }
 .tl-thumb--topic { --k: var(--at-ai); --k-soft: var(--at-ai-soft); }
 .tl-thumb--lecturer { --k: var(--at-warning); --k-soft: var(--at-warning-soft); }
 .tl-thumb--archived { --k: var(--at-info); --k-soft: var(--at-info-soft); }
 .tl-thumb-ic { position: relative; display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 8px; background: var(--k-soft); color: var(--k); }
-.tl-thumb-ic b { position: absolute; top: -5px; left: -5px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; background: var(--k); color: var(--at-canvas); font-size: 10px; line-height: 16px; text-align: center; }
+.tl-thumb-ic b { position: absolute; top: -5px; left: -5px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; background: var(--k); color: var(--at-canvas); font-size: 12px; line-height: 16px; text-align: center; }
 .tl-thumb-tx { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; line-height: 1.3; }
-.tl-thumb-tx small { color: var(--at-ink-muted); font-size: 11px; }
+.tl-thumb-tx small { color: var(--at-ink-muted); font-size: 12px; }
 .tl-thumb-tx span { overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .tl-thumb > .at-icon { flex: none; color: var(--at-ink-muted); transition: transform var(--at-fast) var(--at-ease); }
 a.tl-thumb:hover { border-color: var(--k); box-shadow: var(--at-shadow-sm); transform: translateY(-1px); }
@@ -58,7 +58,7 @@ a.tl-thumb:focus-visible { outline: 3px solid var(--at-focus-ring); outline-offs
 .tl-form textarea:focus { outline: none; border-color: var(--at-focus); box-shadow: 0 0 0 3px var(--at-focus-ring); }
 .tl-send { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: var(--at-radius-ctl); background: var(--at-brand); color: var(--at-on-brand); cursor: pointer; }
 .tl-send:hover { background: var(--at-brand-hover); }
-.tl-note { margin: 0; padding: 0 14px 10px; background: var(--at-canvas); color: var(--at-ink-muted); font-size: 11.5px; }
+.tl-note { margin: 0; padding: 0 14px 10px; background: var(--at-canvas); color: var(--at-ink-muted); font-size: 12px; }
 @media (max-width: 767.98px) {
   .tl-fab { right: 16px; bottom: calc(var(--at-bottomnav-h) + env(safe-area-inset-bottom) + 12px); width: 56px; padding: 0; justify-content: center; }
   .tl-fab-label { display: none; }

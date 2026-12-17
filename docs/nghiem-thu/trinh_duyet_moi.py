@@ -24,9 +24,11 @@ PAGES = {
     "sv002": ["/de-xuat-de-tai/", "/tien-do/", "/nop-bai/", "/tai-lieu/", "/dang-ky-gvhd/", "/doi-mat-khau/"],
     "gv001": ["/huong-dan/", "/hoi-dong-cua-toi/", "/gv/sv-xin-huong-dan/"],
     "khoa01": ["/khoa/bai-nop/", "/khoa/tien-do/", "/khoa/hoi-dong/", "/khoa/dot/7/", "/khoa/nguoi-dung/",
-               "/khoa/phan-quyen/", "/khoa/phan-quyen/menu/", "/khoa/sao-luu/",
+               "/khoa/phan-quyen/", "/khoa/phan-quyen/menu/",
                "/khoa/danh-muc/", "/khoa/thong-ke/", "/tai-lieu/them/"],
 }
+# Quản trị hệ thống (vai SYSADMIN từ 14/12): bản sao cần tài khoản qt01 / 123456 vai SYSADMIN
+PAGES["qt01"] = ["/he-thong/", "/he-thong/tai-khoan/", "/he-thong/nhat-ky/", "/he-thong/sao-luu/"]
 # Trang phụ thuộc dữ liệu của bản sao (VD bài nộp có AI chấm): TRANG_THEM="gv014:/bai-nop/1/,khoa01:/bai-nop/1/"
 for item in filter(None, os.environ.get("TRANG_THEM", "").split(",")):
     who, path = item.split(":", 1)

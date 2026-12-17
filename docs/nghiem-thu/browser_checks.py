@@ -101,18 +101,19 @@ def check_login_page(br, base, name):
     ctx = new_context(br)
     p = ctx.new_page()
     p.goto(base + "/dang-nhap/")
-    # A03 — nút "Sử dụng" điền tên, đưa con trỏ sang ô mật khẩu, KHÔNG tự đăng nhập
+    # A03 — nút "Sử dụng" điền tên + mật khẩu chung, đưa con trỏ sang nút Đăng nhập, KHÔNG tự đăng nhập (1ac2786, 13/12)
     ok, det = True, []
     for user in ("sv001", "gv001", "khoa01"):
         p.click(f"[data-at-demo='{user}']")
         val = p.input_value("#id_username")
-        focus = p.evaluate("() => document.activeElement && document.activeElement.id")
-        if val != user or focus != "id_password" or "/dang-nhap/" not in p.url:
+        pw = p.input_value("#id_password")
+        focus = p.evaluate("() => document.activeElement && document.activeElement.type")
+        if val != user or not pw or focus != "submit" or "/dang-nhap/" not in p.url:
             ok = False
-            det.append(f"{user}: ô={val} focus={focus} url={p.url}")
+            det.append(f"{user}: ô={val} mật khẩu={'có' if pw else 'trống'} focus={focus} url={p.url}")
     shot = str(OUT / f"{name}-A03.png")
     p.screenshot(path=shot)
-    record("A03", name, "ĐẠT" if ok else "KHÔNG ĐẠT", "; ".join(det) or "3 nút điền đúng, focus ô mật khẩu, không tự đăng nhập", shot)
+    record("A03", name, "ĐẠT" if ok else "KHÔNG ĐẠT", "; ".join(det) or "3 nút điền tên + mật khẩu, focus nút Đăng nhập, không tự đăng nhập", shot)
     # A04 — nút mắt: đổi kiểu ô, giữ giá trị, dùng được bằng bàn phím
     p.fill("#id_password", "abc123")
     p.click("#btnTogglePassword")
@@ -146,7 +147,10 @@ def check_publish_and_charts(br, base, env, name):
     ctx = new_context(br)
     p = ctx.new_page()
     login(p, base, "khoa01")
-    p.goto(base + "/khoa/phan-cong/")
+    # đợt chưa công bố mới có nút Chốt & công bố (bản sao CSDL thật: đợt mới nhất đã công bố, 17/12)
+    pid = django(env, "from catalog.models import RegistrationPeriod as P; "
+                      "print(P.objects.exclude(status='PUBLISHED').order_by('-id').values_list('id', flat=True).first())")
+    p.goto(base + "/khoa/phan-cong/" + (f"?period_id={pid}" if pid.isdigit() else ""))
     run = p.locator("button[name=action][value=run_ilp], button:has-text('ILP')").first
     if run.count():
         run.click()

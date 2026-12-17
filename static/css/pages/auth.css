@@ -385,8 +385,8 @@
 .pg-01 .pg-01-toggle-pw:hover,
 .pg-01 .pg-01-toggle-pw:focus-visible {
   color: var(--at-brand, #2454B8);
-  outline: none;
 }
+.pg-01 .pg-01-toggle-pw:focus-visible { outline: 2px solid var(--at-focus); outline-offset: -2px; } /* dùng bàn phím phải thấy viền (U03) */
 
 .pg-01 .pg-01-toggle-pw .at-icon {
   --s: 18px;
@@ -465,7 +465,7 @@
 .pg-01 .pg-01-demo-list { max-height: min(440px, 60vh); overflow-y: auto; } /* nhiều tài khoản: cuộn trong khung */
 .pg-01 .pg-01-demo-group {
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .04em;
   text-transform: uppercase;

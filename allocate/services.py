@@ -273,6 +273,7 @@ def _manual_assignment_warnings(period, student, topic):
     return warnings
 
 
+@transaction.atomic
 def manual_assign(period: RegistrationPeriod, student: Student, topic: Topic | None, user=None) -> Allocation:
     """Khoa gán thủ công một đề tài cho sinh viên (Pha 2), nguồn là MANUAL.
 

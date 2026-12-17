@@ -14,7 +14,8 @@ Lệnh: python manage.py allocate_period --algorithm ILP|GREEDY  → lưu Alloca
 from unittest import mock, skipUnless
 
 from django.core.management import call_command
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.db import connection
+from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
 
 from allocate import solver
 
@@ -553,6 +554,105 @@ class AllocationFlowTests(TestCase):
         new_alloc = Allocation.objects.get(student=st)
         self.assertIsNone(new_alloc.topic)
         self.assertIsNone(new_alloc.preference_rank)
+
+
+@override_settings(RECOMMEND_SEMANTIC=False, RECOMMEND_LLM=False)
+class ManualAssignTransactionTests(TransactionTestCase):
+    """Kiểm tra gán tay giữ bất biến sức chứa trong một giao dịch độc lập."""
+
+    def setUp(self):
+        from django.utils import timezone
+
+        from accounts.models import User
+        from catalog.models import Lecturer, Major, RegistrationPeriod, Student, Topic
+        from recommend.models import Recommendation
+
+        self.major = Major.objects.create(name="Chuyên ngành kiểm thử giao dịch")
+        lecturer_user = User.objects.create(username="transaction_lecturer", role=User.Role.LECTURER)
+        self.lecturer = Lecturer.objects.create(user=lecturer_user, max_students=2)
+        self.topic = Topic.objects.create(
+            lecturer=self.lecturer,
+            title="Đề tài kiểm thử giao dịch",
+            description="Fixture kiểm thử gán tay.",
+            capacity=1,
+            status=Topic.Status.OPEN,
+        )
+        now = timezone.now()
+        self.period = RegistrationPeriod.objects.create(
+            name="Đợt kiểm thử giao dịch",
+            start_at=now,
+            end_at=now + timezone.timedelta(days=1),
+            status=RegistrationPeriod.Status.OPEN,
+        )
+
+        self.students = []
+        for number in (1, 2):
+            user = User.objects.create(username=f"transaction_student_{number}", role=User.Role.STUDENT)
+            student = Student.objects.create(
+                user=user,
+                student_code=f"TX{number:03d}",
+                major=self.major,
+                gpa=3,
+            )
+            Recommendation.objects.create(
+                student=student,
+                topic=self.topic,
+                m1_skill=80,
+                m3_field=80,
+                m4_semantic=80,
+                m5_llm=None,
+                final_score=80,
+            )
+            self.students.append(student)
+
+    def test_manual_assign_rejects_when_topic_just_became_full(self):
+        from allocate.models import Allocation
+        from allocate.services import manual_assign
+        from catalog.models import AuditLog
+
+        manual_assign(self.period, self.students[0], self.topic)
+        expected_message = f"Đề tài '{self.topic.title}' đã đủ {self.topic.capacity} sinh viên — chọn đề tài còn chỗ."
+        with self.assertRaisesMessage(ValueError, expected_message):
+            manual_assign(self.period, self.students[1], self.topic)
+
+        assigned_count = Allocation.objects.filter(period=self.period, topic=self.topic).count()
+        self.assertEqual(assigned_count, 1)
+        self.assertEqual(assigned_count, self.topic.capacity)
+        self.assertFalse(Allocation.objects.filter(period=self.period, student=self.students[1]).exists())
+        log_student_ids = [
+            detail["student_id"]
+            for detail in AuditLog.objects.filter(action="manual_assign").values_list("detail", flat=True)
+        ]
+        self.assertEqual(log_student_ids, [self.students[0].pk])
+
+    def test_manual_assign_capacity_check_and_write_are_atomic(self):
+        from allocate.services import manual_assign
+
+        observed = {"capacity_count": [], "allocation_write": []}
+
+        def observe(execute, sql, params, many, context):
+            normalized_sql = sql.upper()
+            if (
+                "COUNT(" in normalized_sql
+                and 'FROM "ALLOCATE_ALLOCATION"' in normalized_sql
+                and 'JOIN "CATALOG_TOPIC"' not in normalized_sql
+            ):
+                observed["capacity_count"].append(connection.in_atomic_block)
+            if (
+                'INSERT INTO "ALLOCATE_ALLOCATION"' in normalized_sql
+                or 'UPDATE "ALLOCATE_ALLOCATION"' in normalized_sql
+            ):
+                observed["allocation_write"].append(connection.in_atomic_block)
+            return execute(sql, params, many, context)
+
+        self.assertFalse(connection.in_atomic_block)
+        with connection.execute_wrapper(observe):
+            manual_assign(self.period, self.students[0], self.topic)
+
+        self.assertTrue(observed["capacity_count"])
+        self.assertTrue(observed["allocation_write"])
+        self.assertTrue(all(observed["capacity_count"]))
+        self.assertTrue(all(observed["allocation_write"]))
 
 
 @override_settings(RECOMMEND_SEMANTIC=False)

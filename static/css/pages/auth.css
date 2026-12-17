@@ -816,7 +816,7 @@
   }
   .pg-01 .at-auth-form {
     padding: 32px 24px !important;
-    justify-content: center !important;
+    justify-content: flex-start !important;
   }
   .pg-01 .pg-01-forms-wrapper {
     width: 100% !important;

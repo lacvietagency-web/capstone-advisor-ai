@@ -10,7 +10,7 @@
 </header>
 
 {% if not enabled %}
-  <div class="at-note at-note--neutral">{% include "components/icon.html" with name="info" %}<div><div class="at-pre">Tính năng so khớp ngữ nghĩa đang tắt (RECOMMEND_SEMANTIC=0).</div></div></div>
+  {% include "components/empty.html" with title="Tính năng so khớp ngữ nghĩa đang tắt (RECOMMEND_SEMANTIC=0)." %}
 {% elif pairs %}
   <div class="at-table-wrap">
     <table class="at-table">

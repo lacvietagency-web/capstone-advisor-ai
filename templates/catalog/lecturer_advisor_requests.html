@@ -21,7 +21,7 @@
         {% if r.message %}<div class="at-mt-1">“{{ r.message }}”</div>{% endif %}
         {% if r.student.about %}<div class="at-secondary at-mt-1">{{ r.student.about|truncatechars:240 }}</div>{% endif %}
       </div>
-      <div class="at-stack">
+      <div class="at-advisor-request-actions">
         <form method="post" data-at-busy>{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}"><button class="btn btn-primary btn-sm" name="action" value="dong_y" type="submit">{% include "components/icon.html" with name="check" %}Đồng ý</button></form>
         <details>
           <summary class="btn btn-secondary btn-sm">Từ chối</summary>

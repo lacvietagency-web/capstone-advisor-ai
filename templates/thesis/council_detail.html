@@ -72,7 +72,9 @@
     {% endif %}
   </form>
   {% if not rows %}
-    <div class="at-mt-4"><button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#atConfirmDelete">{% include "components/icon.html" with name="trash-2" %}Xoá hội đồng</button></div>
+    <section class="at-danger-zone">
+      <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#atConfirmDelete">{% include "components/icon.html" with name="trash-2" %}Xoá hội đồng</button>
+    </section>
   {% endif %}
 {% endif %}
 

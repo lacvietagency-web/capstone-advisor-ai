@@ -144,6 +144,19 @@
         btn.setAttribute("aria-expanded", target.classList.toggle("is-open") ? "true" : "false");
       });
     });
+    document.querySelectorAll(".at-table-wrap").forEach(function (wrap) {
+      if (wrap.scrollWidth <= wrap.clientWidth || wrap.hasAttribute("tabindex")) return;
+      var caption = wrap.querySelector("caption");
+      var label = caption && caption.textContent.trim();
+      if (!label) {
+        var panel = wrap.closest(".at-panel");
+        var heading = panel && panel.querySelector(".at-panel-header h1, .at-panel-header h2, .at-panel-header h3, .at-panel-header h4");
+        label = heading && heading.textContent.trim();
+      }
+      wrap.setAttribute("tabindex", "0");
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-label", label || "Bảng");
+    });
     // .at-tabs cuộn ngang: đưa tab đang chọn vào giữa, mờ mép phải khi còn tab khuất
     document.querySelectorAll(".at-tabs").forEach(function (nav) {
       var active = nav.querySelector(".active");

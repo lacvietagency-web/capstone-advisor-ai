@@ -2255,6 +2255,13 @@
   border-color: var(--at-line, #344564);
 }
 
+:root[data-bs-theme="dark"] .pg-10 .pg-10-tab.active,
+:root[data-theme="dark"] .pg-10 .pg-10-tab.active {
+  background: var(--at-brand);
+  border-color: var(--at-brand);
+  color: var(--at-on-brand);
+}
+
 :root[data-bs-theme="dark"] .pg-07 .pg-07-journey-panel > .at-panel-header,
 :root[data-theme="dark"] .pg-07 .pg-07-journey-panel > .at-panel-header,
 :root[data-bs-theme="dark"] .pg-07 .pg-07-panel-topics > .at-panel-header,
@@ -2375,6 +2382,12 @@
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-12 .at-period {
     background: var(--at-surface, #1B2A45);
     border-color: var(--at-line, #344564);
+  }
+
+  :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-10 .pg-10-tab.active {
+    background: var(--at-brand);
+    border-color: var(--at-brand);
+    color: var(--at-on-brand);
   }
 
   :root:not([data-theme="light"]):not([data-bs-theme="light"]) .pg-07 .pg-07-journey-panel > .at-panel-header,

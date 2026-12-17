@@ -3,7 +3,9 @@ Khoa không tạo, sửa, khoá tài khoản Khoa hay Quản trị hệ thống;
 
 import importlib
 import io
+import re
 from datetime import timedelta
+from pathlib import Path
 from unittest import mock
 
 from django.apps import apps
@@ -80,6 +82,16 @@ class SystemAdminRoleTests(TestCase):
                     if code != exp[kind]:
                         bad.append(f"{role} {url}: {code}, mong đợi {exp[kind]}")
         self.assertFalse(bad, "\n".join(bad))
+
+    def test_faculty_catalog_and_statistics_pages_and_chip_count_style(self):
+        self.client.force_login(self.users["khoa"])
+        for url in ("/khoa/danh-muc/", "/khoa/thong-ke/"):
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+        css = (Path(settings.BASE_DIR) / "static/css/atlas.css").read_text(encoding="utf-8")
+        chip_count = re.search(r"\.at-chip-count\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(chip_count)
+        self.assertNotRegex(chip_count.group(1), r"opacity\s*:\s*(?:0(?:\.\d+)?|\.\d+)")
 
     def test_system_admin_403_on_allocation_submissions_councils(self):
         for url in ("/khoa/phan-cong/", "/khoa/bai-nop/", "/khoa/hoi-dong/", f"/khoa/hoi-dong/{self.council.pk}/"):

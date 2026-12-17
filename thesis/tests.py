@@ -26,10 +26,12 @@ def words(n, seed):
     return " ".join(rnd.choice(VOCAB) for _ in range(n))
 
 
-TMP = tempfile.mkdtemp(prefix="dalv-media-")
+# mỗi lớp test một thư mục riêng: chạy --parallel thì các lớp ở tiến trình khác nhau, dùng chung thì lớp này dựng
+# kho văn bản (build_corpus) hay xoá thư mục ngay lúc lớp kia đang so bài → độ trùng tụt dưới 99% (chập chờn, 17/12)
+TMP_ENGINE, TMP_FLOW, TMP_DEFER = (tempfile.mkdtemp(prefix=f"dalv-media-{n}-") for n in ("engine", "flow", "defer"))
 
 
-@override_settings(MEDIA_ROOT=TMP, RECOMMEND_SEMANTIC=False)
+@override_settings(MEDIA_ROOT=TMP_ENGINE, RECOMMEND_SEMANTIC=False)
 class PlagiarismEngineTests(TestCase):
     @classmethod
     def setUpClass(cls):
@@ -40,7 +42,7 @@ class PlagiarismEngineTests(TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        shutil.rmtree(TMP, ignore_errors=True)
+        shutil.rmtree(TMP_ENGINE, ignore_errors=True)
         super().tearDownClass()
 
     def test_copied_passage_found_with_source_and_percent(self):
@@ -75,7 +77,11 @@ def pdf(name="bao-cao.pdf"):
 
 
 @override_settings(
-    MEDIA_ROOT=TMP, RECOMMEND_SEMANTIC=False, RECOMMEND_LLM=False, THESIS_CHECK_BACKGROUND=False, PLAGIARISM_WARN=30
+    MEDIA_ROOT=TMP_FLOW,
+    RECOMMEND_SEMANTIC=False,
+    RECOMMEND_LLM=False,
+    THESIS_CHECK_BACKGROUND=False,
+    PLAGIARISM_WARN=30,
 )
 class ThesisFlowTests(TestCase):
     @classmethod
@@ -90,7 +96,7 @@ class ThesisFlowTests(TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        shutil.rmtree(TMP, ignore_errors=True)
+        shutil.rmtree(TMP_FLOW, ignore_errors=True)
         super().tearDownClass()
 
     def login(self, user):
@@ -267,7 +273,11 @@ class ThesisFlowTests(TestCase):
 
 
 @override_settings(
-    MEDIA_ROOT=TMP, RECOMMEND_SEMANTIC=False, RECOMMEND_LLM=False, THESIS_CHECK_BACKGROUND=False, PLAGIARISM_WARN=30
+    MEDIA_ROOT=TMP_DEFER,
+    RECOMMEND_SEMANTIC=False,
+    RECOMMEND_LLM=False,
+    THESIS_CHECK_BACKGROUND=False,
+    PLAGIARISM_WARN=30,
 )
 class ProgressScoreDeferralTests(TestCase):
     """Tiến độ theo mốc, nhắc mốc, bảo lưu, điểm hướng dẫn + điểm tổng kết, kho tài liệu trong so trùng."""
@@ -285,7 +295,7 @@ class ProgressScoreDeferralTests(TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        shutil.rmtree(TMP, ignore_errors=True)
+        shutil.rmtree(TMP_DEFER, ignore_errors=True)
         super().tearDownClass()
 
     def test_progress_report_review_and_milestone_states(self):

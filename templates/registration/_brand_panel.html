@@ -1,0 +1,54 @@
+{% load static %}{# Khối thương hiệu bên trái: đăng nhập, quên/đặt lại mật khẩu, cài app #}
+<section class="pg-01-brand-panel at-auth-brand" aria-label="Giới thiệu hệ thống">
+  <!-- Cụm nhận diện thương hiệu trên cùng bên trái (top: 32px, left: 48px) -->
+  <div class="pg-01-brand-header">
+    <div class="pg-01-brand-logo">
+      {% include "components/logo.html" %}
+    </div>
+    <div class="pg-01-brand-meta">
+      <span class="pg-01-brand-name">Đồ Án LV</span>
+      <span class="pg-01-brand-sub">Tư vấn và phân công đề tài</span>
+    </div>
+  </div>
+
+  <!-- Khối giới thiệu ở khoảng 31–35% chiều cao viewport (top: 280px, left: 48px, width: 490px) -->
+  <div class="pg-01-intro">
+    <h1 class="pg-01-hero-title">Đồ Án LV</h1>
+    <p class="pg-01-hero-desc">Hệ thống tư vấn và phân công đề tài tốt nghiệp bằng AI.</p>
+
+    <ul class="pg-01-features" aria-label="Tính năng chính của hệ thống">
+      <li class="pg-01-feature-item">
+        <span class="pg-01-feature-icon" aria-hidden="true">
+          {% include "components/icon.html" with name="file-search" size=24 %}
+        </span>
+        <div class="pg-01-feature-body">
+          <strong class="pg-01-feature-title">Gợi ý Top 5 đề tài phù hợp</strong>
+          <p class="pg-01-feature-desc">Sử dụng AI để đề xuất đề tài phù hợp với năng lực và nguyện vọng của sinh viên.</p>
+        </div>
+      </li>
+      <li class="pg-01-feature-item">
+        <span class="pg-01-feature-icon" aria-hidden="true">
+          {% include "components/icon.html" with name="chart-no-axes-column" size=24 %}
+        </span>
+        <div class="pg-01-feature-body">
+          <strong class="pg-01-feature-title">Giải thích 4 tiêu chí M1, M3, M4, M5</strong>
+          <p class="pg-01-feature-desc">Hiển thị lý do và yếu tố đánh giá cho từng đề tài được gợi ý.</p>
+        </div>
+      </li>
+      <li class="pg-01-feature-item">
+        <span class="pg-01-feature-icon" aria-hidden="true">
+          {% include "components/icon.html" with name="network" size=24 %}
+        </span>
+        <div class="pg-01-feature-body">
+          <strong class="pg-01-feature-title">Phân công tối ưu cho Khoa bằng ILP</strong>
+          <p class="pg-01-feature-desc">Tự động phân công đề tài và giảng viên dựa trên ràng buộc và nguồn lực thực tế.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Hoạ tiết chân trang góc dưới trái (width: 480px) -->
+  <div class="pg-01-decor-bottom" aria-hidden="true">
+    <img src="{% static 'brand/login-decor-bottom.svg' %}" alt="" class="pg-01-decor-img">
+  </div>
+</section>

@@ -2,7 +2,7 @@
 
 import gzip
 import threading
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -15,7 +15,7 @@ from django.utils.dateparse import parse_datetime
 from accounts.notify import notify
 from accounts.perms import can
 from allocate.models import Allocation
-from catalog.models import AdvisorRequest, AuditLog, RegistrationPeriod
+from catalog.models import AdvisorRequest, AuditLog, Lecturer, RegistrationPeriod
 
 from . import plagiarism
 from .models import Council, CouncilMember, Defense, Deferral, Grade, Milestone, ProgressReport, Submission
@@ -448,6 +448,36 @@ def auto_assign(period):
     return placed, failed
 
 
+def schedule_conflict_reasons(
+    defense_date,
+    start_time,
+    minutes_per_student,
+    room,
+    member_ids,
+    defense_count=0,
+    exclude_council_id=None,
+):
+    """Lỗi giao giờ/phòng/thành viên với các hội đồng khác; hội đồng rỗng vẫn chiếm một khung tối thiểu."""
+    start = datetime.combine(defense_date, start_time)
+    end = start + timedelta(minutes=max(defense_count, 1) * minutes_per_student)
+    normalized_room = " ".join((room or "").split())
+    member_ids = set(member_ids)
+    why = []
+    others = Council.objects.filter(date=defense_date).exclude(pk=exclude_council_id).prefetch_related("members")
+    for other in others:
+        other_start = datetime.combine(other.date, other.start_time)
+        other_end = other_start + timedelta(minutes=max(other.defenses.count(), 1) * other.minutes_per_student)
+        if not (start < other_end and other_start < end):
+            continue
+        other_room = " ".join((other.room or "").split())
+        if normalized_room and normalized_room.casefold() == other_room.casefold():
+            why.append(f"Phòng {normalized_room} trùng giờ với {other.name} ({other.start_time:%H:%M}).")
+        both = member_ids & {member.lecturer_id for member in other.members.all()}
+        for lecturer in Lecturer.objects.filter(pk__in=both).select_related("user"):
+            why.append(f"{lecturer} trùng giờ với {other.name} ({other.start_time:%H:%M}).")
+    return why
+
+
 def publish_block_reasons(council):
     """Kiểm tra trước khi gửi lịch: đủ thành phần, không ai bị trùng lịch ở hội đồng khác cùng buổi."""
     why = []
@@ -459,18 +489,17 @@ def publish_block_reasons(council):
             why.append(f"Hội đồng cần đúng 1 {label}.")
     if not council.defenses.exists():
         why.append("Hội đồng chưa có sinh viên.")
-    start, end = council.start_time, council.end_time()
-    same_day = Council.objects.filter(date=council.date).exclude(pk=council.pk)
-    for other in same_day:
-        if other.start_time < end and start < other.end_time():
-            room = council.room.strip()
-            if room and room.casefold() == other.room.strip().casefold():
-                why.append(f"Phòng {room} trùng giờ với {other.name} ({other.start_time:%H:%M}).")
-            both = set(council.members.values_list("lecturer_id", flat=True)) & set(
-                other.members.values_list("lecturer_id", flat=True)
-            )
-            for m in council.members.filter(lecturer_id__in=both).select_related("lecturer__user"):
-                why.append(f"{m.lecturer} trùng giờ với {other.name} ({other.start_time:%H:%M}).")
+    why.extend(
+        schedule_conflict_reasons(
+            council.date,
+            council.start_time,
+            council.minutes_per_student,
+            council.room,
+            council.members.values_list("lecturer_id", flat=True),
+            council.defenses.count(),
+            council.pk,
+        )
+    )
     return why
 
 

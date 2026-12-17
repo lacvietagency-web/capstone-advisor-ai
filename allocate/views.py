@@ -77,7 +77,7 @@ def _handle_publish(request, period):
     if period.status == RegistrationPeriod.Status.PUBLISHED:
         messages.error(request, f"Đợt '{period.name}' đã công bố trước đó — không công bố lại.")
         return redirect(f"/khoa/phan-cong/?period_id={period.pk}")
-    if not Allocation.objects.filter(period=period).exists():
+    if not Allocation.objects.filter(period=period, topic__isnull=False).exists():
         messages.error(request, "Chưa có kết quả phân công để công bố — hãy chạy ILP hoặc Greedy trước.")
         return redirect(f"/khoa/phan-cong/?period_id={period.pk}")
     count = publish_allocations(period, user=request.user)

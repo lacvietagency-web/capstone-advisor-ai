@@ -134,9 +134,7 @@ def run_allocation(period: RegistrationPeriod, algorithm: str = "ILP", user=None
     Hàm dùng chung cho giao diện Khoa và lệnh dòng lệnh allocate_period.
     """
     _ensure_not_published(period)
-    students_qs = Student.objects.filter(preferences__period=period).distinct()
-    if not students_qs.exists():
-        students_qs = Student.objects.all()
+    students_qs = Student.objects.filter(preferences__period=period, preferences__submitted=True).distinct()
     # SV chưa đạt điều kiện đăng ký của đợt (GPA, nợ môn, học phí) không được xếp — dữ liệu có thể đổi sau khi nộp
     students = [s for s in students_qs.select_related("user") if not period.unmet_conditions(s)]
     eligible_students = [s for s in Student.objects.all() if not period.unmet_conditions(s)]
@@ -160,7 +158,8 @@ def run_allocation(period: RegistrationPeriod, algorithm: str = "ILP", user=None
     metrics_result["elapsed_time"] = elapsed_time
     metrics_result["unregistered_count"] = unregistered_count
 
-    _save_allocation_results(period, students, assign, prefs, scores, algorithm)
+    if students:
+        _save_allocation_results(period, students, assign, prefs, scores, algorithm)
 
     AuditLog.objects.create(
         user=user,
@@ -330,7 +329,10 @@ def manual_assign(period: RegistrationPeriod, student: Student, topic: Topic | N
 
 def publish_allocations(period: RegistrationPeriod, user=None) -> int:
     """Chốt kết quả phân công: chuyển toàn bộ DRAFT sang OFFICIAL, đợt sang PUBLISHED."""
+    _ensure_not_published(period)
     assigned = list(Allocation.objects.filter(period=period, topic__isnull=False).select_related("topic__lecturer"))
+    if not assigned:
+        raise ValueError("Không có kết quả phân công hợp lệ để công bố.")
     topic_counts = {}
     lecturer_counts = {}
     for allocation in assigned:

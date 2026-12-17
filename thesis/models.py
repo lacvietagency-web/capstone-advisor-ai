@@ -109,7 +109,7 @@ class Council(models.Model):
         return self.name
 
     def end_time(self, n=None):
-        n = self.defenses.count() if n is None else n
+        n = max(self.defenses.count() if n is None else n, 1)
         return (datetime.combine(self.date, self.start_time) + timedelta(minutes=n * self.minutes_per_student)).time()
 
 

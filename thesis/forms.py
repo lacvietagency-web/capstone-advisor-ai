@@ -3,6 +3,7 @@ from django import forms
 from catalog.models import Lecturer
 from config.atlas_forms import AtlasForm
 
+from . import services as thesis_services
 from .models import Council, CouncilMember, Milestone, ProgressReport
 
 MB = 1024 * 1024
@@ -100,6 +101,9 @@ class CouncilForm(AtlasForm, forms.ModelForm):
                     self.initial[f] = by_role[r][0].pk
             self.initial["others"] = [lec.pk for lec in by_role.get(R.MEMBER, [])]
 
+    def clean_room(self):
+        return " ".join(self.cleaned_data["room"].split())
+
     def clean(self):
         data = super().clean()
         picked = [data.get("chair"), data.get("secretary"), data.get("reviewer"), *(data.get("others") or [])]
@@ -116,6 +120,18 @@ class CouncilForm(AtlasForm, forms.ModelForm):
                     f"{', '.join(map(str, clash))} đang hướng dẫn sinh viên trong hội đồng này — "
                     "chuyển sinh viên đó sang hội đồng khác trước."
                 )
+        if all(data.get(field) for field in ("date", "start_time", "minutes_per_student", "room")):
+            reasons = thesis_services.schedule_conflict_reasons(
+                data["date"],
+                data["start_time"],
+                data["minutes_per_student"],
+                data["room"],
+                [lecturer.pk for lecturer in picked],
+                self.instance.defenses.count() if self.instance.pk else 0,
+                self.instance.pk,
+            )
+            if reasons:
+                raise forms.ValidationError(reasons)
         return data
 
     def save_members(self, council):

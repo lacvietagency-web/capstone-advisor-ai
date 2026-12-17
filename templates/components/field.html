@@ -5,7 +5,7 @@
     <div class="at-check-grid"><label>{{ f }}{{ f.label }}</label></div>
   {% elif f.widget_type == "checkboxselectmultiple" %}
     <span class="form-label{% if f.field.required and not f.field.disabled %} at-required{% endif %}">{{ f.label }}</span>
-    <div class="at-check-grid">{% for c in f %}<label>{{ c.tag }}{{ c.choice_label }}</label>{% endfor %}</div>
+    <div class="at-check-grid{% if check_grid_class %} {{ check_grid_class }}{% endif %}">{% for c in f %}<label>{{ c.tag }}{{ c.choice_label }}</label>{% endfor %}</div>
   {% else %}
     <label class="form-label{% if f.field.required and not f.field.disabled %} at-required{% endif %}" for="{{ f.id_for_label }}">{{ f.label }}</label>
     {{ f }}

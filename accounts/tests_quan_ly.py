@@ -101,6 +101,12 @@ class QuanLyTests(TestCase):
             ):
                 self.assertEqual(self.client.get(url).status_code, 403, url)
 
+    def test_faculty_admin_can_open_permission_and_user_forms(self):
+        self.client.force_login(self.khoa)
+        for url in ("/khoa/phan-quyen/", "/khoa/phan-quyen/them/", "/khoa/nguoi-dung/them/"):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+
     # ---------------------------------------------------------- phân quyền
     def test_group_grants_permission_and_menu(self):
         self.client.force_login(self.khoa)

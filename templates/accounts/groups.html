@@ -23,7 +23,7 @@
   {% url 'group_new' as new_url %}
   {% include "components/empty.html" with title="Chưa có nhóm quyền nào" desc="Hiện chỉ tài khoản Khoa làm được các việc quản lý." primary_url=new_url primary_label="Thêm nhóm quyền" %}
 {% endif %}
-<section class="at-panel at-panel--flush at-mt-6" id="ma-tran">
+<section class="at-panel at-panel--flush at-mt-6 pg-20" id="ma-tran">
   <div class="at-panel-header"><div><h2>Bảng phân quyền tổng</h2></div></div>
   {% include "accounts/_ma_tran.html" %}
 </section>

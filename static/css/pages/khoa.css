@@ -1242,3 +1242,71 @@
   .pg-19 .pg19-toolbar > .pg19-filter-group .pg19-filter-select { flex: 1; width: auto; min-width: 0; }
   .pg-19 .pg19-toolbar-end { margin-left: auto; }
 }
+
+/* ==========================================================================
+   MÀN 20 — PHÂN QUYỀN VÀ NGƯỜI DÙNG (.pg-20)
+   ========================================================================== */
+
+/* Ma trận luôn cuộn trong khung bảng; mỗi quyền đủ rộng để tiêu đề dài còn ba dòng. */
+.pg-20 .at-table-wrap {
+  overflow-x: auto;
+}
+
+.pg-20 .at-matrix {
+  min-width: 1528px;
+}
+
+.pg-20 .at-matrix thead th {
+  width: 152px;
+  min-width: 152px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  vertical-align: bottom;
+  white-space: normal;
+}
+
+.pg-20 .at-matrix thead td,
+.pg-20 .at-matrix tbody th[scope="row"] {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--at-surface);
+}
+
+.pg-20 .at-matrix thead td {
+  z-index: 3;
+}
+
+.pg-20 .at-matrix tbody tr:hover th[scope="row"] {
+  background: var(--at-surface);
+}
+
+.pg-20 .at-matrix tbody td {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.pg-20 .at-matrix tbody td > .btn {
+  margin: 0 auto;
+}
+
+/* Danh sách quyền và thành viên: toàn bộ nhãn, kể cả chữ, đều là vùng bấm. */
+.pg-20 .pg20-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px 16px;
+}
+
+.pg-20 .pg20-check-grid label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.pg-20 .pg20-check-grid input[type="checkbox"] {
+  margin-top: 2px;
+}

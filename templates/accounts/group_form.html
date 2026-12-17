@@ -7,11 +7,11 @@
     <h1>{% if group %}{{ group.name }}{% else %}Thêm nhóm quyền{% endif %}</h1>
   </div>
 </header>
-<form class="at-panel" method="post" data-at-busy>
+<form class="at-panel pg-20" method="post" data-at-busy>
   {% csrf_token %}
   {% include "components/field.html" with f=form.name %}
-  {% include "components/field.html" with f=form.perms %}
-  {% include "components/field.html" with f=form.members %}
+  {% include "components/field.html" with f=form.perms check_grid_class="pg20-check-grid" %}
+  {% include "components/field.html" with f=form.members check_grid_class="pg20-check-grid" %}
   <div class="at-form-actions">
     {% if group %}<button type="submit" name="action" value="xoa" class="btn btn-secondary" formnovalidate>{% include "components/icon.html" with name="trash-2" %}Xoá nhóm</button>{% endif %}
     <a class="btn btn-secondary" href="{% url 'group_list' %}">Huỷ</a>

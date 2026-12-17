@@ -15,7 +15,7 @@
     </div>
   {% endif %}
 </header>
-<form class="at-panel" method="post" data-at-busy>
+<form class="at-panel pg-20" method="post" data-at-busy>
   {% csrf_token %}
   {% for e in form.non_field_errors %}<div class="at-error at-mb-2">{{ e }}</div>{% endfor %}
   <div class="at-grid">
@@ -27,7 +27,7 @@
       {% include "components/field.html" with f=form.first_name %}
       {% include "components/field.html" with f=form.email %}
       {% if form.password %}{% include "components/field.html" with f=form.password %}{% endif %}
-      {% if form.groups %}{% include "components/field.html" with f=form.groups %}{% include "components/field.html" with f=form.own_perms %}{% endif %}
+      {% if form.groups %}{% include "components/field.html" with f=form.groups check_grid_class="pg20-check-grid" %}{% include "components/field.html" with f=form.own_perms check_grid_class="pg20-check-grid" %}{% endif %}
     </div>
     <div class="at-col-6">
       <div data-role-section="STUDENT">

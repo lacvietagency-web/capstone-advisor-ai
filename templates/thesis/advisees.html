@@ -11,18 +11,18 @@
 </header>
 {% if rows %}
   <div class="at-table-wrap at-panel at-panel--flush">
-    <table class="at-table at-table--cards">
-      <thead><tr><th>Sinh viên</th><th>Đề tài</th><th>Tiến độ</th><th>Cảnh báo sớm</th><th class="text-center">Lần nộp</th><th>Trạng thái bài</th><th>Trùng</th><th></th></tr></thead>
+    <table class="at-table at-table--cards th-compact-table th-advisees-table">
+      <thead><tr><th>Sinh viên</th><th>Đề tài</th><th>Tiến độ</th><th class="th-risk">Cảnh báo sớm</th><th class="th-metric">Lần nộp</th><th>Trạng thái bài</th><th class="th-metric">Trùng</th><th></th></tr></thead>
       <tbody>
         {% for r in rows %}
           <tr>
             <td data-label="Sinh viên"><a href="{% url 'thesis_overview' r.alloc.pk %}"><strong>{{ r.alloc.student.user.get_full_name }}</strong></a><br><span class="at-secondary at-num">{{ r.alloc.student.student_code }}</span>{% if r.deferred %} <span class="at-badge at-badge--warning">Bảo lưu</span>{% endif %}</td>
             <td data-label="Đề tài">{{ r.alloc.topic.title }}<br><span class="at-secondary">{{ r.alloc.period.name }}</span></td>
             <td data-label="Tiến độ">{% if r.progress %}<span class="at-num">{{ r.progress.percent }}%</span> <span class="at-secondary at-num">{{ r.progress.created_at|date:"d/m" }}</span>{% if r.progress.review == "PENDING" %} <span class="at-badge at-badge--warning">Chờ nhận xét</span>{% endif %}{% else %}<span class="at-secondary">chưa báo cáo</span>{% endif %}{% if r.late %}<br><span class="at-badge at-badge--danger">{{ r.late }} mốc quá hạn</span>{% endif %}</td>
-            <td data-label="Cảnh báo sớm">{% include "thesis/_risk.html" with r=r.risk %}</td>
-            <td class="at-num text-center" data-label="Lần nộp">{{ r.n }}</td>
+            <td class="th-risk" data-label="Cảnh báo sớm">{% include "thesis/_risk.html" with r=r.risk %}</td>
+            <td class="at-num th-metric" data-label="Lần nộp">{{ r.n }}</td>
             <td data-label="Trạng thái bài">{% if r.last %}{% include "components/status.html" with status=r.last.status label=r.last.get_status_display %}{% else %}<span class="at-badge">Chưa nộp</span>{% endif %}</td>
-            <td data-label="Trùng">{% if r.last.check_status == "DONE" %}{% include "components/sim.html" with v=r.last.similarity %}{% elif r.last %}<span class="at-secondary">{{ r.last.get_check_status_display }}</span>{% endif %}</td>
+            <td class="th-metric" data-label="Trùng">{% if r.last.check_status == "DONE" %}{% include "components/sim.html" with v=r.last.similarity %}{% elif r.last %}<span class="at-secondary">{{ r.last.get_check_status_display }}</span>{% endif %}</td>
             <td class="text-end">{% if r.last %}<a class="btn btn-secondary btn-sm" href="{% url 'submission_detail' r.last.pk %}">{% if r.last.status == "PENDING" %}Xem và duyệt{% else %}Xem{% endif %}</a>{% endif %}</td>
           </tr>
         {% endfor %}

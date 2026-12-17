@@ -20,6 +20,19 @@
 /* Khung gợi ý cài app (iPhone mở bằng Safari) — nằm ngay dưới thanh tiêu đề, không chồng nút trợ lý / thanh đáy */
 .th-install { position: fixed; left: 12px; right: 12px; top: calc(var(--at-topbar-h) + 8px); z-index: 1040; align-items: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
 .th-install[hidden] { display: none; }
-.th-risk-why { white-space: normal; min-width: 180px; max-width: 280px; margin-top: 4px; font-size: .8125rem; line-height: 1.35; }
+.th-risk-why { margin-top: 4px; color: var(--at-ink-muted); font-size: 13px; line-height: 19px; white-space: normal; }
+.th-progress-table .th-risk { min-width: 220px; }   /* bảng cuộn ngang trên ĐT: cột cảnh báo không co bằng nhãn */
 .th-ai-total { font-size: 1.5rem; } .th-checklist { list-style: none; padding-left: 0; } .th-checklist li { margin-bottom: 6px; }
 #duyetBai { scroll-margin-top: calc(var(--at-topbar-h) + 12px); }   /* nút "Đến phần duyệt": tiêu đề form không bị thanh trên che */
+
+/* Bảng Khoa, bài nộp và SV hướng dẫn: gọn hàng nhưng giữ cột số liệu ổn định. */
+.th-compact-table th, .th-compact-table td { padding-top: 10px; padding-bottom: 10px; vertical-align: top; }
+
+/* Không áp width lên bảng thẻ điện thoại: atlas.css đổi td thành block ở dưới 768px. */
+@media (min-width: 768px) {
+  .th-compact-table .th-metric { width: 1%; text-align: center; white-space: nowrap; }
+  .th-progress-table .th-risk, .th-advisees-table .th-risk { width: 32%; min-width: 280px; text-align: left; }
+  .th-period-table .th-major { font-size: 13px; white-space: nowrap; }
+  /* máy tính rê chuột xem đủ lý do (title); ĐT không có rê chuột nên không cắt */
+  .th-risk-why { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}

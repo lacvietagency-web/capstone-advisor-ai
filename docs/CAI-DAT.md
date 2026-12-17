@@ -34,7 +34,7 @@ Mở http://127.0.0.1:8000/ và đăng nhập bằng một tài khoản trong kh
 ## 4. Kiểm thử
 
 ```bash
-python manage.py test --parallel 4        # 416 ca, khoảng 1,5 phút
+python manage.py test --parallel 4        # 450 ca, khoảng 1,5 phút
 ruff check . && ruff format --check .
 ```
 

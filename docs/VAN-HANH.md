@@ -48,7 +48,7 @@ Chạy bằng `python manage.py <lệnh>`.
 |---|---|---|
 | `sao_luu` | Sao lưu CSDL (và tệp tải lên). | `--tep` thêm tệp tải lên; `--giu N` giữ N bản mới nhất mỗi loại (mặc định 14). |
 | `khoi_phuc` | Khôi phục CSDL SQLite từ bản sao lưu. | `<tệp .sqlite3.gz> --dong-y` |
-| `nhac_tien_do` | Nhắc SV sắp tới hạn hoặc quá hạn mốc tiến độ, chạy cảnh báo sớm. Mỗi lời nhắc gửi một lần. | `--ngay N` nhắc trước N ngày (mặc định 3). |
+| `nhac_tien_do` | Nhắc SV sắp tới hạn hoặc quá hạn mốc tiến độ, chạy cảnh báo sớm, chạy lại kiểm trùng hoặc AI chấm sơ bộ bị kẹt quá 15 phút. Mỗi lời nhắc gửi một lần. | `--ngay N` nhắc trước N ngày (mặc định 3). |
 | `recommend_all` | Tính lại Top 5 gợi ý cho mọi sinh viên (sau khi đổi trọng số hay nạp nhiều đề tài). | |
 | `allocate_period` | Chạy phân công từ dòng lệnh. | `--algorithm ILP` hoặc `GREEDY`; `--period <mã đợt>`. |
 | `ahp_weights` | Tính trọng số AHP và tỉ số nhất quán CR từ ma trận so sánh cặp. | `--matrix <tệp JSON>`; `--name`; `--active` đặt làm bộ đang dùng. |

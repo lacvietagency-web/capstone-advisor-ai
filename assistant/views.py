@@ -1,3 +1,5 @@
+import re
+
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.http import JsonResponse
@@ -6,11 +8,23 @@ from django.views.decorators.http import require_POST
 from .chat import answer, role_key, warm_up
 from .models import ChatLog
 
+_EMAIL_RE = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,63}")
+_PHONE_RE = re.compile(r"(?<![0-9])(?:\+84|84|0)(?:[\s.-]*[0-9]){9}(?![0-9])")
+_STUDENT_ID_RE = re.compile(r"(?<!\d)[0-9]{8}(?!\d)")
 MAX_LEN = 800
 WINDOW = 600
 # Hạn mức theo vai (câu / 10 phút, câu / ngày): SV đông người nhất nên hẹp nhất — giữ hạn mức API khi mở link công khai
 LIMITS = {"STUDENT": (15, 60), "LECTURER": (30, 150), "ADMIN": (60, 300)}
 LIMIT = LIMITS["STUDENT"][0]
+
+
+def mask_personal_info(text):
+    """Che thông tin cá nhân trước khi lưu nhật ký trò chuyện."""
+    masked = text or ""
+    masked = _EMAIL_RE.sub("[EMAIL]", masked)
+    masked = _PHONE_RE.sub("[PHONE]", masked)
+    masked = _STUDENT_ID_RE.sub("[MSSV]", masked)
+    return masked
 
 
 @login_required
@@ -47,8 +61,8 @@ def ask(request):
     ChatLog.objects.create(
         user=request.user,
         role=getattr(request.user, "role", ""),
-        question=q,
-        answer=res["answer"],
+        question=mask_personal_info(q),
+        answer=mask_personal_info(res["answer"]),
         sources=res["sources"],
         mode=res["mode"],
         model=res["model"][:80],

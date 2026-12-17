@@ -51,6 +51,10 @@ class SimilarityTests(TestCase):
 
     def tearDown(self):
         SemanticModel.encode = self._orig
+        # vector giả (18 chiều) không được sót lại cho test sau dùng mô hình thật (384 chiều): matmul 18≠384,
+        # chỉ lộ khi thứ tự test đổi (máy sạch, 17/12)
+        SemanticModel._topic_vecs.clear()
+        SemanticModel._text_vecs.clear()
 
     def test_similar_open_topics_flags_near_duplicate(self):
         res = similar_open_topics(self.t1, Topic.objects.all())

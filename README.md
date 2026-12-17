@@ -44,12 +44,14 @@ git clone <địa chỉ repo>
 cd capstone-advisor
 python -m venv .venv
 .venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # torch bản CPU (nhẹ)
 pip install -r requirements.txt
 copy .env.example .env            # Linux/macOS: cp .env.example .env
 python manage.py migrate
 python manage.py seed_demo        # dữ liệu mô phỏng: 100 SV, 15 GV, 50 đề tài, 1 đợt đang mở
 python manage.py runserver
 ```
+Chi tiết và MySQL (tuỳ chọn): `docs/CAI-DAT.md`. Chạy thật, sao lưu, khôi phục: `docs/VAN-HANH.md`.
 Kho đề tài khoá trước: `seed_demo` có 5 đề tài mẫu; kho thật nạp bằng
 `python manage.py them_de_tai_khoa_truoc --tu-file <file.jsonl>` (dữ liệu của trường không kèm trong repo).
 
@@ -92,14 +94,15 @@ capstone-advisor/
 │   └── vendor/        Bootstrap, Chart.js, phông Be Vietnam Pro lưu sẵn (dự phòng khi không tải được CDN)
 ├── experiments/       RQ1 (ablation), RQ2 (độ ổn định LLM), RQ3 (ILP – Greedy), RQ3b (Greedy, Gale-Shapley, GA, ILP),
 │                      RQ4 (độ trùng và hiệu chỉnh ngưỡng trên kho đề tài khoá trước thật)
-└── docs/              Giải thích từng phần, use case, sổ tay bảo vệ, phiếu khảo sát AHP, biên bản nghiệm thu
+└── docs/              Cài đặt, vận hành, hướng dẫn sử dụng 4 vai, CSDL (sinh từ models), giải thích từng phần,
+                       use case, sổ tay bảo vệ, phiếu khảo sát AHP, biên bản nghiệm thu
 ```
 
 ## Kiểm thử
 ```bash
-python manage.py test        # 313 ca: nghiệp vụ SV/GV/Khoa, phân quyền, đăng ký GVHD, menu, thông báo đẩy, cảnh báo sớm, AI chấm sơ bộ, sao lưu, AHP, ILP, nhập Excel, đề tài trùng, trợ lý ảo, giao diện
+python manage.py test --parallel 4   # 416 ca: nghiệp vụ 4 vai, phân quyền, bảo mật (XSS, CSRF, tải tệp), đăng ký GVHD, menu, thông báo đẩy, cảnh báo sớm, AI chấm sơ bộ, sao lưu, AHP, ILP, nhập Excel, đề tài trùng, trợ lý ảo, giao diện
 ruff check .                 # kiểm tra phong cách mã + độ phức tạp hàm (McCabe ≤ 10)
 ```
-Thực nghiệm cho báo cáo: xem `experiments/README.md`.
+Thực nghiệm cho báo cáo: xem `experiments/README.md`. Lịch sử phiên bản: `CHANGELOG.md`.
 
 Giấy phép: Apache-2.0.

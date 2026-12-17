@@ -13,9 +13,7 @@
       <h1>Kết quả phân công đề tài</h1>
       <div class="at-meta at-mt-1">
         {% if student %}
-          <span>MSSV: <strong class="at-num">{{ student.student_code }}</strong></span>
-          <span>Ngành: <strong>{{ student.major.name|default:student.major }}</strong></span>
-          <span>GPA: <strong class="at-num">{{ student.gpa|floatformat:2 }}</strong></span>
+          {% include "components/student_meta.html" with student=student %}
         {% endif %}
       </div>
     </div>

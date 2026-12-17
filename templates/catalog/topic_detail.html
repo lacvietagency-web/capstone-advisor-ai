@@ -15,9 +15,7 @@
       <h1>{{ topic.title }}</h1>
       <div class="at-meta at-mt-1">
         {% if is_student and student %}
-          <span>MSSV: <strong class="at-num">{{ student.student_code }}</strong></span>
-          <span>Ngành: <strong>{{ student.major.name|default:student.major }}</strong></span>
-          <span>GPA: <strong class="at-num">{{ student.gpa|floatformat:2 }}</strong></span>
+          {% include "components/student_meta.html" with student=student %}
         {% endif %}
       </div>
     </div>

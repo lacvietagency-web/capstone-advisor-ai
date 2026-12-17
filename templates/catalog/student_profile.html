@@ -9,9 +9,7 @@
       <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Hồ sơ năng lực</span></nav>
       <h1>Hồ sơ năng lực sinh viên</h1>
       <div class="profile-meta">
-        MSSV: <span class="at-num">{{ student.student_code }}</span> &nbsp;|&nbsp;
-        Ngành: {{ student.major.name|default:student.major }} &nbsp;|&nbsp;
-        GPA: <span class="at-num">{{ student.gpa|floatformat:2 }}</span>
+        {% include "components/student_meta.html" with student=student %}
       </div>
       <p class="profile-desc">Cập nhật thông tin hồ sơ để hệ thống đề xuất đề tài phù hợp hơn.</p>
     </div>

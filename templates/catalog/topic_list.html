@@ -9,11 +9,7 @@
     <h1>Danh sách đề tài tốt nghiệp</h1>
     <div class="pg-10-meta">
       {% if is_student and student %}
-        <span>MSSV: <strong class="at-num">{{ student.student_code }}</strong></span>
-        <span class="pg-10-meta-sep">|</span>
-        <span>Ngành: <strong>{{ student.major.name|default:student.major }}</strong></span>
-        <span class="pg-10-meta-sep">|</span>
-        <span>GPA: <strong class="at-num">{{ student.gpa|floatformat:2 }}</strong></span>
+        {% include "components/student_meta.html" with student=student %}
       {% endif %}
     </div>
     <p class="at-page-desc">Tra cứu, so sánh và lựa chọn đề tài phù hợp với hồ sơ năng lực của bạn.</p>

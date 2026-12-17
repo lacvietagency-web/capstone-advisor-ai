@@ -34,6 +34,7 @@
 
 .pg-07 .pg-07-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   font-size: 12px;
@@ -47,7 +48,7 @@
   color: var(--at-ink, #212529);
 }
 
-.pg-07 .pg-07-meta-sep {
+.pg-07 .at-meta-sep {
   color: var(--at-line, #DDE4EF);
 }
 
@@ -745,6 +746,7 @@
 
 .pg-10 .pg-10-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   font-size: 12px;
@@ -758,7 +760,7 @@
   color: var(--at-ink, #212529);
 }
 
-.pg-10 .pg-10-meta-sep {
+.pg-10 .at-meta-sep {
   color: var(--at-line, #DDE4EF);
 }
 

@@ -8,11 +8,7 @@
   <div>
     <h1>Xin chào, {{ student.user.get_full_name|default:student.user.username }}</h1>
     <div class="pg-07-meta">
-      <span>MSSV: <strong class="at-num">{{ student.student_code }}</strong></span>
-      <span class="pg-07-meta-sep">|</span>
-      <span>Ngành: <strong>{{ student.major.name|default:student.major }}</strong></span>
-      <span class="pg-07-meta-sep">|</span>
-      <span>GPA: <strong class="at-num">{{ student.gpa|floatformat:2 }}</strong></span>
+      {% include "components/student_meta.html" with student=student %}
     </div>
   </div>
   <div class="at-page-actions">

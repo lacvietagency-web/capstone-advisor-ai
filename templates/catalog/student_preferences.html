@@ -12,9 +12,7 @@
       <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Nguyện vọng</span></nav>
       <h1>Nguyện vọng đăng ký đề tài</h1>
       <div class="pref-meta">
-        MSSV: <span class="at-num">{{ student.student_code }}</span> &nbsp;|&nbsp;
-        Ngành: {{ student.major.name|default:student.major }} &nbsp;|&nbsp;
-        GPA:&nbsp;<span class="at-num">{{ student.gpa|floatformat:2 }}</span>
+        {% include "components/student_meta.html" with student=student %}
       </div>
       <p class="pref-desc">Bạn có thể chọn và sắp xếp thứ tự 3 nguyện vọng đề tài trước khi nộp chính thức.</p>
     </div>
@@ -594,8 +592,7 @@
       <nav class="at-breadcrumb" aria-label="Vị trí"><a href="{% url 'home' %}">Trang chủ</a><span>Nguyện vọng</span></nav>
       <h1>Nguyện vọng đăng ký đề tài</h1>
       <div class="pref-meta">
-        MSSV: <span class="at-num">{{ student.student_code }}</span> &nbsp;|&nbsp;
-        GPA:&nbsp;<span class="at-num">{{ student.gpa|floatformat:2 }}</span>
+        {% include "components/student_meta.html" with student=student %}
       </div>
     </div>
   </header>

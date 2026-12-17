@@ -1,0 +1,5 @@
+<span class="at-meta-pair">MSSV: <strong class="at-num">{{ student.student_code }}</strong></span>
+<span class="at-meta-sep" aria-hidden="true">|</span>
+<span class="at-meta-pair">Ngành: <strong>{{ student.major.name|default:student.major }}</strong></span>
+<span class="at-meta-sep" aria-hidden="true">|</span>
+<span class="at-meta-pair">GPA: <strong class="at-num">{{ student.gpa|floatformat:2 }}</strong></span>

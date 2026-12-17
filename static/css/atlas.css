@@ -276,6 +276,8 @@ a.at-item { transition: border-color var(--at-fast) var(--at-ease); } a.at-item:
 .at-kv { display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); gap: 8px 16px; margin: 0; font-size: 13px; line-height: 21px; }
 .at-kv dt { font-weight: 400; color: var(--at-ink-muted); } .at-kv dd { margin: 0; font-weight: 500; }
 .at-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; line-height: 21px; color: var(--at-ink-muted); }
+.at-meta-pair { white-space: nowrap; }
+.at-meta-sep { margin: 0 8px; color: var(--at-ink-muted); }
 .at-meta strong { color: var(--at-ink); font-weight: 600; }
 .at-title-link { color: var(--at-ink); text-decoration: none; font-weight: 600; } .at-title-link:hover { color: var(--at-brand); text-decoration: underline; }
 @media (max-width: 1199.98px) { .at-grid { gap: 20px; } }

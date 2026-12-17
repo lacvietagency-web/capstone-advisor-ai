@@ -1014,7 +1014,10 @@ class FacultyPeriodTests(TestCase):
     def test_khoa_mo_va_dong_dot(self):
         self.client.force_login(User.objects.get(username="khoa01"))
         self.assertContains(self.client.get("/trang-chu/"), "Mở đợt mới")
-        self.assertEqual(self.client.get("/khoa/dot-dang-ky/moi/").status_code, 200)
+        response = self.client.get("/khoa/dot-dang-ky/moi/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="at-grid"')
+        self.assertContains(response, 'class="at-col-6"', count=2)
         r = self.client.post(
             "/khoa/dot-dang-ky/moi/",
             {"name": "Đợt ĐATN 2027", "start_at": "2027-01-05T08:00", "end_at": "2027-01-04T08:00", "status": "OPEN"},
@@ -1028,6 +1031,17 @@ class FacultyPeriodTests(TestCase):
         p.refresh_from_db()
         self.assertEqual(p.status, RegistrationPeriod.Status.CLOSED)
         self.assertTrue(AuditLog.objects.filter(action="open_period", entity_id=p.pk).exists())
+
+    def test_o_trang_thai_bi_khoa_khong_hien_bat_buoc(self):
+        # đợt đã chạy phân công: ô Trạng thái bị khoá → nhãn không được gắn "(bắt buộc)" (form 2 cột 17/12)
+        p = RegistrationPeriod.objects.first()
+        p.status = RegistrationPeriod.Status.OPTIMIZED
+        p.save(update_fields=["status"])
+        self.client.force_login(User.objects.get(username="khoa01"))
+        html = self.client.get(f"/khoa/dot-dang-ky/{p.pk}/sua/").content.decode()
+        self.assertIn('for="id_status"', html)
+        self.assertNotIn('at-required" for="id_status"', html)
+        self.assertIn('at-required" for="id_name"', html)
 
     def test_gv_sv_khong_mo_duoc(self):
         for user in (Lecturer.objects.first().user, Student.objects.first().user):

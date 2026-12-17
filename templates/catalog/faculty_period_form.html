@@ -7,23 +7,28 @@
     <h1>{% if period %}Sửa đợt đăng ký{% else %}Mở đợt đăng ký mới{% endif %}</h1>
   </div>
 </header>
-<form class="at-panel at-form-480" method="post" data-at-busy>
-  <div class="at-panel-header"><div><h2>Thông tin đợt</h2></div></div>
+<form class="at-panel" method="post" data-at-busy>
   {% csrf_token %}
-  {% for f in form %}
-    {% if f.name == "min_gpa" %}<div class="at-panel-header at-mt-3"><div><h2>Điều kiện đăng ký đồ án</h2></div></div>{% endif %}
-    {% if f.name == "advisor_first" %}<div class="at-panel-header at-mt-3"><div><h2>Quy trình đăng ký</h2></div></div>{% endif %}
-    {% if f.name == "submit_deadline" %}<div class="at-panel-header at-mt-3"><div><h2>Nộp báo cáo đồ án</h2></div></div>{% endif %}
-    {% if f.name == "require_tuition_paid" or f.name == "advisor_first" %}
-    <div class="at-field at-check-grid"><label>{{ f }}{{ f.label }}</label></div>
-    {% else %}
-    <div class="at-field">
-      <label class="form-label{% if f.field.required and not f.field.disabled %} at-required{% endif %}" for="{{ f.id_for_label }}">{{ f.label }}</label>
-      {{ f }}
-      {% for e in f.errors %}<div class="at-error">{{ e }}</div>{% endfor %}
+  <div class="at-grid">
+    <div class="at-col-6">
+      <div class="at-panel-header"><div><h2>Thông tin đợt</h2></div></div>
+      {% include "components/field.html" with f=form.name %}
+      {% include "components/field.html" with f=form.start_at %}
+      {% include "components/field.html" with f=form.end_at %}
+      {% include "components/field.html" with f=form.status %}
     </div>
-    {% endif %}
-  {% endfor %}
+    <div class="at-col-6">
+      <div class="at-panel-header"><div><h2>Điều kiện đăng ký đồ án</h2></div></div>
+      {% include "components/field.html" with f=form.min_gpa %}
+      {% include "components/field.html" with f=form.max_failed_courses %}
+      {% include "components/field.html" with f=form.require_tuition_paid %}
+      <div class="at-panel-header at-mt-3"><div><h2>Quy trình đăng ký</h2></div></div>
+      {% include "components/field.html" with f=form.advisor_first %}
+      <div class="at-panel-header at-mt-3"><div><h2>Nộp báo cáo đồ án</h2></div></div>
+      {% include "components/field.html" with f=form.submit_deadline %}
+      {% include "components/field.html" with f=form.advisor_weight %}
+    </div>
+  </div>
   {% if chua_du %}
     <div class="at-panel-header at-mt-3"><div><h2>Chưa đủ điều kiện ({{ chua_du|length }} sinh viên)</h2></div></div>
     <ul class="at-mt-2">

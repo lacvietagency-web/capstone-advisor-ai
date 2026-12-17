@@ -1,0 +1,66 @@
+# Lịch sử phiên bản
+
+Các mốc trước 1.0.0 không gắn tag git; số phiên bản đặt theo mốc để tiện tra cứu. Chi tiết từng thay đổi xem `git log`.
+
+## 1.0.0 — 17/12/2026 (bản phát hành cuối)
+
+- Bản vá cuối 10 mục: báo SV mất giữ chỗ khi bộ giải phải bỏ giữ chỗ; Khoa gán tay ngoài điều kiện thì cảnh báo và ghi nhật ký; chặn hai hội đồng trùng phòng cùng giờ; trang chủ SV ẩn trạng thái duyệt nguyện vọng khi đã có kết quả chính thức; đếm SV đủ điều kiện chưa đăng ký; kiểm lại sức chứa và chỉ tiêu trước khi công bố; chỉ lưu kết quả ILP khi bộ giải trả Optimal; gán tay đúng phạm vi đợt; chấm bù M5 lưu phiên bản trọng số; sửa chú thích phân quyền.
+- Kiểm thử bảo mật: XSS, tải tệp lên, quyền tải bài về, CSRF (19 ca). Tệp slide được kiểm nội dung thật (PDF, PPT, PPTX), không chỉ đuôi tệp.
+- Sửa test kiểm trùng chập chờn khi chạy song song (mỗi lớp test một thư mục tạm riêng).
+
+## 0.9 — 15/12/2026: chịu tải và chạy thật
+
+- SQLite chế độ WAL, vector câu lưu đĩa dùng chung giữa các tiến trình, lọc điều kiện nhẹ hơn: 10.085 lượt truy cập trong 10 phút, 0 lỗi.
+- Chạy bằng gunicorn (nhiều tiến trình), tự phục vụ tệp tĩnh khi `SERVE_STATIC=1`.
+- Sửa 15 điểm soát giao diện ngày 14/12.
+
+## 0.8 — 13–14/12/2026: mở rộng nghiệp vụ
+
+- SV tự đề xuất đề tài; nộp bài theo phiên bản, GVHD duyệt; kiểm tra trùng nội dung (8-gram winnowing kiểu MOSS và Sentence-BERT theo đoạn) với kho đồ án khoá trước.
+- Hội đồng bảo vệ: tự xếp lịch tránh trùng thành viên, chấm điểm, chốt điểm; điểm hướng dẫn và điểm tổng kết.
+- Tiến độ theo mốc, bảo lưu, cảnh báo sớm SV có nguy cơ trễ, AI chấm sơ bộ bài nộp.
+- Tài liệu tham khảo, quản lý danh mục lĩnh vực và kỹ năng, quản lý người dùng, quên mật khẩu, xuất Excel.
+- Tách vai Quản trị hệ thống (4 vai: Quản trị, Khoa, Giảng viên, Sinh viên), bảng phân quyền tổng, tuỳ biến menu.
+- Cài như ứng dụng trên điện thoại (PWA), thông báo đẩy (Web Push), đợt "Đăng ký GVHD trước".
+- Sao lưu tự động hằng ngày và lệnh khôi phục; chấm sao gợi ý Top 5 và phiếu SUS trong hệ thống.
+- Nghiệm thu: 42 use case, biên bản 126 ca đạt.
+
+## 0.7 — 08/12/2026: điều kiện đăng ký
+
+- Điều kiện theo đợt: GPA tối thiểu, số môn nợ tối đa, hoàn thành học phí.
+- Soát hiển thị điện thoại và laptop; tên đợt không trùng.
+
+## 0.6 — 25/11/2026: giữ chỗ và thông báo
+
+- Phân công giữ chỗ cho đơn GV đã đồng ý (ILP và Greedy).
+- Thư thông báo, trang Cài đặt; GV nhập đề tài từ Excel; Khoa mở đợt trên giao diện.
+- M5 do Claude chấm sẵn (lệnh `cham_m5_claude`); tên sản phẩm "Đồ Án LV".
+
+## 0.5 — 17–18/11/2026: kho khoá trước thật và trợ lý ảo
+
+- Nạp kho đồ án khoá trước thật; hiệu chỉnh ngưỡng trùng đề tài trên kho thật (RQ4b).
+- Trợ lý ảo (chatbot RAG) phân quyền theo vai, luyện theo bộ kịch bản red-team.
+- Trang trình bày cho GVHD và nhận góp ý.
+
+## 0.4 — 22/10–03/11/2026: theo góp ý GVHD
+
+- Bỏ M2 (học lực) khỏi gợi ý; phát hiện đề tài trùng và tư vấn từ đề tài khoá trước.
+- RQ3b: so sánh 4 thuật toán phân bổ (Greedy, Gale-Shapley, GA, ILP).
+
+## 0.3 — 16–20/10/2026: nghiệm thu, bảo mật, hiệu năng
+
+- Ma trận phân quyền URL × vai, kiểm thử thuộc tính (Hypothesis) cho ILP/Greedy, biên bản 84 ca.
+- Django 5.2 LTS, chặn zip bomb khi nhập Excel, bỏ SECRET_KEY ghi cứng, công tắc `DJANGO_HTTPS=1`.
+- Sửa truy vấn N+1 trang Nguyện vọng (593 xuống 68 truy vấn ở 1.000 SV); số liệu Locust; trợ năng (axe 0 vi phạm).
+
+## 0.2 — 13–15/10/2026: giao diện ATLAS
+
+- Hệ giao diện ATLAS (một tệp `atlas.css`), menu trái, thanh đáy trên điện thoại, chế độ tối.
+- Nộp nguyện vọng hai bước (nháp, nộp, rút); đợt đã công bố chỉ đọc.
+
+## 0.1 — 02–08/10/2026: lõi hệ thống
+
+- Khung Django, dữ liệu nghiệp vụ, trang quản trị Khoa, dữ liệu demo.
+- Gợi ý đề tài hai giai đoạn: lọc cứng, M1 kỹ năng, M3 lĩnh vực, M4 ngữ nghĩa (embedding MiniLM), M5 LLM chấm theo rubric; trọng số AHP.
+- Phân công tối ưu ILP (PuLP) và Greedy; nhập Excel; thực nghiệm RQ1–RQ3.
+- Ruff và kiểm thử trong CI.

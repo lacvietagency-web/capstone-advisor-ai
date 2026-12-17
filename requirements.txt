@@ -2,7 +2,7 @@ Django>=5.2.17,<5.3   # 5.2 LTS; 5.1 hết hỗ trợ và có 8 lỗ hổng đã
 python-dotenv>=1.0
 PuLP>=2.9,<3
 numpy
-mysqlclient>=2.2 ; platform_system != "Windows"   # MySQL; trên Windows nếu cài lỗi thì dùng SQLite mặc định
+# mysqlclient>=2.2   # chỉ khi dùng MySQL (DB_ENGINE=mysql): cần libmysqlclient-dev + pkg-config rồi pip install mysqlclient
 sentence-transformers>=3.0
 torch>=2.2   # bản CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu
 openpyxl>=3.1

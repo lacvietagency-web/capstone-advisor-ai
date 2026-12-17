@@ -10,7 +10,16 @@
 <form class="at-panel" method="post" enctype="multipart/form-data" data-at-busy>
   {% csrf_token %}
   {% for e in form.non_field_errors %}<div class="at-error at-mb-2">{{ e }}</div>{% endfor %}
-  {% for f in form %}{% include "components/field.html" %}{% endfor %}
+  {% include "components/field.html" with f=form.title %}
+  <div class="at-grid">
+    <div class="at-col-6">{% include "components/field.html" with f=form.authors %}</div>
+    <div class="at-col-6">{% include "components/field.html" with f=form.year %}</div>
+  </div>
+  {% include "components/field.html" with f=form.kind %}
+  {% include "components/field.html" with f=form.url %}
+  {% include "components/field.html" with f=form.file %}
+  {% include "components/field.html" with f=form.fields %}
+  {% include "components/field.html" with f=form.note %}
   <div class="at-form-actions">
     {% if ref %}<button type="submit" name="action" value="xoa" class="btn btn-secondary" formnovalidate>{% include "components/icon.html" with name="trash-2" %}Xoá</button>{% endif %}
     <a class="btn btn-secondary" href="{% url 'reference_list' %}">Huỷ</a>

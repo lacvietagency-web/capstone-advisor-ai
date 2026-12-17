@@ -78,32 +78,34 @@
             </div>
           </div>
 
-          <div class="at-field">
-            <label class="form-label" for="{{ form.academic_title.id_for_label }}">Học hàm, học vị</label>
-            {{ form.academic_title }}
-            {% if form.academic_title.errors %}
-              <div class="at-error">{% for err in form.academic_title.errors %}{{ err }}{% endfor %}</div>
-            {% endif %}
-            <div class="form-text">Ví dụ: PGS.TS, TS., ThS.</div>
+          <div class="at-grid">
+            <div class="at-col-6 at-field">
+              <label class="form-label" for="{{ form.academic_title.id_for_label }}">Học hàm, học vị</label>
+              {{ form.academic_title }}
+              {% if form.academic_title.errors %}
+                <div class="at-error">{% for err in form.academic_title.errors %}{{ err }}{% endfor %}</div>
+              {% endif %}
+              <div class="form-text">Ví dụ: PGS.TS, TS., ThS.</div>
+            </div>
+
+            <div class="at-col-6 at-field">
+              <label class="form-label" for="{{ form.phone.id_for_label }}">Số điện thoại</label>
+              {{ form.phone }}
+              {% if form.phone.errors %}
+                <div class="at-error">{% for err in form.phone.errors %}{{ err }}{% endfor %}</div>
+              {% endif %}
+              {% if form.phone.help_text %}
+                <div class="form-text">{{ form.phone.help_text }}</div>
+              {% else %}
+                <div class="form-text">Chỉ Khoa và bạn thấy số này.</div>
+              {% endif %}
+            </div>
           </div>
 
           <div class="at-field">
             <label class="form-label" for="lecEmail">Email</label>
             <input type="email" id="lecEmail" class="form-control" value="{{ lecturer.user.email|default:'Chưa có email' }}" readonly disabled>
             <div class="form-text">Email hệ thống cấp, liên kết với tài khoản.</div>
-          </div>
-
-          <div class="at-field">
-            <label class="form-label" for="{{ form.phone.id_for_label }}">Số điện thoại</label>
-            {{ form.phone }}
-            {% if form.phone.errors %}
-              <div class="at-error">{% for err in form.phone.errors %}{{ err }}{% endfor %}</div>
-            {% endif %}
-            {% if form.phone.help_text %}
-              <div class="form-text">{{ form.phone.help_text }}</div>
-            {% else %}
-              <div class="form-text">Chỉ Khoa và bạn thấy số này.</div>
-            {% endif %}
           </div>
 
           <div class="at-field">

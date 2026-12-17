@@ -170,7 +170,7 @@ code { font-family: var(--at-font); font-size: 13px; font-weight: 600; color: va
   .at-topbar-context, .at-account-meta, .at-topbar .at-menu-btn { display: none; }
   .at-topbar .at-brand img { width: 28px; height: 28px; } .at-topbar .at-brand { font-size: 16px; }
   .at-canvas { padding: 16px var(--at-gutter) 24px; }
-  .at-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body:has(.at-bottomnav) .at-main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   body:has(.at-actionbar:not([hidden]), .pg-08 .save-bar) .at-bottomnav { display: none; }   /* trang có thanh Lưu cố định ở đáy: không chồng hai thanh */
   .at-page-actions { width: 100%; } .at-page-actions .btn { flex: 1 1 auto; }
   .at-breadcrumb > :not(:nth-last-child(2)) { display: none; } .at-breadcrumb > *::before { content: "‹" !important; margin-right: 6px; }

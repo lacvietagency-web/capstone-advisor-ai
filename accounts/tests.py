@@ -18,6 +18,8 @@ class RoleAccessTests(TestCase):
     def test_student_home(self):
         self.client.login(username="sv001", password="123456")
         r = self.client.get("/trang-chu/")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'id="tlFab"')
         self.assertContains(r, "Nguyện vọng của bạn")
         self.assertEqual(self.client.get("/quan-tri/").status_code, 302)
 

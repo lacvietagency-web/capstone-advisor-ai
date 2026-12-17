@@ -7,6 +7,31 @@
   var log = document.getElementById("tlLog"), form = document.getElementById("tlForm"), input = document.getElementById("tlInput");
   var chips = document.getElementById("tlChips"), csrf = root.querySelector("[name=csrfmiddlewaretoken]").value;
   var state = load(), busy = false, warmed = false;
+  var mobileQuery = window.matchMedia("(max-width: 767.98px)");
+  var lastScrollY = window.scrollY, scrollTicking = false;
+
+  function setFabScrollHidden(hidden) {
+    root.classList.toggle("tl-fab-scroll-hidden", hidden);
+  }
+  function updateFabOnScroll() {
+    var scrollY, atBottom;
+    scrollTicking = false;
+    if (!mobileQuery.matches || state.open) {
+      setFabScrollHidden(false);
+      lastScrollY = window.scrollY;
+      return;
+    }
+    scrollY = window.scrollY;
+    atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 1;
+    setFabScrollHidden(!atBottom && scrollY > lastScrollY && scrollY > 0);
+    lastScrollY = scrollY;
+  }
+  window.addEventListener("scroll", function () {
+    if (mobileQuery.matches && !scrollTicking) {
+      scrollTicking = true;
+      window.requestAnimationFrame(updateFabOnScroll);
+    }
+  }, { passive: true });
 
   function load() { try { return JSON.parse(sessionStorage.getItem(KEY)) || { open: false, msgs: [] }; } catch (e) { return { open: false, msgs: [] }; } }
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -58,6 +83,8 @@
   }
   function setOpen(open) {
     state.open = open; save(); panel.hidden = !open; fab.setAttribute("aria-expanded", open);
+    setFabScrollHidden(false);
+    lastScrollY = window.scrollY;
     root.classList.toggle("is-open", open);
     if (open) { input.focus(); log.scrollTop = log.scrollHeight; if (!warmed) { warmed = true; post({ warm: "1" }); } }
   }

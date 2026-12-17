@@ -1,5 +1,5 @@
 /* Trợ lý ảo — nút nổi + khung chat (templates/assistant/_widget.html). Chỉ dùng token ATLAS → tự theo chế độ Tối. */
-.tl-fab { position: fixed; right: 24px; bottom: 24px; z-index: 1060; display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 20px 0 6px; border: 0; border-radius: var(--at-radius-pill); background: var(--at-ai); color: var(--at-canvas); font: 600 14px/1 var(--at-font); box-shadow: var(--at-shadow-md); cursor: pointer; transition: transform var(--at-fast) var(--at-ease); }
+.tl-fab { position: fixed; right: 24px; bottom: 24px; z-index: 1060; display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 20px 0 6px; border: 0; border-radius: var(--at-radius-pill); background: var(--at-ai); color: var(--at-canvas); font: 600 14px/1 var(--at-font); box-shadow: var(--at-shadow-md); cursor: pointer; transition: opacity var(--at-fast) var(--at-ease), transform var(--at-fast) var(--at-ease); }
 .tl-fab::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 var(--at-ai); opacity: .55; animation: tl-ping 2.6s var(--at-ease) infinite; pointer-events: none; }
 .tl-fab-bot { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--at-ai-soft); }
 @keyframes tl-ping { 0% { box-shadow: 0 0 0 0 var(--at-ai); opacity: .5; } 80%, 100% { box-shadow: 0 0 0 14px var(--at-ai); opacity: 0; } }
@@ -60,7 +60,6 @@ a.tl-thumb:focus-visible { outline: 3px solid var(--at-focus-ring); outline-offs
 .tl-send:hover { background: var(--at-brand-hover); }
 .tl-note { margin: 0; padding: 0 14px 10px; background: var(--at-canvas); color: var(--at-ink-muted); font-size: 12px; }
 @media (max-width: 767.98px) {
-  .tl-fab { right: 16px; bottom: calc(var(--at-bottomnav-h) + env(safe-area-inset-bottom) + 12px); width: 56px; padding: 0; justify-content: center; }
   .tl-fab-label { display: none; }
   .tl-panel { right: 0; left: 0; bottom: 0; width: 100%; height: calc(100vh - var(--at-topbar-h)); border-radius: var(--at-radius-lg) var(--at-radius-lg) 0 0; }
 }
@@ -80,9 +79,15 @@ body.modal-open .tl, body:has(.offcanvas.show) .tl, body:has(.offcanvas.showing)
 body:has(.tl-fab) .at-canvas { padding-bottom: 72px; }                 /* nút cao 56 + cách đáy 24 */
 body:has(.tl-fab) .at-footer { padding-right: 104px; }                 /* 24 + 56 + 24 */
 @media (max-width: 767.98px) {
+  .tl-fab { right: 12px; bottom: calc(var(--at-bottomnav-h) + 12px + env(safe-area-inset-bottom)); width: 48px; height: 48px; padding: 0; justify-content: center; }
+  .tl-fab-bot, .tl-fab-bot .tl-bot-svg { width: 40px; height: 40px; }
+  .tl.tl-fab-scroll-hidden .tl-fab { opacity: 0; transform: translateY(16px); pointer-events: none; }
   body:has(.tl-fab) .at-canvas { padding-bottom: 24px; }
   body:has(.tl-fab) .at-footer { padding-right: var(--at-gutter); }
-  body:has(.tl-fab) .at-main { padding-bottom: calc(var(--at-bottomnav-h) + 84px + env(safe-area-inset-bottom)); }  /* thanh đáy + 12 + nút 56 + 16 */
+  body:has(.tl-fab) .at-main { padding-bottom: calc(var(--at-bottomnav-h) + 72px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+  .tl.tl-fab-scroll-hidden .tl-fab { transform: none; }
 }
 @media (min-width: 768px) and (max-width: 991.98px) {   /* máy tính bảng: trang Hồ sơ có thanh Lưu cố định ở đáy (56px) */
   .at-main:has(.pg-08 .save-bar) { padding-bottom: 64px; }   /* chân trang không nằm dưới thanh Lưu */

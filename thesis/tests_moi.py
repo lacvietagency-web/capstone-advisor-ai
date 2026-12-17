@@ -118,6 +118,21 @@ class HuongPhatTrienTests(TestCase):
         pdf = SimpleUploadedFile("bao-cao.pdf", b"%PDF-1.4 test", content_type="application/pdf")
         return Submission.objects.create(allocation=a, version=1, report=pdf)
 
+    def running_check(self, sub, minutes):
+        started = timezone.now() - timedelta(minutes=minutes)
+        Submission.objects.filter(pk=sub.pk).update(
+            check_status=Submission.Check.RUNNING,
+            check_started_at=started,
+        )
+        sub.refresh_from_db()
+        return started
+
+    def running_ai(self, sub, value):
+        review = {"running": value}
+        Submission.objects.filter(pk=sub.pk).update(ai_review=review)
+        sub.refresh_from_db()
+        return review
+
     def test_ai_cham_theo_trong_so_che_ten_va_goi_y_nhan_xet(self):
         a = self.allocs[0]
         sub = self.submission(a)
@@ -156,6 +171,99 @@ class HuongPhatTrienTests(TestCase):
         self.client.force_login(self.allocs[1].topic.lecturer.user)
         self.client.post(f"/bai-nop/{sub.pk}/", {"action": "ai-cham"})
         self.assertIn("error", Submission.objects.get(pk=sub.pk).ai_review)
+
+    # ------------------------------------------------------------ tự phục hồi việc nền
+    def test_trang_bai_nop_phuc_hoi_kiem_tra_treo_mot_lan(self):
+        a = self.allocs[0]
+        sub = self.submission(a)
+        started = self.running_check(sub, 20)
+        self.client.force_login(a.topic.lecturer.user)
+        with mock.patch.object(services, "_start_check_worker") as worker:
+            self.assertEqual(self.client.get(f"/bai-nop/{sub.pk}/").status_code, 200)
+            worker.assert_called_once_with(sub.pk)
+            current = Submission.objects.get(pk=sub.pk)
+            self.assertGreater(current.check_started_at, started)
+            self.assertEqual(services.recover_stale_submission(sub), 0)
+            worker.assert_called_once_with(sub.pk)
+
+    def test_kiem_tra_moi_chay_khong_bi_phuc_hoi(self):
+        a = self.allocs[0]
+        sub = self.submission(a)
+        started = self.running_check(sub, 2)
+        self.client.force_login(a.topic.lecturer.user)
+        with mock.patch.object(services, "_start_check_worker") as worker:
+            self.assertEqual(self.client.get(f"/bai-nop/{sub.pk}/").status_code, 200)
+        worker.assert_not_called()
+        self.assertEqual(Submission.objects.get(pk=sub.pk).check_started_at, started)
+
+    def test_ai_treo_duoc_phuc_hoi_mot_lan(self):
+        a = self.allocs[0]
+        sub = self.submission(a)
+        old_review = self.running_ai(sub, (timezone.now() - timedelta(minutes=20)).isoformat())
+        self.client.force_login(a.topic.lecturer.user)
+        with mock.patch.object(services, "_start_ai_review_worker") as worker:
+            self.assertEqual(self.client.get(f"/bai-nop/{sub.pk}/").status_code, 200)
+        worker.assert_called_once_with(sub.pk)
+        self.assertNotEqual(Submission.objects.get(pk=sub.pk).ai_review, old_review)
+
+    def test_ai_moi_chay_khong_bi_phuc_hoi(self):
+        a = self.allocs[0]
+        sub = self.submission(a)
+        review = self.running_ai(sub, (timezone.now() - timedelta(minutes=2)).isoformat())
+        self.client.force_login(a.topic.lecturer.user)
+        with mock.patch.object(services, "_start_ai_review_worker") as worker:
+            self.assertEqual(self.client.get(f"/bai-nop/{sub.pk}/").status_code, 200)
+        worker.assert_not_called()
+        self.assertEqual(Submission.objects.get(pk=sub.pk).ai_review, review)
+
+    def test_ai_co_timestamp_sai_van_mo_trang_va_phuc_hoi(self):
+        a = self.allocs[0]
+        sub = self.submission(a)
+        self.running_ai(sub, "khong-phai-thoi-gian")
+        self.client.force_login(a.topic.lecturer.user)
+        with mock.patch.object(services, "_start_ai_review_worker") as worker:
+            self.assertEqual(self.client.get(f"/bai-nop/{sub.pk}/").status_code, 200)
+        worker.assert_called_once_with(sub.pk)
+        self.assertNotEqual(Submission.objects.get(pk=sub.pk).ai_review["running"], "khong-phai-thoi-gian")
+
+    def test_bai_trai_quyen_khong_duoc_phuc_hoi(self):
+        sub = self.submission(self.allocs[0])
+        self.running_check(sub, 20)
+        self.client.force_login(self.allocs[1].student.user)
+        with mock.patch.object(services, "recover_stale_submission") as recover:
+            self.assertEqual(self.client.get(f"/bai-nop/{sub.pk}/").status_code, 403)
+        recover.assert_not_called()
+
+    def test_nhac_tien_do_phuc_hoi_viec_treo_va_van_gui_nhac(self):
+        old = self.submission(self.allocs[0])
+        recent = self.submission(self.allocs[1])
+        old_started = self.running_check(old, 20)
+        recent_started = self.running_check(recent, 2)
+        command = "thesis.management.commands.nhac_tien_do"
+        with (
+            mock.patch.object(services, "_start_check_worker") as worker,
+            mock.patch(f"{command}.remind_progress", return_value=3) as remind,
+            mock.patch(f"{command}.warn_high_risk", return_value=2) as warn,
+        ):
+            call_command("nhac_tien_do", stdout=io.StringIO())
+        worker.assert_called_once_with(old.pk)
+        remind.assert_called_once_with(days=3)
+        warn.assert_called_once_with()
+        old.refresh_from_db()
+        recent.refresh_from_db()
+        self.assertGreater(old.check_started_at, old_started)
+        self.assertEqual(recent.check_started_at, recent_started)
+
+    def test_nhac_tien_do_van_gui_nhac_khi_phuc_hoi_loi(self):
+        command = "thesis.management.commands.nhac_tien_do"
+        with (
+            mock.patch(f"{command}.recover_stale_jobs", side_effect=RuntimeError("loi")),
+            mock.patch(f"{command}.remind_progress", return_value=1) as remind,
+            mock.patch(f"{command}.warn_high_risk", return_value=1) as warn,
+        ):
+            call_command("nhac_tien_do", stdout=io.StringIO(), stderr=io.StringIO())
+        remind.assert_called_once_with(days=3)
+        warn.assert_called_once_with()
 
 
 @override_settings(MEDIA_ROOT=TMP, BACKUP_DIR=f"{TMP}/sao-luu-csdl", RECOMMEND_SEMANTIC=False, RECOMMEND_LLM=False)

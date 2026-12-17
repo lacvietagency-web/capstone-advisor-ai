@@ -10,7 +10,6 @@ from django.db.models import Prefetch
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
 
 from accounts.perms import can, require
 from allocate.models import Allocation
@@ -89,14 +88,6 @@ def _is_advisor(user, sub):
     return bool(lec and sub.allocation.topic and sub.allocation.topic.lecturer_id == lec.pk)
 
 
-def _ai_stale(sub):
-    """Đang chấm quá 5 phút (máy chủ khởi động lại giữa chừng) → cho bấm chấm lại."""
-    from datetime import datetime
-
-    started = sub.ai_review.get("running")
-    return bool(started) and (timezone.now() - datetime.fromisoformat(started)).total_seconds() > 300
-
-
 def _review_action(request, sub, advisor, approve):
     if not advisor:
         raise PermissionDenied("Chỉ giảng viên hướng dẫn duyệt bài.")
@@ -143,6 +134,7 @@ def submission_detail(request, pk):
     advisor = _is_advisor(request.user, sub)
     if request.method == "POST":
         return _submission_action(request, sub, advisor)
+    sv.recover_stale_submission(sub)
     sub.refresh_from_db()
     versions = sub.allocation.submissions.order_by("-version")
     return render(
@@ -158,7 +150,7 @@ def submission_detail(request, pk):
             "in_refs": sv.reference_of(sub),
             "ai": sub.ai_review if not request.user.is_student else None,
             "ai_comment": suggested_comment(sub.ai_review),
-            "ai_running": bool(sub.ai_review.get("running")) and not _ai_stale(sub),
+            "ai_running": bool(sub.ai_review.get("running")) and not sv.ai_is_stale(sub),
         },
     )
 

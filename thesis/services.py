@@ -2,13 +2,15 @@
 
 import gzip
 import threading
+from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from django.conf import settings
 from django.db import close_old_connections, transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 
 from accounts.notify import notify
 from accounts.perms import can
@@ -111,11 +113,15 @@ def create_submission(allocation, user, files, source_url="", note=""):
 def start_check(sub):
     """Kiểm tra trùng chạy nền (vài chục giây) — trang tự làm mới đến khi xong."""
     Submission.objects.filter(pk=sub.pk).update(check_status=Submission.Check.RUNNING, check_started_at=timezone.now())
+    _start_check_worker(sub.pk)
+
+
+def _start_check_worker(pk):
     if getattr(settings, "THESIS_CHECK_BACKGROUND", True):
         # ponytail: luồng nền trong tiến trình web — đủ cho vài chục bài/ngày; nhiều hơn thì dùng hàng đợi (Celery)
-        threading.Thread(target=_run_check_thread, args=(sub.pk,), daemon=True).start()
+        threading.Thread(target=_run_check_thread, args=(pk,), daemon=True).start()
     else:
-        run_check(sub.pk)
+        run_check(pk)
 
 
 def _run_check_thread(pk):
@@ -195,10 +201,14 @@ def run_ai_review(pk, text=None):
 def start_ai_review(sub):
     """GV bấm "AI chấm lại": chạy nền (AI trả lời 10–60 giây), trang tự làm mới đến khi xong."""
     Submission.objects.filter(pk=sub.pk).update(ai_review={"running": timezone.now().isoformat()})
+    _start_ai_review_worker(sub.pk)
+
+
+def _start_ai_review_worker(pk):
     if getattr(settings, "THESIS_CHECK_BACKGROUND", True):
-        threading.Thread(target=_ai_thread, args=(sub.pk,), daemon=True).start()
+        threading.Thread(target=_ai_thread, args=(pk,), daemon=True).start()
     else:
-        run_ai_review(sub.pk)
+        run_ai_review(pk)
 
 
 def _ai_thread(pk):
@@ -206,6 +216,69 @@ def _ai_thread(pk):
         run_ai_review(pk)
     finally:
         close_old_connections()
+
+
+def _ai_started_at(sub):
+    review = sub.ai_review
+    if not isinstance(review, dict) or "running" not in review:
+        return None, False
+    raw = review["running"]
+    if not isinstance(raw, str):
+        return None, True
+    started = parse_datetime(raw)
+    if started is None:
+        return None, True
+    if timezone.is_naive(started):
+        started = timezone.make_aware(started, timezone.get_current_timezone())
+    return started, True
+
+
+def ai_is_stale(sub):
+    """AI đang chạy quá ngưỡng, hoặc có dấu chạy nhưng thời gian hỏng."""
+    started, has_running = _ai_started_at(sub)
+    return has_running and (started is None or timezone.now() - started > timedelta(minutes=STALE_MINUTES))
+
+
+def recover_stale_submission(sub):
+    """Giành và chạy lại các việc nền bị treo của một bài nộp."""
+    now = timezone.now()
+    cutoff = now - timedelta(minutes=STALE_MINUTES)
+    recovered = 0
+    check_candidate = (
+        sub.check_status == Submission.Check.RUNNING
+        and sub.check_started_at is not None
+        and sub.check_started_at < cutoff
+    )
+    if check_candidate:
+        old_started = sub.check_started_at
+        updated = Submission.objects.filter(
+            pk=sub.pk,
+            check_status=Submission.Check.RUNNING,
+            check_started_at=old_started,
+        ).update(check_started_at=now)
+        if updated == 1:
+            _start_check_worker(sub.pk)
+            recovered += 1
+
+    # Khi kiểm tra trùng đang chạy, luồng đó sẽ tự nối tiếp AI.
+    if sub.check_status != Submission.Check.RUNNING and ai_is_stale(sub):
+        old_review = sub.ai_review
+        updated = Submission.objects.filter(pk=sub.pk, ai_review=old_review).update(
+            ai_review={"running": now.isoformat()}
+        )
+        if updated == 1:
+            _start_ai_review_worker(sub.pk)
+            recovered += 1
+    return recovered
+
+
+def recover_stale_jobs():
+    """Quét và phục hồi mọi việc nền có khả năng bị treo."""
+    cutoff = timezone.now() - timedelta(minutes=STALE_MINUTES)
+    candidates = Submission.objects.filter(
+        Q(check_status=Submission.Check.RUNNING, check_started_at__lt=cutoff) | Q(ai_review__has_key="running")
+    )
+    return sum(recover_stale_submission(sub) for sub in candidates.iterator())
 
 
 def reference_texts():

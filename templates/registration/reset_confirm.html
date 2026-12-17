@@ -1,21 +1,50 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load static %}
 {% block title %}Đặt mật khẩu mới — Đồ Án LV{% endblock %}
-{% block canvas_class %}at-canvas--narrow{% endblock %}
-{% block content %}
-<header class="at-page-header"><div><h1>Đặt mật khẩu mới</h1></div></header>
-{% if validlink %}
-  <form class="at-panel" method="post" data-at-busy>
-    {% csrf_token %}
-    <div class="at-field"><label class="form-label at-required" for="id_new_password1">Mật khẩu mới</label>
-      <input class="form-control" type="password" name="new_password1" id="id_new_password1" autocomplete="new-password" required>
-      {% for e in form.new_password1.errors %}<div class="at-error">{{ e }}</div>{% endfor %}</div>
-    <div class="at-field"><label class="form-label at-required" for="id_new_password2">Nhập lại mật khẩu mới</label>
-      <input class="form-control" type="password" name="new_password2" id="id_new_password2" autocomplete="new-password" required>
-      {% for e in form.new_password2.errors %}<div class="at-error">{{ e }}</div>{% endfor %}</div>
-    <div class="at-form-actions"><button type="submit" class="btn btn-primary">Lưu mật khẩu</button></div>
-  </form>
-{% else %}
-  {% include "components/note.html" with kind="warning" icon="triangle-alert" title="Liên kết không còn dùng được" text="Liên kết đã dùng rồi hoặc đã hết hạn. Hãy yêu cầu gửi liên kết mới." %}
-  <p class="at-mt-4"><a href="{% url 'password_reset' %}">Gửi lại liên kết</a></p>
-{% endif %}
+{% block body %}
+<div class="pg-01">
+  <main class="pg-01-main at-auth" id="main">
+    <section class="pg-01-brand-panel at-auth-brand" aria-label="Giới thiệu hệ thống">
+      <div class="pg-01-brand-header">
+        <div class="pg-01-brand-logo">{% include "components/logo.html" %}</div>
+        <div class="pg-01-brand-meta"><span class="pg-01-brand-name">Đồ Án LV</span><span class="pg-01-brand-sub">Tư vấn và phân công đề tài</span></div>
+      </div>
+      <div class="pg-01-intro">
+        <h1 class="pg-01-hero-title">Đồ Án LV</h1>
+        <p class="pg-01-hero-desc">Hệ thống tư vấn và phân công đề tài tốt nghiệp bằng AI.</p>
+        <ul class="pg-01-features" aria-label="Tính năng chính của hệ thống">
+          <li class="pg-01-feature-item"><span class="pg-01-feature-icon" aria-hidden="true">{% include "components/icon.html" with name="file-search" size=24 %}</span><div class="pg-01-feature-body"><strong class="pg-01-feature-title">Gợi ý Top 5 đề tài phù hợp</strong><p class="pg-01-feature-desc">Sử dụng AI để đề xuất đề tài phù hợp với năng lực và nguyện vọng của sinh viên.</p></div></li>
+          <li class="pg-01-feature-item"><span class="pg-01-feature-icon" aria-hidden="true">{% include "components/icon.html" with name="chart-no-axes-column" size=24 %}</span><div class="pg-01-feature-body"><strong class="pg-01-feature-title">Giải thích 4 tiêu chí M1, M3, M4, M5</strong><p class="pg-01-feature-desc">Hiển thị lý do và yếu tố đánh giá cho từng đề tài được gợi ý.</p></div></li>
+          <li class="pg-01-feature-item"><span class="pg-01-feature-icon" aria-hidden="true">{% include "components/icon.html" with name="network" size=24 %}</span><div class="pg-01-feature-body"><strong class="pg-01-feature-title">Phân công tối ưu cho Khoa bằng ILP</strong><p class="pg-01-feature-desc">Tự động phân công đề tài và giảng viên dựa trên ràng buộc và nguồn lực thực tế.</p></div></li>
+        </ul>
+      </div>
+      <div class="pg-01-decor-bottom" aria-hidden="true"><img src="{% static 'brand/login-decor-bottom.svg' %}" alt="" class="pg-01-decor-img"></div>
+    </section>
+    <section class="pg-01-form-panel at-auth-form" aria-label="Đặt mật khẩu mới">
+      <div class="pg-01-forms-wrapper">
+        <div class="pg-01-mobile-brand">
+          <div class="pg-01-brand-logo">{% include "components/logo.html" %}</div>
+          <div class="pg-01-mobile-meta"><span class="pg-01-mobile-name">Đồ Án LV</span><span class="pg-01-mobile-sub">Tư vấn và phân công đề tài</span></div>
+        </div>
+        <div class="pg-01-card pg-01-card--login">
+          <h1 class="pg-01-card-title">Đặt mật khẩu mới</h1>
+          {% if validlink %}
+            <form method="post" data-at-busy>
+              {% csrf_token %}
+              <div class="at-field"><label class="form-label at-required" for="id_new_password1">Mật khẩu mới</label>
+                <input class="form-control" type="password" name="new_password1" id="id_new_password1" autocomplete="new-password" required>
+                {% for e in form.new_password1.errors %}<div class="at-error">{{ e }}</div>{% endfor %}</div>
+              <div class="at-field"><label class="form-label at-required" for="id_new_password2">Nhập lại mật khẩu mới</label>
+                <input class="form-control" type="password" name="new_password2" id="id_new_password2" autocomplete="new-password" required>
+                {% for e in form.new_password2.errors %}<div class="at-error">{{ e }}</div>{% endfor %}</div>
+              <div class="at-form-actions"><button type="submit" class="btn btn-primary">Lưu mật khẩu</button></div>
+            </form>
+          {% else %}
+            {% include "components/note.html" with kind="warning" icon="triangle-alert" title="Liên kết không còn dùng được" text="Liên kết đã dùng rồi hoặc đã hết hạn. Hãy yêu cầu gửi liên kết mới." %}
+            <p class="at-mt-4 at-mb-0"><a href="{% url 'password_reset' %}">Gửi lại liên kết</a></p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
 {% endblock %}

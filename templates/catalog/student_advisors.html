@@ -10,7 +10,9 @@
   {% if accepted %}<div class="at-page-actions"><a class="btn btn-primary" href="{% url 'student_preferences' %}">{% include "components/icon.html" with name="bookmark" %}Chọn nguyện vọng</a></div>{% endif %}
 </header>
 {% if off %}
-  {% url 'student_preferences' as u %}{% include "components/empty.html" with title="Đợt hiện tại không cần đăng ký GVHD trước" desc="Bạn chọn thẳng đề tài ở mục Nguyện vọng; chọn đề tài là chọn luôn giảng viên." primary_url=u primary_label="Nguyện vọng" %}
+  <section class="at-panel at-empty-panel">
+    {% url 'student_preferences' as u %}{% include "components/empty.html" with title="Đợt hiện tại không cần đăng ký GVHD trước" desc="Bạn chọn thẳng đề tài ở mục Nguyện vọng; chọn đề tài là chọn luôn giảng viên." primary_url=u primary_label="Nguyện vọng" %}
+  </section>
 {% else %}
 <div class="at-grid">
   <div class="at-col-7 at-stack">

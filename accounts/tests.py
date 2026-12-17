@@ -49,6 +49,19 @@ class RoleAccessTests(TestCase):
         self.assertEqual(u.get_full_name(), "Trịnh Hoàng Thành")
 
 
+class PublicPageLayoutTests(TestCase):
+    def test_guest_can_view_password_reset_and_pwa_install_pages(self):
+        for url, text in (
+            ("/quen-mat-khau/", "Quên mật khẩu"),
+            ("/cai-app/", "Cài app Đồ Án LV"),
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, text)
+                self.assertContains(response, 'class="pg-01"')
+
+
 class PasswordChangeTests(TestCase):
     """Kiểm thử tính năng đổi mật khẩu (UC03):
 

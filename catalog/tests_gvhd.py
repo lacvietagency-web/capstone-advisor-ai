@@ -60,7 +60,10 @@ class AdvisorFirstTests(TestCase):
         self.client.login(username="sv001", password="123456")
         self.assertNotIn("Đăng ký GVHD", self._nav(self.client.get("/trang-chu/")))
         self.assertIsNone(accepted_lecturer_ids(self.st, RegistrationPeriod.objects.get()))
-        self.assertTrue(self.client.get("/dang-ky-gvhd/").context["off"])
+        response = self.client.get("/dang-ky-gvhd/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["off"])
+        self.assertContains(response, 'class="at-panel at-empty-panel"')
 
     def test_dien_thoai_moi_vai_deu_mo_duoc_menu_day_du(self):
         """Thanh dưới trên điện thoại chỉ có vài mục: mọi vai phải có nút "Thêm" mở ngăn kéo menu (lỗi 14/12)."""

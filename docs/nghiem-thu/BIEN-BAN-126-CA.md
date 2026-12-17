@@ -1,6 +1,6 @@
 # Biên bản thực hiện 126 ca kiểm thử — Đồ Án LV
 
-Ngày chạy: 13/12/2026 21:28. Nguồn: chạy lại 158 test tự động được ánh xạ (lỗi: 0) + kết quả trình duyệt (389 mục). Tổng hợp: Đạt 126.
+Ngày chạy: 18/12/2026 00:12. Nguồn: chạy lại 158 test tự động được ánh xạ (lỗi: 0) + kết quả trình duyệt (256 mục). Tổng hợp: Đạt 126.
 
 | Mã | Ca | Kết quả | Bằng chứng |
 |---|---|---|---|
@@ -121,7 +121,7 @@ Ngày chạy: 13/12/2026 21:28. Nguồn: chạy lại 158 test tự động đư
 | T31 | Xuất Excel Phân công, Thống kê, Người dùng | Đạt | 1 test tự động |
 | T32 | Quên mật khẩu: nhập email, mở liên kết trong thư, đặt mật khẩu mới | Đạt | 1 test tự động |
 | T33 | Sửa đợt với hạn nộp báo cáo trước ngày đóng đăng ký | Đạt | 1 test tự động |
-| T34 | Các trang mới (13/12 và 14/12) trên Chromium, Firefox, WebKit (Safari giả lập), ở 390, 768 | Đạt | Trình duyệt: chromium 144/144 đạt; firefox 144/144 đạt; webkit 75/75 đạt |
+| T34 | Các trang mới (13/12 và 14/12) trên Chromium, Firefox, WebKit (Safari giả lập), ở 390, 768 | Đạt | Trình duyệt: chromium 78/78 đạt; firefox 78/78 đạt; webkit 75/75 đạt |
 | T35 | GV xoá đề tài chưa ai đăng ký / đã có đăng ký / của GV khác; Khoa xoá đợt tạo nhầm / đợt đ | Đạt | 1 test tự động |
 | T36 | Mở /manifest.webmanifest, /sw.js, /offline/, /cai-app/ (chưa đăng nhập); trang chủ sau đăn | Đạt | 1 test tự động |
 | T37 | Cài đặt → bật thông báo với địa chỉ nội bộ, địa chỉ http, địa chỉ máy chủ đẩy Apple; gửi m | Đạt | 1 test tự động |

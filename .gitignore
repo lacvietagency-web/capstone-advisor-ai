@@ -31,3 +31,6 @@ sao-luu/
 
 # Bộ đệm vector câu dùng chung giữa các tiến trình (settings.CACHES["vectors"])
 .cache/
+
+# bản sao CSDL do script nghiệm thu dựng (có dữ liệu người dùng): không đưa lên repo
+docs/nghiem-thu/**/*.sqlite3

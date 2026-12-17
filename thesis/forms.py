@@ -7,6 +7,12 @@ from .models import Council, CouncilMember, Milestone, ProgressReport
 
 MB = 1024 * 1024
 
+SLIDE_MAGIC = {
+    "pdf": (b"%PDF",),
+    "ppt": (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",),
+    "pptx": (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08"),
+}
+
 
 def _check_file(f, exts, max_mb, magic=None):
     if not f:
@@ -17,9 +23,10 @@ def _check_file(f, exts, max_mb, magic=None):
     if f.size > max_mb * MB:
         raise forms.ValidationError(f"Tệp quá {max_mb} MB.")
     if magic:
-        head = f.read(len(magic))
+        signatures = (magic,) if isinstance(magic, bytes) else magic[ext]
+        head = f.read(max(len(signature) for signature in signatures))
         f.seek(0)
-        if head != magic:
+        if not any(head.startswith(signature) for signature in signatures):
             raise forms.ValidationError("Nội dung tệp không đúng định dạng (đổi đuôi tệp không được).")
     return f
 
@@ -43,7 +50,7 @@ class SubmissionForm(AtlasForm, forms.Form):
         return _check_file(self.cleaned_data["report"], ["pdf"], 30, magic=b"%PDF")
 
     def clean_slides(self):
-        return _check_file(self.cleaned_data.get("slides"), ["pdf", "pptx", "ppt"], 30)
+        return _check_file(self.cleaned_data.get("slides"), ["pdf", "pptx", "ppt"], 30, magic=SLIDE_MAGIC)
 
     def clean_source(self):
         return _check_file(self.cleaned_data.get("source"), ["zip"], 50, magic=b"PK")

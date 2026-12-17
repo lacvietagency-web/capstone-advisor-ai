@@ -731,7 +731,7 @@
   .pg-14 .at-toolbar .at-toolbar-action,
   .pg-14 .at-toolbar .btn-primary {
     width: 100%;
-    flex: 1 1 100%;
+    flex: 0 0 auto;   /* thanh xếp dọc: flex-basis % thành chiều cao (QA 18/12) */
   }
 }
 
@@ -1868,7 +1868,9 @@
    bảng giữ bề rộng tối thiểu và cuộn ngang trong khung thay vì tiêu đề cột đè nhau */
 @media (max-width: 1199.98px) {
   .pg-14 .at-toolbar { height: auto; flex-wrap: wrap; }
-  .pg-14 .at-toolbar .at-search { flex: 1 1 240px; }
   .pg-14 .at-table-wrap { overflow-x: auto; }
   .pg-14 .at-table { min-width: 940px; }
+}
+@media (min-width: 768px) and (max-width: 1199.98px) {   /* chỉ máy tính bảng: ở điện thoại thanh xếp dọc, basis 240px thành chiều cao (QA 18/12) */
+  .pg-14 .at-toolbar .at-search { flex: 1 1 240px; }
 }

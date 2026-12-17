@@ -7,6 +7,7 @@ Các mốc trước 1.0.0 không gắn tag git; số phiên bản đặt theo m�
 - Bản vá cuối 10 mục: báo SV mất giữ chỗ khi bộ giải phải bỏ giữ chỗ; Khoa gán tay ngoài điều kiện thì cảnh báo và ghi nhật ký; chặn hai hội đồng trùng phòng cùng giờ; trang chủ SV ẩn trạng thái duyệt nguyện vọng khi đã có kết quả chính thức; đếm SV đủ điều kiện chưa đăng ký; kiểm lại sức chứa và chỉ tiêu trước khi công bố; chỉ lưu kết quả ILP khi bộ giải trả Optimal; gán tay đúng phạm vi đợt; chấm bù M5 lưu phiên bản trọng số; sửa chú thích phân quyền.
 - Kiểm thử bảo mật: XSS, tải tệp lên, quyền tải bài về, CSRF (19 ca). Tệp slide được kiểm nội dung thật (PDF, PPT, PPTX), không chỉ đuôi tệp.
 - Sửa test kiểm trùng chập chờn khi chạy song song (mỗi lớp test một thư mục tạm riêng).
+- Nghiệm thu lại trên bản cuối (18/12): biên bản 126/126 ca đạt (`docs/nghiem-thu/BIEN-BAN-126-CA.md`), trình duyệt Chromium, Firefox, WebKit; axe 0 vi phạm.
 - Kiểm thử xuyên suốt vòng đời đồ án qua 4 vai, và kiểm thử lỗi biên: đợt không ai đăng ký thì không phân công, không công bố lại đợt đã công bố, chặn trùng phòng hoặc trùng giảng viên ngay khi tạo hay sửa hội đồng.
 - Kiểm trùng và AI chấm sơ bộ không còn kẹt mãi khi máy chủ khởi động lại: việc chạy quá 15 phút được chạy lại (khi mở trang bài nộp và khi chạy lệnh nhắc tiến độ hằng ngày).
 - Khoa gán tay: kiểm sức chứa và ghi kết quả trong cùng một giao dịch.

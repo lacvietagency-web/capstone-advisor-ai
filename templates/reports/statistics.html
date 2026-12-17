@@ -456,20 +456,12 @@
     var cTopic = document.getElementById("chartTopic");
     if (cTopic && data.topics) {
       var tLabels = data.topics.labels;
-      if (window.matchMedia("(max-width: 767.98px)").matches) {   // điện thoại: tên đề tài dài đè lên nhau → tối đa 2 dòng ngắn (tên đủ ở bảng bên dưới)
-        var n = Math.max(6, Math.floor(cTopic.parentNode.clientWidth / Math.max(1, tLabels.length) / 6.5));
-        tLabels = tLabels.map(function (l) {
-          var words = (Array.isArray(l) ? l.join(" ") : String(l)).split(/\s+/), lines = [""], i;
-          for (i = 0; i < words.length; i++) {
-            var cur = lines[lines.length - 1], next = cur ? cur + " " + words[i] : words[i];
-            if (next.length <= n || !cur) lines[lines.length - 1] = next;
-            else if (lines.length < 2) lines.push(words[i]);
-            else { lines[1] = lines[1].slice(0, n - 1) + "…"; break; }
-          }
-          lines = lines.map(function (x) { return x.length > n ? x.slice(0, n - 1) + "…" : x; });
-          return lines;
-        });
-      }
+      var topicLabelLimit = window.matchMedia("(max-width: 767.98px)").matches ? 24 : 40;
+      tLabels = tLabels.map(function (label) {
+        label = Array.isArray(label) ? label.join(" ") : String(label);
+        return label.length > topicLabelLimit ? label.slice(0, topicLabelLimit - 1) + "…" : label;
+      });
+      cTopic.parentNode.style.height = Math.max(240, tLabels.length * 28) + "px";
       cTopic.dataset.atChart = JSON.stringify({
         type: "bar",
         data: {
@@ -488,13 +480,14 @@
           ]
         },
         options: {
+          indexAxis: "y",
           scales: {
-            y: {
+            x: {
               beginAtZero: true,
               grace: "12%",
               ticks: { precision: 0 }
             },
-            x: { ticks: { maxRotation: 0, autoSkip: false, font: { size: 11 } } }
+            y: { ticks: { font: { size: 11 } } }
           }
         }
       });

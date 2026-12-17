@@ -58,6 +58,7 @@ def score_preferences(student):
     if not getattr(settings, "RECOMMEND_LLM", True):
         return
     weights = get_active_weights()
+    weights_version = get_active_weights_version()
     chosen = Preference.objects.filter(student=student).values_list("topic_id", flat=True)
     for rec in Recommendation.objects.filter(student=student, topic_id__in=chosen, m5_llm__isnull=True):
         res = score_pair(student, rec.topic)
@@ -74,7 +75,8 @@ def score_preferences(student):
         )
         rec.m5_llm, rec.final_score = res.total, c.final(weights)
         rec.reason = f"{res.reason} {rec.reason}".strip()
-        rec.save(update_fields=["m5_llm", "final_score", "reason"])
+        rec.weights_version = weights_version
+        rec.save(update_fields=["m5_llm", "final_score", "reason", "weights_version"])
 
 
 def refresh_student(student, topics=None, top=5, semantic=None, llm=None, top_k=15):

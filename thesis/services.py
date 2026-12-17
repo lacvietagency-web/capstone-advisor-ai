@@ -390,6 +390,9 @@ def publish_block_reasons(council):
     same_day = Council.objects.filter(date=council.date).exclude(pk=council.pk)
     for other in same_day:
         if other.start_time < end and start < other.end_time():
+            room = council.room.strip()
+            if room and room.casefold() == other.room.strip().casefold():
+                why.append(f"Phòng {room} trùng giờ với {other.name} ({other.start_time:%H:%M}).")
             both = set(council.members.values_list("lecturer_id", flat=True)) & set(
                 other.members.values_list("lecturer_id", flat=True)
             )

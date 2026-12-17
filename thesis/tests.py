@@ -222,6 +222,26 @@ class ThesisFlowTests(TestCase):
             self.client.get(f"/khoa/hoi-dong/{c.pk}/?xuat=xlsx")["Content-Type"][:28], "application/vnd.openxmlforma"
         )
 
+    def test_room_clash_only_for_normalized_nonempty_room_and_overlapping_time(self):
+        current = Council.objects.create(
+            period=self.period, name="HĐ gốc", room=" P1 ", date=date(2026, 12, 20), start_time=time(7, 30)
+        )
+        services.add_defense(current, self.allocs[0])
+
+        def room_reasons(name, room, start, allocation):
+            other = Council.objects.create(
+                period=self.period, name=name, room=room, date=current.date, start_time=start
+            )
+            services.add_defense(other, allocation)
+            reasons = [reason for reason in services.publish_block_reasons(current) if reason.startswith("Phòng ")]
+            other.delete()
+            return reasons
+
+        self.assertTrue(room_reasons("HĐ cùng phòng", "p1", time(7, 45), self.allocs[1]))
+        self.assertFalse(room_reasons("HĐ khác giờ", "P1", time(8, 0), self.allocs[1]))
+        self.assertFalse(room_reasons("HĐ khác phòng", "P2", time(7, 45), self.allocs[1]))
+        self.assertFalse(room_reasons("HĐ phòng trống", "   ", time(7, 45), self.allocs[1]))
+
     def test_advisor_cannot_sit_with_own_student_and_time_clash(self):
         self._approve_all()
         a = self.allocs[0]

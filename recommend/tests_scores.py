@@ -5,7 +5,7 @@ from django.test import TestCase, override_settings
 
 from catalog.models import Preference, RegistrationPeriod, Student
 from recommend.llm import FakeLLMProvider
-from recommend.models import Recommendation
+from recommend.models import Recommendation, WeightSet
 from recommend.services import refresh_student, score_preferences
 
 
@@ -57,3 +57,27 @@ class PreferenceM5Tests(TestCase):
         score_preferences(self.st)
         rec.refresh_from_db()
         self.assertIsNotNone(rec.m5_llm)
+
+    def test_m5_backfill_records_the_weights_version_used(self):
+        rec = None
+        for student in Student.objects.order_by("pk"):
+            refresh_student(student, top_k=1)
+            rec = Recommendation.objects.filter(student=student, m5_llm__isnull=True).first()
+            if rec:
+                self.st = student
+                break
+        self.assertIsNotNone(rec)
+        WeightSet.objects.create(
+            name="weights-m5",
+            weights={"skill": 0.4, "field": 0.1, "semantic": 0.2, "llm": 0.3},
+            matrix=[[1, 1, 1, 1] for _ in range(4)],
+            cr=0,
+            is_active=True,
+        )
+        Preference.objects.filter(student=self.st).delete()
+        Preference.objects.create(student=self.st, topic=rec.topic, period=RegistrationPeriod.objects.first(), rank=1)
+
+        score_preferences(self.st)
+
+        rec.refresh_from_db()
+        self.assertEqual(rec.weights_version, "weights-m5")

@@ -290,9 +290,11 @@
                 <div class="pg-07-nv-head">
                   <span class="pg-07-nv-chip">NV{{ p.rank }}</span>
                   <a href="{% url 'topic_detail' p.topic.pk %}" class="pg-07-nv-title">{{ p.topic.title }}</a>
-                  <div class="pg-07-nv-status">
-                    {% include "components/status.html" with status=p.status label=p.get_status_display %}
-                  </div>
+                  {% if not allocation_result.is_published or allocation_result.allocation.status != "OFFICIAL" %}
+                    <div class="pg-07-nv-status">
+                      {% include "components/status.html" with status=p.status label=p.get_status_display %}
+                    </div>
+                  {% endif %}
                 </div>
                 {% if p.topic.lecturer %}
                   <div class="pg-07-nv-gv">

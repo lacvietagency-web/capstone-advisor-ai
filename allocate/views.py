@@ -29,7 +29,7 @@ ALLOCATIONS_PER_PAGE = 20  # bảng phân công: 100+ SV một trang là không 
 
 
 def _check_faculty_admin(user):
-    """Kiểm tra quyền truy cập: chỉ tài khoản Khoa hoặc Superuser được phép."""
+    """Kiểm tra quyền truy cập: Khoa hoặc người được cấp quyền Phân công; Quản trị không có quyền nghiệp vụ."""
     if not can(user, "phan_cong"):  # Khoa, hoặc người được cấp quyền Phân công
         raise PermissionDenied("Chỉ tài khoản Khoa mới có quyền truy cập trang này.")
 
@@ -42,17 +42,31 @@ def _handle_run(request, period, algorithm):
     messages.success(
         request,
         f"Đã chạy phân công {algorithm} cho đợt '{period.name}'. "
-        f"Tỉ lệ xếp: {m['assigned_rate']:.1%}, Điểm TB: {m['avg_match']:.1f}.",
+        f"Tỉ lệ xếp: {m['assigned_rate']:.1%}, Điểm TB: {m['avg_match']:.1f}. "
+        f"Chưa đăng ký: {m['unregistered_count']}.",
     )
+    if res["lost_locks"]:
+        messages.warning(request, f"Mất giữ chỗ: {', '.join(res['lost_locks'])}")
     return redirect(f"/khoa/phan-cong/?period_id={period.pk}")
 
 
 def _handle_manual(request, period):
     """Xử lý Khoa chỉnh tay gán đề tài cho sinh viên (Pha 2)."""
-    student = get_object_or_404(Student, pk=int_param(request.POST.get("student_id"), 0))  # chữ / rỗng → 404
+    allocation = get_object_or_404(
+        Allocation.objects.select_related("student"),
+        period=period,
+        student_id=int_param(request.POST.get("student_id"), 0),
+    )
+    student = allocation.student
     topic_id = request.POST.get("topic_id")
-    topic = get_object_or_404(Topic, pk=int_param(topic_id, 0)) if topic_id and topic_id != "none" else None
-    manual_assign(period, student, topic, user=request.user)
+    topic = (
+        get_object_or_404(Topic, pk=int_param(topic_id, 0), status=Topic.Status.OPEN)
+        if topic_id and topic_id != "none"
+        else None
+    )
+    allocation = manual_assign(period, student, topic, user=request.user)
+    if allocation.assignment_warnings:
+        messages.warning(request, f"Gán ngoại lệ, chưa đạt: {', '.join(allocation.assignment_warnings)}")
     action_text = f"vào đề tài '{topic.title}'" if topic else "thành chưa xếp"
     messages.success(request, f"Đã cập nhật phân công cho sinh viên {student.student_code} {action_text}.")
     return redirect(f"/khoa/phan-cong/?period_id={period.pk}")
@@ -172,11 +186,11 @@ def allocation_dashboard(request):
                 return _handle_run(request, period, "GREEDY")
             if action == "manual_assign":
                 return _handle_manual(request, period)
+            if action == "publish":
+                return _handle_publish(request, period)
         except ValueError as e:  # PublishedPeriodError, đề tài/GV đã đủ chỗ khi xếp tay
             messages.error(request, str(e))
             return redirect(f"/khoa/phan-cong/?period_id={period.pk}")
-        if action == "publish":
-            return _handle_publish(request, period)
 
     if period and request.GET.get("xuat") == "xlsx":
         return _allocation_xlsx(period)

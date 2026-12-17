@@ -15,7 +15,7 @@ from django.db import transaction
 
 from accounts.notify import notify
 from catalog.models import AuditLog, Lecturer, Preference, RegistrationPeriod, Student, Topic
-from recommend.engine import DEFAULT_WEIGHTS, Profile, eligible, score_student
+from recommend.engine import DEFAULT_WEIGHTS, Profile, eligibility_reasons, eligible, score_student
 from recommend.models import Recommendation
 
 from .models import Allocation
@@ -139,6 +139,9 @@ def run_allocation(period: RegistrationPeriod, algorithm: str = "ILP", user=None
         students_qs = Student.objects.all()
     # SV chưa đạt điều kiện đăng ký của đợt (GPA, nợ môn, học phí) không được xếp — dữ liệu có thể đổi sau khi nộp
     students = [s for s in students_qs.select_related("user") if not period.unmet_conditions(s)]
+    eligible_students = [s for s in Student.objects.all() if not period.unmet_conditions(s)]
+    registered_ids = set(Preference.objects.filter(period=period, submitted=True).values_list("student_id", flat=True))
+    unregistered_count = sum(s.pk not in registered_ids for s in eligible_students)
 
     prefs, scores, cap, owner, quota, gpa = _prepare_solver_data(period, students)
 
@@ -150,9 +153,12 @@ def run_allocation(period: RegistrationPeriod, algorithm: str = "ILP", user=None
     else:
         assign = solve_greedy(prefs, scores, cap, owner, quota, gpa, locked=locked)
     elapsed_time = round(time.perf_counter() - t0, 3)
+    student_codes = {s.pk: s.student_code for s in students}
+    lost_locks = sorted(student_codes[sid] for sid, topic_id in locked.items() if assign.get(sid) != topic_id)
 
     metrics_result = calculate_metrics(assign, prefs, scores, cap, owner, quota, ranks=ranks)
     metrics_result["elapsed_time"] = elapsed_time
+    metrics_result["unregistered_count"] = unregistered_count
 
     _save_allocation_results(period, students, assign, prefs, scores, algorithm)
 
@@ -161,10 +167,15 @@ def run_allocation(period: RegistrationPeriod, algorithm: str = "ILP", user=None
         action="run_allocation",
         entity="RegistrationPeriod",
         entity_id=str(period.pk),
-        detail={"algorithm": algorithm, "metrics": metrics_result},
+        detail={"algorithm": algorithm, "metrics": metrics_result, "lost_locks": lost_locks},
     )
 
-    return {"assign": assign, "metrics": metrics_result, "elapsed_time": elapsed_time}
+    return {
+        "assign": assign,
+        "metrics": metrics_result,
+        "elapsed_time": elapsed_time,
+        "lost_locks": lost_locks,
+    }
 
 
 def calculate_period_metrics(period: RegistrationPeriod) -> dict:
@@ -251,11 +262,23 @@ def get_phase2_suggestions(period: RegistrationPeriod, student: Student) -> list
     return suggestions
 
 
+def _manual_assignment_warnings(period, student, topic):
+    """Các điều kiện bị bỏ qua khi Khoa chủ động gán ngoại lệ."""
+    if topic is None:
+        return []
+    warnings = list(period.unmet_conditions(student))
+    warnings.extend(
+        condition["label"] for condition in eligibility_reasons(Profile(student), topic) if not condition["ok"]
+    )
+    return warnings
+
+
 def manual_assign(period: RegistrationPeriod, student: Student, topic: Topic | None, user=None) -> Allocation:
     """Khoa gán thủ công một đề tài cho sinh viên (Pha 2), nguồn là MANUAL.
 
     Chặn ở máy chủ (không chỉ giao diện): đề tài đã đủ sức chứa hoặc GV đã đủ chỉ tiêu trong đợt → ValueError."""
     _ensure_not_published(period)
+    assignment_warnings = _manual_assignment_warnings(period, student, topic)
     if topic:
         others = Allocation.objects.filter(period=period).exclude(student=student)
         if others.filter(topic=topic).count() >= topic.capacity:
@@ -297,13 +320,29 @@ def manual_assign(period: RegistrationPeriod, student: Student, topic: Topic | N
             "student_id": student.pk,
             "topic_id": topic.pk if topic else None,
             "source": Allocation.Source.MANUAL,
+            "unmet_conditions": assignment_warnings,
         },
     )
+    alloc.assignment_warnings = assignment_warnings
     return alloc
 
 
 def publish_allocations(period: RegistrationPeriod, user=None) -> int:
     """Chốt kết quả phân công: chuyển toàn bộ DRAFT sang OFFICIAL, đợt sang PUBLISHED."""
+    assigned = list(Allocation.objects.filter(period=period, topic__isnull=False).select_related("topic__lecturer"))
+    topic_counts = {}
+    lecturer_counts = {}
+    for allocation in assigned:
+        topic_counts[allocation.topic_id] = topic_counts.get(allocation.topic_id, 0) + 1
+        lecturer_id = allocation.topic.lecturer_id
+        lecturer_counts[lecturer_id] = lecturer_counts.get(lecturer_id, 0) + 1
+    for allocation in assigned:
+        if topic_counts[allocation.topic_id] > allocation.topic.capacity:
+            raise ValueError(f"Đề tài '{allocation.topic.title}' vượt sức chứa {allocation.topic.capacity} sinh viên.")
+        lecturer = allocation.topic.lecturer
+        if lecturer_counts[lecturer.pk] > lecturer.max_students:
+            raise ValueError(f"Giảng viên {lecturer} vượt chỉ tiêu {lecturer.max_students} sinh viên trong đợt.")
+
     with transaction.atomic():
         updated_count = Allocation.objects.filter(period=period).update(status=Allocation.Status.OFFICIAL)
         period.status = RegistrationPeriod.Status.PUBLISHED

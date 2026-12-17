@@ -11,7 +11,7 @@ Giao diện bắt buộc của module allocate/solver.py (dữ liệu thuần Py
 Lệnh: python manage.py allocate_period --algorithm ILP|GREEDY  → lưu Allocation (DRAFT) cho đợt đang mở/đã đóng mới nhất.
 """
 
-from unittest import skipUnless
+from unittest import mock, skipUnless
 
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase, override_settings
@@ -215,6 +215,66 @@ class AllocationFlowTests(TestCase):
             )
         )
 
+    def test_lost_accepted_lock_is_reported(self):
+        from allocate.models import Allocation
+        from catalog.models import AuditLog, Preference, Student, Topic
+
+        Preference.objects.filter(period=self.period).delete()
+        topic = Topic.objects.filter(status=Topic.Status.OPEN).first()
+        topic.skills.all().delete()
+        topic.prerequisites.all().delete()
+        topic.min_gpa = 0
+        topic.capacity = 1
+        topic.save(update_fields=["min_gpa", "capacity"])
+        topic.lecturer.max_students = 10
+        topic.lecturer.save(update_fields=["max_students"])
+        students = list(Student.objects.order_by("pk")[:2])
+        for student in students:
+            Preference.objects.create(
+                period=self.period,
+                student=student,
+                topic=topic,
+                rank=1,
+                status=Preference.Status.ACCEPTED,
+                submitted=True,
+            )
+
+        self.client.force_login(self.admin_user)
+        response = self.client.post(f"/khoa/phan-cong/?period_id={self.period.pk}", {"action": "run_ilp"}, follow=True)
+        log = AuditLog.objects.filter(action="run_allocation").latest("at")
+        self.assertEqual(len(log.detail["lost_locks"]), 1)
+        lost_code = log.detail["lost_locks"][0]
+        self.assertIn(lost_code, [student.student_code for student in students])
+        self.assertContains(response, f"Mất giữ chỗ: {lost_code}")
+        lost_student = next(student for student in students if student.student_code == lost_code)
+        self.assertIsNone(Allocation.objects.get(period=self.period, student=lost_student).topic)
+
+    def test_unregistered_eligible_students_are_counted_without_entering_solver(self):
+        from allocate.models import Allocation
+        from catalog.models import AuditLog, Preference, Student
+
+        student = Student.objects.order_by("pk").first()
+        Preference.objects.filter(period=self.period, student=student).delete()
+        self.client.force_login(self.admin_user)
+        response = self.client.post(
+            f"/khoa/phan-cong/?period_id={self.period.pk}", {"action": "run_greedy"}, follow=True
+        )
+        metrics_data = AuditLog.objects.filter(action="run_allocation").latest("at").detail["metrics"]
+        self.assertEqual(metrics_data["unregistered_count"], 1)
+        self.assertContains(response, "Chưa đăng ký: 1")
+        self.assertFalse(Allocation.objects.filter(period=self.period, student=student).exists())
+
+    def test_non_optimal_ilp_does_not_save_allocations(self):
+        from allocate.models import Allocation
+        from allocate.services import run_allocation
+
+        with (
+            mock.patch("allocate.solver.pulp.LpProblem.solve", return_value=0),
+            self.assertRaisesMessage(ValueError, "không tìm được nghiệm tối ưu"),
+        ):
+            run_allocation(self.period, algorithm="ILP")
+        self.assertFalse(Allocation.objects.filter(period=self.period).exists())
+
     def test_filter_unassigned_and_metrics_display(self):
         """Kiểm tra chức năng lọc danh sách chưa xếp và hiển thị số liệu metrics."""
         from allocate.models import Allocation
@@ -283,6 +343,120 @@ class AllocationFlowTests(TestCase):
                 user=self.admin_user, action="manual_assign", entity="Allocation", entity_id=str(unassigned_alloc.pk)
             ).exists()
         )
+
+    def test_manual_assignment_records_and_warns_about_exceptions(self):
+        from allocate.models import Allocation
+        from allocate.services import run_allocation
+        from catalog.models import AuditLog, Topic
+
+        run_allocation(self.period, algorithm="GREEDY")
+        allocation = Allocation.objects.filter(period=self.period).first()
+        topic = Topic.objects.filter(status=Topic.Status.OPEN).first()
+        topic.skills.filter(is_mandatory=True).delete()
+        topic.prerequisites.all().delete()
+        topic.min_gpa = 3
+        topic.capacity = 100
+        topic.save(update_fields=["min_gpa", "capacity"])
+        topic.lecturer.max_students = 100
+        topic.lecturer.save(update_fields=["max_students"])
+        student = allocation.student
+        student.gpa = 1
+        student.save(update_fields=["gpa"])
+        self.period.min_gpa = 2
+        self.period.save(update_fields=["min_gpa"])
+        self.client.force_login(self.admin_user)
+
+        response = self.client.post(
+            f"/khoa/phan-cong/?period_id={self.period.pk}",
+            {"action": "manual_assign", "student_id": student.pk, "topic_id": topic.pk},
+            follow=True,
+        )
+        allocation.refresh_from_db()
+        self.assertEqual(allocation.topic, topic)
+        self.assertContains(response, "Gán ngoại lệ, chưa đạt: ")
+        log = AuditLog.objects.filter(action="manual_assign").latest("at")
+        self.assertTrue(log.detail["unmet_conditions"])
+        self.assertIn("GPA tối thiểu", log.detail["unmet_conditions"])
+
+        student.gpa = 4
+        student.save(update_fields=["gpa"])
+        response = self.client.post(
+            f"/khoa/phan-cong/?period_id={self.period.pk}",
+            {"action": "manual_assign", "student_id": student.pk, "topic_id": topic.pk},
+            follow=True,
+        )
+        self.assertNotContains(response, "Gán ngoại lệ, chưa đạt:")
+        self.assertEqual(AuditLog.objects.filter(action="manual_assign").latest("at").detail["unmet_conditions"], [])
+
+    def test_manual_assignment_rejects_student_outside_period_and_closed_topic(self):
+        from allocate.models import Allocation
+        from allocate.services import run_allocation
+        from catalog.models import AuditLog, Topic
+
+        run_allocation(self.period, algorithm="GREEDY")
+        allocations = list(Allocation.objects.filter(period=self.period).select_related("student", "topic")[:2])
+        outside = allocations[0]
+        outside.delete()
+        self.client.force_login(self.admin_user)
+        url = f"/khoa/phan-cong/?period_id={self.period.pk}"
+        audit_count = AuditLog.objects.filter(action="manual_assign").count()
+        response = self.client.post(
+            url, {"action": "manual_assign", "student_id": outside.student_id, "topic_id": "none"}
+        )
+        self.assertEqual(response.status_code, 404)
+
+        current = allocations[1]
+        closed_topic = Topic.objects.exclude(pk=current.topic_id).first() or current.topic
+        closed_topic.status = Topic.Status.CLOSED
+        closed_topic.save(update_fields=["status"])
+        response = self.client.post(
+            url,
+            {"action": "manual_assign", "student_id": current.student_id, "topic_id": closed_topic.pk},
+        )
+        self.assertEqual(response.status_code, 404)
+        current.refresh_from_db()
+        self.assertNotEqual(current.topic, closed_topic)
+        self.assertEqual(AuditLog.objects.filter(action="manual_assign").count(), audit_count)
+
+    def test_publish_rechecks_topic_capacity_and_lecturer_quota(self):
+        from allocate.models import Allocation
+        from allocate.services import publish_allocations, run_allocation
+        from catalog.models import RegistrationPeriod
+
+        run_allocation(self.period, algorithm="GREEDY")
+        allocations = list(
+            Allocation.objects.filter(period=self.period, topic__isnull=False).select_related("topic__lecturer")[:2]
+        )
+        self.assertEqual(len(allocations), 2)
+        topic = allocations[0].topic
+        Allocation.objects.filter(pk=allocations[1].pk).update(topic=topic)
+        topic_count = Allocation.objects.filter(period=self.period, topic=topic).count()
+        topic.capacity = topic_count - 1
+        topic.save(update_fields=["capacity"])
+        topic.lecturer.max_students = 100
+        topic.lecturer.save(update_fields=["max_students"])
+
+        with self.assertRaisesMessage(ValueError, "vượt sức chứa"):
+            publish_allocations(self.period)
+        self.period.refresh_from_db()
+        self.assertEqual(self.period.status, RegistrationPeriod.Status.OPTIMIZED)
+        self.assertFalse(Allocation.objects.filter(period=self.period, status=Allocation.Status.OFFICIAL).exists())
+
+        topic.capacity = topic_count
+        topic.save(update_fields=["capacity"])
+        lecturer_count = Allocation.objects.filter(period=self.period, topic__lecturer=topic.lecturer).count()
+        topic.lecturer.max_students = lecturer_count - 1
+        topic.lecturer.save(update_fields=["max_students"])
+        with self.assertRaisesMessage(ValueError, "vượt chỉ tiêu"):
+            publish_allocations(self.period)
+        self.period.refresh_from_db()
+        self.assertEqual(self.period.status, RegistrationPeriod.Status.OPTIMIZED)
+
+        topic.lecturer.max_students = lecturer_count
+        topic.lecturer.save(update_fields=["max_students"])
+        publish_allocations(self.period)
+        self.period.refresh_from_db()
+        self.assertEqual(self.period.status, RegistrationPeriod.Status.PUBLISHED)
 
     def test_publish_allocations_flow(self):
         """Nút Chốt chuyển DRAFT->OFFICIAL, đợt->PUBLISHED và ghi AuditLog."""
@@ -481,6 +655,27 @@ class StudentAllocationResultTests(TestCase):
         content_home = res_home.content.decode("utf-8")
         self.assertIn("Hội đồng Khoa đang thẩm định phân công", content_home)
         self.assertNotIn("Chúc mừng bạn đã được phân công", content_home)
+
+    def test_home_hides_preference_status_after_official_result(self):
+        from allocate.models import Allocation
+        from catalog.models import Preference, RegistrationPeriod
+
+        Preference.objects.create(
+            student=self.student, period=self.period, topic=self.topic, rank=1, status=Preference.Status.PENDING
+        )
+        self.client.force_login(self.u_sv)
+        self.assertContains(self.client.get("/trang-chu/"), "Chờ duyệt")
+
+        self.period.status = RegistrationPeriod.Status.PUBLISHED
+        self.period.save(update_fields=["status"])
+        Allocation.objects.create(
+            period=self.period,
+            student=self.student,
+            topic=self.topic,
+            preference_rank=1,
+            status=Allocation.Status.OFFICIAL,
+        )
+        self.assertNotContains(self.client.get("/trang-chu/"), "Chờ duyệt")
 
     def test_when_period_published_shows_assigned_details(self):
         """Khi đợt PUBLISHED: trang chủ SV và /ket-qua/ hiện đề tài được phân, GVHD, NV đạt, điểm phù hợp."""

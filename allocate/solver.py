@@ -102,8 +102,11 @@ def solve_ilp(prefs, scores, cap, owner, quota, gpa, alpha=0.4, beta=0.6, lam=No
 
     solver = pulp.PULP_CBC_CMD(msg=False)
     prob.solve(solver)
-    if locked and pulp.LpStatus[prob.status] != "Optimal":
+    status = pulp.LpStatus[prob.status]
+    if locked and status != "Optimal":
         return solve_ilp(prefs, scores, cap, owner, quota, gpa, alpha, beta, lam, eps, ranks)
+    if status != "Optimal":
+        raise ValueError(f"Bộ giải không tìm được nghiệm tối ưu ({status}).")
 
     assigned = {}
     for s, topic_list in prefs.items():

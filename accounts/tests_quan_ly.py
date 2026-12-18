@@ -5,6 +5,7 @@ import re
 import shutil
 import tempfile
 
+from django.conf import settings
 from django.contrib.auth.models import Group, Permission
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -203,10 +204,19 @@ class QuanLyTests(TestCase):
         resp = self.client.post("/quen-mat-khau/", {"email": "sv001@truong.edu.vn"})
         self.assertRedirects(resp, "/quen-mat-khau/da-gui/")
         self.assertEqual(len(mail.outbox), 1)
-        link = re.search(r"https?://[^/]+(/dat-lai-mat-khau/\S+)", mail.outbox[0].body).group(1)
+        link = re.search(re.escape(settings.SITE_URL) + r"(/dat-lai-mat-khau/\S+)", mail.outbox[0].body).group(1)
         resp = self.client.get(link, follow=True)
         self.client.post(resp.redirect_chain[-1][0], {"new_password1": "Moi@2026xyz", "new_password2": "Moi@2026xyz"})
         self.assertTrue(self.client.login(username="sv001", password="Moi@2026xyz"))
+
+    @override_settings(ALLOWED_HOSTS=[".ts.net", "testserver"])
+    def test_password_reset_link_ignores_request_host(self):
+        # Host giả (tên miền ai cũng tạo được) không được lọt vào link gửi cho nạn nhân
+        self.sv.email = "sv001@truong.edu.vn"
+        self.sv.save()
+        self.client.post("/quen-mat-khau/", {"email": "sv001@truong.edu.vn"}, HTTP_HOST="ke-xau.tail00000.ts.net")
+        self.assertIn(settings.SITE_URL + "/dat-lai-mat-khau/", mail.outbox[0].body)
+        self.assertNotIn("ke-xau", mail.outbox[0].body)
 
     def test_period_submit_deadline_must_follow_registration(self):
         self.client.force_login(self.khoa)

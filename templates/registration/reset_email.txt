@@ -3,7 +3,7 @@
 Có yêu cầu đặt lại mật khẩu cho tài khoản {{ user.username }} trên Đồ Án LV.
 Mở liên kết sau để đặt mật khẩu mới (dùng được một lần):
 
-{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+{{ site_url }}{% url 'password_reset_confirm' uidb64=uid token=token %}
 
 Nếu bạn không yêu cầu, bỏ qua thư này, mật khẩu cũ vẫn dùng được.
 — Đồ Án LV (thư tự động, không cần trả lời)

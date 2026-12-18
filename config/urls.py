@@ -105,6 +105,8 @@ urlpatterns = [
             template_name="registration/reset_form.html",
             email_template_name="registration/reset_email.txt",
             subject_template_name="registration/reset_subject.txt",
+            # link trong thư theo SITE_URL, không theo Host của yêu cầu: Host giả sẽ gửi link về máy kẻ xấu
+            extra_email_context={"site_url": settings.SITE_URL.rstrip("/")},
         ),
         name="password_reset",
     ),
